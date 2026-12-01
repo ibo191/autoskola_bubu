@@ -157,7 +157,7 @@ export const courses = z.array(courseSchema).parse([
     category: 'auto',
     label: 'Vrácení řidičského oprávnění',
     description:
-      'Domluvte si zápis k přezkoušení a podle potřeby přidejte přípravné jízdy s instruktorem.',
+      'Vrácení řidičského oprávnění na Střížkově, v Kladně i ve Statenicích. Administrativní poplatek 7 000 Kč, potřebný počet kondičních jízd určuje autoškola.',
   },
 ]);
 export type Course = (typeof courses)[number];
@@ -193,7 +193,6 @@ export { money } from '../format';
 export const drivingBlockPrice = 1600;
 export const licenceReturnPrice = 7000;
 export function availableAt(course: Course, branch: BranchId) {
-  if (course.id === 'vraceni') return branch !== 'kladno';
   return branch === 'strizkov' || (course.category === 'auto' && course.id !== 'b-automat');
 }
 export function displayPrice(course: Course, branch: BranchId): number {

@@ -179,10 +179,9 @@ function syncAvailableCourses() {
   for (const option of [...course.options]) {
     if (!option.value) continue;
     option.hidden =
-      (restrictedBranches.has(branch) &&
-        !limitedBranchCourses.has(option.value) &&
-        !(branch === 'statenice' && option.value === 'vraceni')) ||
-      (branch === 'kladno' && option.value === 'vraceni');
+      restrictedBranches.has(branch) &&
+      !limitedBranchCourses.has(option.value) &&
+      option.value !== 'vraceni';
   }
   if (course.selectedOptions[0]?.hidden) course.value = '';
   document.querySelector<HTMLElement>('#order-moto-interest')!.hidden =
@@ -503,7 +502,7 @@ async function updateQuote(retry = false) {
       course === 'kondicni'
         ? `${selection.drivingBlocks} × 90 minut (${(selection.drivingBlocks ?? 1) * 2} vyučovacích hodin). 800 Kč / 45 minut. Termíny jízd domluvíme při zápisu.`
         : licenceReturn
-          ? `Přezkoušení: ${money(result.baseAmount)}.${addonsNote} Termíny přípravných jízd domluvíme při zápisu.`
+          ? `Administrativní poplatek: ${money(result.baseAmount)} za zpracování a přijetí žádosti a zařazení do pořadníku zkouškového seznamu.${addonsNote} Autoškola si vyhrazuje právo požadovat kondiční jízdy a určuje jejich potřebný počet. Jízdy se hradí samostatně.`
           : `Kurz: ${money(result.baseAmount)}.${addonsNote} Samostatně: organizace zkoušky ${money(result.schoolFee)}, úřední poplatek za první zkoušku ${money(result.authorityFee)}.${result.extraTheoryHours ? ' Součástí jsou také 2 hodiny teorie navíc.' : ''}`;
     next.disabled = false;
   } catch {

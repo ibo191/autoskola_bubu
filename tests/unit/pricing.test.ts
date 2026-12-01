@@ -118,14 +118,16 @@ test('Refresher blocks are priced server-side and automatic is restricted to StÅ
     false,
   );
 });
-test('licence return has an optional paid driving add-on and requires a booking branch', () => {
+test('licence return charges the admin fee at every branch and prices prepaid driving separately', () => {
   const base = quote({ course: 'vraceni', branch: 'strizkov', drivingBlocks: 0 });
   assert.equal(base.ok && base.amount, 7000);
   const four = quote({ course: 'vraceni', branch: 'statenice', drivingBlocks: 4 });
   assert.equal(four.ok && four.amount, 13400);
   assert.equal(four.ok && four.addons[0]?.quantity, 4);
   assert.equal(four.ok && four.addons[0]?.unitPrice, 1600);
-  assert.equal(quote({ course: 'vraceni', branch: 'kladno', drivingBlocks: 0 }).ok, false);
+  const kladno = quote({ course: 'vraceni', branch: 'kladno', drivingBlocks: 0 });
+  assert.equal(kladno.ok && kladno.baseAmount, 7000);
+  assert.equal(kladno.ok && kladno.amount, 7000);
   assert.equal(
     quote({ course: 'vraceni', branch: 'statenice', transmission: 'automatic' }).ok,
     false,

@@ -1,14 +1,16 @@
 import { test, expect } from '@playwright/test';
 
-test('licence return prices optional rides and reaches the existing enrollment calendar', async ({
+test('licence return prices the admin fee and prepaid rides and reaches the enrollment calendar', async ({
   page,
 }) => {
   await page.goto('/cenik');
   await page.locator('[data-category="vraceni"]').click();
-  await expect(page.locator('#branch-question [data-branch="kladno"]')).toBeDisabled();
+  await expect(page.locator('#branch-question [data-branch="kladno"]')).toBeEnabled();
   await page.locator('#branch-question [data-branch="statenice"]').click();
   await page.locator('#transmission-question [data-transmission="manual"]').click();
-  await expect(page.locator('#pricing-return-ride-note')).toContainText('alespoň 4 jízdy');
+  await expect(page.locator('#pricing-return-ride-note')).toContainText(
+    'Jejich potřebný počet určuje autoškola',
+  );
   await page.locator('#pricing-driving-blocks').selectOption('0');
   await expect(page.locator('#offer-price')).toHaveText('7 000 Kč');
   await page.locator('#wizard-path button').filter({ hasText: 'Počet jízd' }).click();
@@ -33,6 +35,28 @@ test('licence return prices optional rides and reaches the existing enrollment c
   await dialog.locator('#order-next').click();
   await slotRequest;
   await expect(dialog.locator('#booking-calendar')).toBeVisible();
+});
+
+test('licence return is available in Kladno with the admin fee and school-determined driving requirement', async ({
+  page,
+}) => {
+  await page.goto('/cenik');
+  await page.locator('[data-category="vraceni"]').click();
+  await page.locator('#branch-question [data-branch="kladno"]').click();
+  await page.locator('#transmission-question [data-transmission="manual"]').click();
+  await page.locator('#pricing-driving-blocks').selectOption('0');
+  await expect(page.locator('#offer-price')).toHaveText('7 000 Kč');
+  await expect(page.locator('#offer-price-note')).toContainText(
+    'zařazení do pořadníku zkouškového seznamu',
+  );
+  await page.locator('.offer-card [data-order]').click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.locator('[name="branch"]')).toHaveValue('kladno');
+  await expect(dialog.locator('[name="course"]')).toHaveValue('vraceni');
+  await expect(dialog.locator('#licence-return-ride-note')).toContainText(
+    'Vyhrazujeme si právo požadovat kondiční jízdy',
+  );
+  await expect(dialog.locator('#quote-amount')).toHaveText('7 000 Kč');
 });
 
 test('car variants retain course, transmission, branch and price in the order dialog', async ({

@@ -2,6 +2,7 @@
 export const prerender = true;
 import Base from '../layouts/Base.astro';
 import FinalCta from '../components/FinalCta.astro';
+import { licenceReturnFeeDescription, licenceReturnDrivingConditions } from '../lib/licence-return';
 import {
   branches,
   courses,
@@ -26,8 +27,8 @@ const priceRows = [
   { name: 'BA-L17', variant: 'automat · kód 78', price: [25900, null, null], slug: 'l17' },
   {
     name: 'Vrácení řidičského oprávnění',
-    variant: `přezkoušení · volitelné jízdy ${money(drivingBlockPrice)} / 90 min`,
-    price: [licenceReturnPrice, null, licenceReturnPrice],
+    variant: `administrativní poplatek · kondiční jízdy zvlášť ${money(drivingBlockPrice)} / 90 min`,
+    price: [licenceReturnPrice, licenceReturnPrice, licenceReturnPrice],
     slug: 'vraceni-ridicskeho-opravneni',
   },
   ...(['AM', 'A2', 'A'] as const).flatMap((group) => [
@@ -217,7 +218,7 @@ const priceRows = [
               <img src="/icons/ui/blue-classroom-outline.webp" alt="" width="192" height="192" />
               <span
                 ><strong>Vrácení řidičského oprávnění</strong><small
-                  >Přezkoušení za {money(licenceReturnPrice)} s možností přípravných jízd.</small
+                  >Administrativní poplatek {money(licenceReturnPrice)}. Potřebný počet kondičních jízd určuje autoškola.</small
                 ></span
               >
             </button>
@@ -262,13 +263,13 @@ const priceRows = [
             za 800 Kč).
           </p>
           <p class="question-note" id="pricing-return-ride-note" hidden>
-            Přípravné jízdy jsou volitelné. Doporučujeme alespoň 4 jízdy.
+            {licenceReturnFeeDescription} {licenceReturnDrivingConditions}
           </p>
           <label
             >Počet 90minutových bloků
             <select id="pricing-driving-blocks">
               <option value="">Vyberte počet jízd</option>
-              <option value="0" hidden disabled>Bez přípravných jízd</option>
+              <option value="0" hidden disabled>Počet jízd určí autoškola – zatím bez úhrady jízd</option>
               {
                 Array.from({ length: 20 }, (_, i) => i + 1).map((n) => (
                   <option value={n}>

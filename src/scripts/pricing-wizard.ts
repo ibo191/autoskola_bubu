@@ -248,8 +248,7 @@ function render() {
     .querySelectorAll<HTMLButtonElement>('#branch-question [data-branch]')
     .forEach((button) => {
       button.disabled =
-        (['moto', 'prives'].includes(state.category) && button.dataset.branch !== 'strizkov') ||
-        (state.category === 'vraceni' && button.dataset.branch === 'kladno');
+        ['moto', 'prives'].includes(state.category) && button.dataset.branch !== 'strizkov';
     });
   const automatic = $<HTMLButtonElement>('[data-transmission="automatic"]');
   automatic.disabled = state.branch !== 'strizkov';
@@ -386,7 +385,7 @@ function showOffer(selection: Record<string, unknown>, result: Extract<Quote, { 
   $('#offer-price-note').textContent = refresher
     ? 'Celková cena vybraných kondičních jízd. 800 Kč / 45 minut; jezdíme v 90minutových blocích.'
     : licenceReturn
-      ? `Přezkoušení ${money(result.baseAmount)}${result.addonsAmount ? ` + přípravné jízdy ${money(result.addonsAmount)}` : ''}.`
+      ? `Administrativní poplatek ${money(result.baseAmount)} za zpracování a přijetí žádosti a zařazení do pořadníku zkouškového seznamu${result.addonsAmount ? ` + předem vybrané kondiční jízdy ${money(result.addonsAmount)}` : ''}. Autoškola si vyhrazuje právo požadovat kondiční jízdy a určuje jejich potřebný počet. Jízdy se hradí samostatně.`
       : moto
         ? 'Orientační cena kurzu pro sezonu 2027. Přihlašování zatím není otevřené.'
         : 'Cena odpovídá zvolené pobočce a variantě kurzu. * Nezahrnuje poplatky za zkoušku.';
@@ -396,7 +395,7 @@ function showOffer(selection: Record<string, unknown>, result: Extract<Quote, { 
     : licenceReturn
       ? state.drivingBlocks
         ? `${state.drivingBlocks} × 90 minut přípravných jízd`
-        : 'Bez přípravných jízd'
+        : 'Počet kondičních jízd určí autoškola'
       : moto
         ? result.training === 'supplement'
           ? 'Doplňovací zkouška · 4 hodiny jízd'
@@ -412,7 +411,9 @@ function showOffer(selection: Record<string, unknown>, result: Extract<Quote, { 
   order.dataset.transmission = state.transmission;
   order.dataset.drivingBlocks = hasDrivingBlocks() ? String(state.drivingBlocks) : '';
   order.textContent = licenceReturn
-    ? 'Rezervovat zápis ↗'
+    ? state.branch === 'kladno'
+      ? 'Přihlásit se online ↗'
+      : 'Rezervovat zápis ↗'
     : refresher
       ? 'Objednat kondiční jízdy ↗'
       : 'Chci se přihlásit ↗';

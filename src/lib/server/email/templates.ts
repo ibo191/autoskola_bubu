@@ -5,7 +5,11 @@ import type { Selection, Quote } from '../../pricing/quote';
 import { branches } from '../../catalog';
 import { money } from '../../format';
 import { branchLabel, courseLabel, selectionLabel, packageLabel } from '../../order-display';
-import { licenceReturnDocuments } from '../../licence-return';
+import {
+  licenceReturnDocuments,
+  licenceReturnFeeDescription,
+  licenceReturnDrivingConditions,
+} from '../../licence-return';
 import {
   autoSchoolAppLinks,
   categoryBEnrollmentGuide,
@@ -142,11 +146,15 @@ export function orderConfirmationEmail(input: CreatedOrderEmailInput): EmailMess
   const isLicenceReturn = input.selection.course === 'vraceni';
   const preparation = isLicenceReturn
     ? {
-        html: `<h2>Co přinést k zápisu</h2><ul>${licenceReturnDocuments.map((document) => `<li>${escapeHtml(document)}</li>`).join('')}</ul><p>Při zápisu ověříme doklady a domluvíme přezkoušení i termíny případných přípravných jízd.</p>`,
+        html: `<h2>Potřebné doklady</h2><ul>${licenceReturnDocuments.map((document) => `<li>${escapeHtml(document)}</li>`).join('')}</ul><p>${isKladno ? 'Způsob předání dokladů a další postup s vámi domluvíme e-mailem.' : 'Při zápisu ověříme doklady a domluvíme další postup.'}</p><p>${escapeHtml(licenceReturnFeeDescription)}</p><p>${escapeHtml(licenceReturnDrivingConditions)}</p>`,
         text: [
-          'Co přinést k zápisu:',
+          'Potřebné doklady:',
           ...licenceReturnDocuments,
-          'Při zápisu ověříme doklady a domluvíme přezkoušení i termíny případných přípravných jízd.',
+          isKladno
+            ? 'Způsob předání dokladů a další postup s vámi domluvíme e-mailem.'
+            : 'Při zápisu ověříme doklady a domluvíme další postup.',
+          licenceReturnFeeDescription,
+          licenceReturnDrivingConditions,
         ],
       }
     : isRefresher
@@ -672,8 +680,7 @@ export function adminEnrollmentEmail(input: {
   if (input.action === 'attend') {
     if (input.course === 'vraceni') {
       const subject = 'Potvrzení zápisu k přezkoušení – Autoškola BuBu';
-      const text =
-        'Dobrý den, děkujeme za návštěvu. Další postup, termín přezkoušení a případné přípravné jízdy s vámi domluvíme podle dohody ze zápisu.';
+      const text = `Dobrý den, děkujeme za návštěvu. Další postup a termín přezkoušení s vámi domluvíme podle dohody ze zápisu. ${licenceReturnFeeDescription} ${licenceReturnDrivingConditions}`;
       return {
         ...base,
         eventType: 'enrollment_welcome',

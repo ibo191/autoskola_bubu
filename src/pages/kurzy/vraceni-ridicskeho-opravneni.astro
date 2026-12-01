@@ -9,7 +9,11 @@ import {
   licenceReturnPrice,
   money,
 } from '../../lib/catalog';
-import { licenceReturnDocuments } from '../../lib/licence-return';
+import {
+  licenceReturnDocuments,
+  licenceReturnFeeDescription,
+  licenceReturnDrivingConditions,
+} from '../../lib/licence-return';
 
 const course = getCourse('vraceni');
 const bookingBranches = branches.filter((branch) => availableAt(course, branch.id));
@@ -25,12 +29,13 @@ const bookingBranches = branches.filter((branch) => availableAt(course, branch.i
       </nav>
       <h1>Vrácení řidičského oprávnění</h1>
       <p class="lead">
-        Potřebujete přezkoušení? Zarezervujte si osobní zápis na Střížkově nebo ve Statenicích. Při
-        zápisu zkontrolujeme doklady a domluvíme další postup.
+        Potřebujete přezkoušení? S vrácením řidičského oprávnění vám pomůžeme na Střížkově, v Kladně
+        i ve Statenicích. Na Střížkově a ve Statenicích si rezervujte osobní zápis. V Kladně se
+        přihlásíte online a další postup s vámi domluvíme e-mailem.
       </p>
       <div class="actions">
         <button class="btn primary" data-order data-course={course.id} disabled
-          >Rezervovat zápis ↗</button
+          >Vybrat pobočku a přihlásit se ↗</button
         >
         <a class="btn secondary" href="#doklady">Co vzít k zápisu</a>
       </div>
@@ -38,14 +43,18 @@ const bookingBranches = branches.filter((branch) => availableAt(course, branch.i
   </section>
   <section class="section">
     <div class="container content">
-      <h2>Cena a přípravné jízdy</h2>
+      <h2>Administrativní poplatek a kondiční jízdy</h2>
+      <p><strong>{money(licenceReturnPrice)} – administrativní poplatek</strong></p>
+      <p>{licenceReturnFeeDescription}</p>
+      <p>{licenceReturnDrivingConditions}</p>
       <p>
-        Přezkoušení stojí <strong>{money(licenceReturnPrice)}</strong>. Přípravné jízdy jsou
-        volitelné a stojí <strong>{money(drivingBlockPrice)} za 90 minut</strong> (2 × 45 minut). Doporučujeme
-        alespoň 4 přípravné jízdy.
+        Kondiční jízdy stojí <strong>{money(drivingBlockPrice)} za 90 minut</strong> (2 × 45 minut).
       </p>
       <h2 id="doklady">Doklady k přijetí do autoškoly</h2>
-      <p>K osobnímu zápisu přineste:</p>
+      <p>
+        Pro přijetí si připravte následující doklady. V Kladně vám způsob jejich předání upřesníme
+        e-mailem:
+      </p>
       <ul>{licenceReturnDocuments.map((document) => <li>{document}</li>)}</ul>
       <p>
         O vrácení oprávnění rozhoduje příslušný úřad. Požadavky úřadu pro jednotlivé případy
@@ -53,7 +62,7 @@ const bookingBranches = branches.filter((branch) => availableAt(course, branch.i
           >Portál veřejné správy</a
         >.
       </p>
-      <h2>Vyberte pobočku a termín zápisu</h2>
+      <h2>Vyberte pobočku</h2>
       <div class="actions">
         {
           bookingBranches.map((branch) => (
