@@ -356,7 +356,6 @@ export function christmasVoucherEmails(input: {
   course?: string;
   branch: string;
   deposit: number;
-  bonus: string;
   internalTo: string;
 }): EmailMessage[] {
   const details: Array<[string, string]> = [
@@ -365,7 +364,6 @@ export function christmasVoucherEmails(input: {
     ['Kurz', input.course ? courseLabel(input.course) : 'Dle domluvy'],
     ['Pobočka pro vyzvednutí', branchLabel(input.branch)],
     ['Nevratná záloha při převzetí', money(input.deposit)],
-    ['Bonus', input.bonus],
     ...(input.dedication ? ([['Věnování', input.dedication]] as Array<[string, string]>) : []),
   ];
   const customerNote =

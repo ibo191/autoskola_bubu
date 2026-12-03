@@ -90,12 +90,10 @@ export const POST: APIRoute = async ({ request }) => {
         branch,
         course,
         deliveryMethod: 'branch-pickup',
-        bonusVariant: christmasCampaign.bonus.id,
       };
       voucherDetails = details.data;
       input.payload = {
         ...voucherDetails,
-        bonus: christmasCampaign.bonus,
         paymentMethod: 'at-pickup',
       };
     }
@@ -136,7 +134,6 @@ export const POST: APIRoute = async ({ request }) => {
         course: input.selection.course,
         branch: input.selection.branch!,
         deposit: christmasCampaign.depositCzk,
-        bonus: christmasCampaign.bonus.title,
         internalTo: orderNotificationEmail(process.env),
       });
       const results = await Promise.allSettled(messages.map((message) => email.send(message)));

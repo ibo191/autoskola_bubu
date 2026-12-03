@@ -35,14 +35,8 @@ export const christmasCampaign = {
   endsAt: null,
   depositCzk: 5000,
   pickupBranches: ['strizkov', 'kladno'] as const,
-  bonus: {
-    id: 'extra-rides',
-    lessons: 2,
-    minutesPerLesson: 45,
-    title: '2 výcvikové hodiny před zkouškou zdarma',
-  },
   headline: 'Darujte letos řidičák bez stresu.',
-  badge: '2 výcvikové hodiny před zkouškou zdarma',
+  badge: 'Vánoční dárkový poukaz',
   cta: 'Chci darovat řidičák',
   eligibleCourses: courseIds,
 };

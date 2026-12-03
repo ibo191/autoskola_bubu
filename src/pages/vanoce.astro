@@ -12,12 +12,11 @@ const pickupBranches = branches.filter(({ id }) =>
   christmasCampaign.pickupBranches.some((branch) => branch === id),
 );
 const deposit = money(christmasCampaign.depositCzk);
-const { bonus } = christmasCampaign;
 ---
 
 <Base
   title="Vánoční poukaz Autoškola BuBu – darujte řidičák bez stresu"
-  description="Vánoční poukaz Autoškoly BuBu. Vyzvednutí na Střížkově nebo v Kladně, záloha 5 000 Kč na místě a dvě výcvikové hodiny před zkouškou zdarma."
+  description="Darujte vánoční poukaz na kurz Autoškoly BuBu. Vyzvednutí na Střížkově nebo v Kladně a záloha 5 000 Kč na místě."
   hideHeader
   hideFooter
 >
@@ -35,7 +34,6 @@ const { bonus } = christmasCampaign;
           <img src="/brand/logo.webp" alt="Autoškola BuBu" />
         </a>
         <div class="nav-links">
-          <a href="#bonusy">Bonus</a>
           <a href="#jak-to-funguje">Jak to funguje</a>
           <a href="#poukaz-form">Objednat</a>
         </div>
@@ -66,8 +64,6 @@ const { bonus } = christmasCampaign;
           </div>
           <div class="xmas-actions">
             <a class="btn primary gift-btn" href="#poukaz-form">Chci darovat řidičák →</a>
-            <a class="bonus-pill" href="#bonusy"><span aria-hidden="true">⭐</span> {bonus.title}</a
-            >
           </div>
         </div>
         <div class="hero-visual">
@@ -127,23 +123,7 @@ const { bonus } = christmasCampaign;
               Poukaz si rezervujete online a zaplatíte při převzetí.
             </p>
           </article>
-          <article>
-            <span aria-hidden="true">⭐</span><h3>Bonus navíc před zkouškou</h3><p>
-              Ještě větší jistota na závěrečné zkoušce.
-            </p>
-          </article>
         </div>
-      </div>
-    </section>
-
-    <section class="xmas-section soft-blue" id="bonusy">
-      <div class="container narrow bonus-summary">
-        <span class="xmas-kicker">Bonus ke každému poukazu</span>
-        <h2 class="center-title">{bonus.title}</h2>
-        <p>
-          Obdarovaný získá automaticky {bonus.lessons} × {bonus.minutesPerLesson} minut jízdy navíc na
-          doladění před závěrečnou zkouškou.
-        </p>
       </div>
     </section>
 
@@ -198,10 +178,6 @@ const { bonus } = christmasCampaign;
                 href="/kontakt">kontaktech na pobočky</a
               >.
             </p>
-          </details>
-          <details>
-            <summary>Jak funguje bonus před zkouškou?</summary>
-            <p>Dvě výcvikové hodiny (2 × 45 minut) má obdarovaný automaticky zdarma.</p>
           </details>
         </div>
       </div>
@@ -323,7 +299,7 @@ const { bonus } = christmasCampaign;
   window.dispatchEvent(
     new CustomEvent('bubu:tracking', { detail: { name: 'campaign_view', campaign: campaignName } }),
   );
-  document.querySelectorAll('a[href="#poukaz-form"], a[href="#bonusy"]').forEach((element) => {
+  document.querySelectorAll('a[href="#poukaz-form"]').forEach((element) => {
     element.addEventListener('click', () => {
       window.dispatchEvent(
         new CustomEvent('bubu:tracking', {
@@ -634,18 +610,6 @@ const { bonus } = christmasCampaign;
     padding-inline: 34px;
     font-size: 1.02rem;
   }
-  .bonus-pill {
-    min-height: 64px;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    border-radius: 14px;
-    padding: 12px 20px;
-    background: #e8f7ff;
-    color: #0b6993;
-    text-decoration: none;
-    font-weight: 800;
-  }
   .hero-visual img {
     width: 100%;
     border-radius: var(--radius-lg);
@@ -688,6 +652,9 @@ const { bonus } = christmasCampaign;
     grid-template-columns: repeat(4, 1fr);
     gap: 18px;
   }
+  .reason-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
   .reason-grid article,
   .how-grid article,
   .faq-grid details {
@@ -724,13 +691,6 @@ const { bonus } = christmasCampaign;
   }
   .narrow {
     max-width: 1080px;
-  }
-  .bonus-summary {
-    text-align: center;
-  }
-  .bonus-summary p {
-    max-width: 600px;
-    margin-inline: auto;
   }
   .how-grid article {
     text-align: left;
@@ -975,8 +935,7 @@ const { bonus } = christmasCampaign;
       width: 38px;
       height: 38px;
     }
-    .gift-btn,
-    .bonus-pill {
+    .gift-btn {
       width: 100%;
       min-height: 54px;
       justify-content: center;

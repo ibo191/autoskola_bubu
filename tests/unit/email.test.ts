@@ -48,7 +48,6 @@ test('Christmas voucher queues and delivers both confirmations with the same cod
     recipient: 'Obdarovaný Test',
     branch: 'kladno',
     deposit: 5000,
-    bonus: '2 výcvikové hodiny před zkouškou zdarma',
     internalTo: 'staff@example.invalid',
   });
   const events = new Map<string, EmailEventRow>();
@@ -89,6 +88,7 @@ test('Christmas voucher queues and delivers both confirmations with the same cod
     assert.ok(message.text.includes(code));
     assert.match(message.text, /5\s000\sKč/);
     assert.match(message.text, /Kladno/);
+    assert.doesNotMatch(message.text + message.html, /bonus|zdarma|2 × 45/i);
   }
 });
 

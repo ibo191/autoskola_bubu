@@ -4,7 +4,7 @@ import type { APIContext } from 'astro';
 import { CampaignRequestRepository } from '../../src/lib/campaigns/requests';
 import { POST } from '../../src/pages/api/campaign-requests';
 
-test('Christmas reservations save the pickup deposit, fixed bonus and recoverable voucher number', async (t) => {
+test('Christmas reservations save the pickup deposit and voucher number without a promotional bonus', async (t) => {
   const originalEnv = process.env;
   process.env = {
     ...originalEnv,
@@ -57,6 +57,7 @@ test('Christmas reservations save the pickup deposit, fixed bonus and recoverabl
             delivery: { street: 'Test' },
             paymentMethod: 'wire',
             voucherNumber: 'client-generated',
+            bonus: { lessons: 2, minutesPerLesson: 45 },
           },
           termsAccepted: true,
           recaptchaToken: 'test-token',
@@ -91,16 +92,15 @@ test('Christmas reservations save the pickup deposit, fixed bonus and recoverabl
     selection: {
       branch: 'kladno',
       course: 'b',
-      bonusVariant: 'extra-rides',
       deliveryMethod: 'branch-pickup',
     },
     payload: {
       paymentMethod: 'at-pickup',
       voucherNumber: result.voucherNumber,
-      bonus: { lessons: 2, minutesPerLesson: 45 },
     },
   });
   assert.doesNotMatch(JSON.stringify(saved), /client-generated|"delivery":/);
+  assert.doesNotMatch(JSON.stringify(saved), /bonus|extra-rides|mock-exam-plus-ride/);
   const [voucher] = await new CampaignRequestRepository(process.env).listChristmasVouchers();
   assert.ok(voucher);
   assert.equal(voucher.voucherNumber, result.voucherNumber);
