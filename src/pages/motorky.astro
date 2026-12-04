@@ -76,7 +76,6 @@ const packages = [
       'Sedm vyučovacích hodin jízd navíc',
       'Více opakování manévrů',
       'Větší prostor pro získání jistoty',
-      'Doporučujeme začátečníkům',
     ],
   },
 ];
@@ -85,58 +84,55 @@ const packages = [
 <Base title={motoLanding.title} description={motoLanding.description} schema={schema}>
   <div class="moto-page">
     <section class="moto-hero">
-      <div class="container">
+      <div class="container moto-hero-inner">
         <nav class="breadcrumbs" aria-label="Drobečková navigace">
           <a href="/">Domů</a><span>/</span><a href="/kurzy">Kurzy</a><span>/</span><span
             >Motorky</span
           >
         </nav>
         <div class="moto-hero-grid">
-          <div>
-            <p class="eyebrow">AM · A1 · A2 · A / Praha 8 – Střížkov</p>
+          <div class="moto-hero-copy">
+            <p class="moto-status">Sezona {motoLanding.season} · Předběžný zájem otevřený</p>
             <h1>Řidičák na motorku <span>v Praze</span></h1>
             <p class="moto-tagline">Tvoje motorka. Tvoje svoboda.<br />My tě naučíme jezdit.</p>
+          </div>
+          <figure class="moto-hero-photo">
+            <Image
+              src={motorcycles}
+              alt="Výcvikové motocykly Honda, Kawasaki a Suzuki Autoškoly BuBu v Praze"
+              widths={[480, 800, 1200, 1600]}
+              sizes="(max-width: 860px) 100vw, 66vw"
+              format="webp"
+              loading="eager"
+              fetchpriority="high"
+            />
+          </figure>
+          <div class="moto-hero-actions">
             <p>
-              Hledáš autoškolu na motorku v Praze? V BuBu na Střížkově tě naučíme bezpečně ovládat
-              motorku od prvních rozjezdů až po samostatnou jízdu v provozu.
+              Na Střížkově tě naučíme bezpečně ovládat motorku od prvních rozjezdů až po samostatnou
+              jízdu v provozu. Vyber si skupinu AM, A1, A2 nebo A.
             </p>
             <a class="btn primary" href="#zajem">Mám zájem o moto kurz ↗</a>
             <p class="moto-small">
               Předběžný zájem je zdarma, nezávazný a nezaručuje rezervaci místa v kurzu.
             </p>
           </div>
-          <figure class="moto-hero-photo">
-            <Image
-              src={motorcycles}
-              alt="Výcvikové motocykly Honda, Kawasaki a Suzuki Autoškoly BuBu v Praze"
-              widths={[480, 800, 1200]}
-              sizes="(max-width: 860px) 100vw, 48vw"
-              format="webp"
-              loading="eager"
-              fetchpriority="high"
-            />
-            <figcaption>Vlastní motocykly. Trpělivý přístup. Krok za krokem.</figcaption>
-          </figure>
         </div>
-        <div class="moto-status">
-          <strong>Sezona {motoLanding.season}: předběžný zájem je otevřený.</strong><span
-            >Termíny a kapacitu upřesníme po jejich potvrzení.</span
-          >
-        </div>
-        <dl class="moto-facts">
-          <div><dt>Kde se potkáme</dt><dd>Praha 8 – Střížkov</dd></div><div>
-            <dt>Co vybereš</dt><dd>AM, A1, A2 nebo A</dd>
-          </div><div><dt>Jak začneme</dt><dd>Nezávazným kontaktem</dd></div>
-        </dl>
       </div>
     </section>
+    <nav class="moto-jump" aria-label="Na této stránce">
+      <div class="container moto-jump-inner">
+        <a href="#skupiny">Skupiny AM až A <span aria-hidden="true">↓</span></a>
+        <a href="#cena">Ceny a balíčky <span aria-hidden="true">↓</span></a>
+        <a href="#vycvik">Průběh výcviku <span aria-hidden="true">↓</span></a>
+        <a href="#motocykly">Naše motocykly <span aria-hidden="true">↓</span></a>
+      </div>
+    </nav>
 
     <section class="section" id="skupiny">
       <div class="container">
         <div class="moto-section-heading">
-          <span class="eyebrow">Nejdřív správná skupina</span><h2>
-            Jaký řidičák na motorku potřebuješ?
-          </h2><p>
+          <h2>Jaký řidičák na motorku potřebuješ?</h2><p>
             Výběr závisí na věku, typu motorky a dosavadním oprávnění. Ať začínáš od nuly, nebo
             chceš silnější stroj, pomůžeme ti vybrat správný postup.
           </p>
@@ -189,9 +185,7 @@ const packages = [
     <section class="section moto-soft" id="cena">
       <div class="container">
         <div class="moto-section-heading">
-          <span class="eyebrow">Dva rozsahy, jeden cíl</span><h2>
-            Kolik stojí řidičák na motorku v Praze?
-          </h2><p>
+          <h2>Kolik stojí řidičák na motorku v Praze?</h2><p>
             Každý začíná s jinými zkušenostmi. Porovnej základní rozsah s delší variantou, která
             dává více prostoru praktickému ježdění.
           </p>
@@ -205,20 +199,25 @@ const packages = [
                   { 'moto-package-featured': pack.id === 'moto-confidence' },
                 ]}
               >
-                {pack.id === 'moto-confidence' && (
-                  <span class="moto-recommendation">Doporučujeme začátečníkům</span>
-                )}
-                <>
-                  <h3>{pack.name}</h3>
+                <div class="moto-package-heading">
+                  <div>
+                    <h3>{pack.name}</h3>
+                    {pack.id === 'moto-confidence' && (
+                      <p class="moto-recommendation">Doporučujeme začátečníkům</p>
+                    )}
+                  </div>
                   <p class="moto-hours">
-                    <strong>{pack.hours}</strong> vyučovacích hodin praktických jízd
+                    <>
+                      <strong>{pack.hours}</strong>
+                      <span>vyučovacích hodin praktických jízd</span>
+                    </>
                   </p>
-                </>
-                <>
+                </div>
+                <div class="moto-package-price">
                   <p class="moto-price-label">{motoPriceLabel}</p>
                   <p class="moto-price">{money(pack.price)}</p>
-                  <p>{pack.description}</p>
-                </>
+                </div>
+                <p>{pack.description}</p>
                 <ul>
                   {pack.features.map((feature) => (
                     <li>{feature}</li>
@@ -258,9 +257,7 @@ const packages = [
     <section class="section" id="vycvik">
       <div class="container">
         <div class="moto-section-heading">
-          <span class="eyebrow">Od základů do provozu</span><h2>
-            Jak probíhá autoškola na motorku?
-          </h2><p>
+          <h2>Jak probíhá autoškola na motorku?</h2><p>
             Všechno vysvětlujeme srozumitelně, postupujeme od základů a respektujeme tvoje tempo.
             Stejné principy používáme při <a href="/jak-probiha-vyuka"
               >výcviku řidičů osobních aut</a
@@ -307,7 +304,7 @@ const packages = [
     <section class="section moto-soft" id="motocykly">
       <div class="container">
         <div class="moto-section-heading">
-          <span class="eyebrow">Honda · Kawasaki · Suzuki</span><h2>Naše výcvikové motocykly</h2><p>
+          <h2>Naše výcvikové motocykly</h2><p>
             V BuBu víš, na čem se budeš učit. Máme vlastní motocyklový park pro různé skupiny.
             Výcvik probíhá na skutečných strojích, které odpovídají zaměření kurzu.
           </p>
@@ -315,7 +312,7 @@ const packages = [
         <div class="moto-fleet">
           {
             motoFleet.map((bike) => (
-              <article class="moto-bike">
+              <article class="moto-bike" data-group={bike.group}>
                 {bike.photo && (
                   <Image
                     src={bike.photo.image}
@@ -326,7 +323,9 @@ const packages = [
                   />
                 )}
                 <>
-                  <span class="eyebrow">Skupina {bike.group}</span>
+                  <span class="moto-bike-group">
+                    Skupina <strong>{bike.group}</strong>
+                  </span>
                   <h3>{bike.name}</h3>
                   <p>{bike.description}</p>
                 </>
@@ -344,9 +343,7 @@ const packages = [
     <section class="section" id="rozsireni">
       <div class="container moto-extension">
         <div>
-          <span class="eyebrow">Další krok na silnější stroj</span><h2>
-            Už máš řidičák na motorku?
-          </h2><p>
+          <h2>Už máš řidičák na motorku?</h2><p>
             Po alespoň dvou letech držení A1 můžeš při splnění podmínek rozšířit na A2. S alespoň
             dvouletým A2 lze získat A už od 20 let.
           </p><p>
@@ -367,9 +364,7 @@ const packages = [
     <section class="section moto-soft" id="strizkov">
       <div class="container moto-local">
         <div>
-          <span class="eyebrow">Blízko na první krok</span><h2>
-            Autoškola na motorku Praha 8 – Střížkov
-          </h2><p>
+          <h2>Autoškola na motorku Praha 8 – Střížkov</h2><p>
             Hledáš autoškolu na motorku v Praze 8 nebo Praze 9? Na Střížkově zajišťujeme zázemí pro
             teoretickou přípravu a po otevření přihlašování také osobní zápisy.
           </p><p>
@@ -392,9 +387,7 @@ const packages = [
     <section class="section">
       <div class="container">
         <div class="moto-section-heading">
-          <span class="eyebrow">Více než jen řidičák</span><h2>
-            Proč si udělat řidičák na motorku právě u nás?
-          </h2>
+          <h2>Proč si udělat řidičák na motorku právě u nás?</h2>
         </div><div class="moto-reasons">
           {
             motoReasons.map(([title, text]) => (
@@ -438,9 +431,7 @@ const packages = [
     <section class="section moto-soft" id="faq">
       <div class="container">
         <div class="moto-section-heading">
-          <span class="eyebrow">Odpovědi před první jízdou</span><h2>
-            Často se ptáte na řidičák na motorku
-          </h2>
+          <h2>Často se ptáte na řidičák na motorku</h2>
         </div><div class="moto-faq">
           {
             motoFaqs.map(([question, answer]) => (
@@ -507,41 +498,86 @@ const packages = [
 
 <style>
   .moto-page {
+    --moto-night: #102747;
+    --moto-light: #dce8f6;
     color: var(--ink);
   }
   .moto-hero {
-    padding: 2rem 0 0;
-    background: linear-gradient(130deg, #f3fbf9, #fff 65%);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--moto-night);
+    color: white;
+  }
+  .moto-hero-inner {
+    padding-block: 1.25rem clamp(2.6rem, 4vw, 4rem);
   }
   .breadcrumbs {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
     font-size: 0.82rem;
-    margin-bottom: 2.5rem;
+    margin-bottom: clamp(1.7rem, 4vw, 3.5rem);
+    color: var(--moto-light);
   }
   .moto-hero-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(2rem, 5vw, 4rem);
-    align-items: center;
+    max-width: 38rem;
+    gap: 1.15rem;
+  }
+  .moto-status {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid #59978f;
+    border-radius: 0.45rem;
+    background: #193c4b;
+    color: #b6f1e7;
+    font-weight: 720;
+    font-size: 0.78rem;
+  }
+  .moto-status::before {
+    content: '';
+    display: inline-block;
+    flex: none;
+    width: 0.46rem;
+    height: 0.46rem;
+    align-self: center;
+    border-radius: 50%;
+    background: #86e3d4;
   }
   h1 {
-    font-size: clamp(2.6rem, 5vw, 4.8rem);
-    line-height: 1.07;
-    letter-spacing: -0.045em;
-    margin: 0.7rem 0 1.4rem;
-    max-width: 13ch;
+    color: white;
+    font-size: clamp(2.5rem, 5vw, 5.15rem);
+    line-height: 1.01;
+    letter-spacing: -0.055em;
+    margin: 0.6rem 0 1.1rem;
+    max-width: 16ch;
   }
   h1 span {
-    color: var(--blue);
+    color: #8be2d4;
+    white-space: nowrap;
   }
   .moto-tagline {
     font-size: clamp(1.05rem, 2vw, 1.3rem);
     font-weight: 650;
+    color: white;
+    margin: 0;
+  }
+  .moto-hero-actions > p {
+    max-width: 42ch;
+    color: var(--moto-light);
+  }
+  .moto-hero-actions > p:first-child {
+    margin-top: 0;
   }
   .moto-hero-grid .btn {
-    margin-top: 1rem;
+    margin-block: 0.7rem 0.35rem;
+  }
+  .moto-hero a:focus-visible,
+  .moto-package-featured a:focus-visible {
+    outline-color: white;
   }
   .moto-small,
   .moto-price-label {
@@ -550,51 +586,60 @@ const packages = [
     line-height: 1.65;
   }
   .moto-hero-photo {
+    position: absolute;
+    inset: 0 0 0 38%;
+    z-index: -1;
     margin: 0;
-    background: var(--blue);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    box-shadow: var(--shadow);
+  }
+  .moto-hero-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, var(--moto-night), #102747eb 18%, #10274770 39%, transparent 58%),
+      linear-gradient(0deg, #102747a6, transparent 39%);
   }
   .moto-hero-photo img {
     width: 100%;
-    aspect-ratio: 4/3;
+    height: 100%;
     object-fit: cover;
+    object-position: 55% 60%;
   }
-  figcaption {
-    color: white;
-    padding: 1.1rem 1.4rem;
-    font-size: 0.85rem;
-    font-weight: 600;
-  }
-  .moto-status {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem 1.2rem;
-    margin-top: 2.5rem;
-    padding: 1.2rem 1.4rem;
-    border: 1px solid #9ed5cc;
-    border-radius: var(--radius);
+  .moto-jump {
     background: var(--brand-soft);
+    border-bottom: 1px solid var(--line);
   }
-  .moto-status span {
-    font-size: 0.9rem;
-  }
-  .moto-facts {
+  .moto-jump-inner {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    margin: 2rem 0 0;
-    padding: 1.5rem 0;
-    gap: 1rem;
-    border-top: 1px solid var(--line);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .moto-facts dt {
-    color: var(--muted);
-    font-size: 0.8rem;
+  .moto-jump a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem clamp(0.65rem, 2vw, 1.4rem);
+    gap: 0.6rem;
+    border-inline-start: 1px solid var(--line);
+    font-size: 0.88rem;
+    font-weight: 720;
+    text-decoration: none;
   }
-  .moto-facts dd {
-    margin: 0.3rem 0 0;
-    font-weight: 750;
+  .moto-jump a:last-child {
+    border-inline-end: 1px solid var(--line);
+  }
+  .moto-jump a span {
+    color: var(--brand-dark);
+    font-size: 1.1rem;
+  }
+  .moto-jump a:is(:hover, :focus-visible) {
+    background: white;
+    text-decoration: underline;
+  }
+  .moto-jump a:focus-visible {
+    outline-offset: -4px;
+  }
+  .moto-page section[id] {
+    scroll-margin-top: 6rem;
   }
   .moto-section-heading {
     max-width: 760px;
@@ -666,41 +711,95 @@ const packages = [
   .moto-package {
     display: flex;
     flex-direction: column;
-  }
-  .moto-package h3 {
-    font-size: 1.7rem;
-    margin: 0.6rem 0;
-  }
-  .moto-package-featured {
-    border: 2px solid var(--brand);
     box-shadow: var(--shadow);
   }
-  .moto-recommendation {
-    font-size: 0.75rem;
+  .moto-package-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: 0.8rem 1.2rem;
+  }
+  .moto-package h3 {
+    font-size: clamp(1.45rem, 3vw, 2.05rem);
+    letter-spacing: -0.035em;
+    margin: 0;
+  }
+  .moto-package-featured {
+    background: linear-gradient(135deg, #1a3e68, var(--moto-night) 72%);
+    border-color: var(--moto-night);
+    color: white;
+  }
+  .moto-package-featured :is(h3, .moto-price) {
+    color: white;
+  }
+  .moto-package-featured :is(p, .moto-price-label) {
+    color: var(--moto-light);
+  }
+  .moto-package-featured .moto-package-price {
+    border-color: #537291;
+  }
+  .moto-package-featured .moto-recommendation {
+    display: inline-block;
+    background: #a3eadf;
+    color: #103c37;
+    border-radius: 0.35rem;
+    padding: 0.25rem 0.5rem;
+    margin: 0.5rem 0 0;
+    font-size: 0.72rem;
     font-weight: 750;
-    color: var(--brand-dark);
   }
   .moto-hours {
-    margin: 0.3rem 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.6rem;
+    max-width: 12rem;
+    margin: 0;
+    padding: 0.5rem 0.65rem;
+    border-radius: 0.65rem;
+    background: var(--brand-soft);
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: 680;
+    line-height: 1.35;
+  }
+  .moto-package-featured .moto-hours {
+    background: #294b6d;
+    color: white;
   }
   .moto-hours strong {
-    font-size: 1.5rem;
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--brand-dark);
+  }
+  .moto-package-featured .moto-hours strong {
+    color: #a3eadf;
+  }
+  .moto-package-price {
+    margin: 1.4rem 0 0.85rem;
+    padding-block: 1rem;
+    border-block: 1px solid var(--line);
   }
   .moto-price-label {
-    margin-bottom: 0;
+    margin: 0;
   }
   .moto-price {
     font-size: 2.5rem;
     font-weight: 800;
     letter-spacing: -0.04em;
-    margin: 0.3rem 0;
+    margin: 0;
   }
   .moto-package ul {
-    padding-left: 1.3rem;
+    padding-left: 1.15rem;
+    margin-top: 0.35rem;
     margin-bottom: 1.8rem;
   }
   .moto-package li {
     margin-bottom: 0.45rem;
+  }
+  .moto-package-featured li::marker {
+    color: #8be2d4;
   }
   .moto-package .btn {
     margin-top: auto;
@@ -715,23 +814,28 @@ const packages = [
     padding: 0;
     margin: 0;
     max-width: 900px;
+    border-left: 2px solid #cde2df;
+    margin-left: 1.4rem;
   }
   .moto-steps li {
     display: grid;
-    grid-template-columns: 68px 1fr;
-    gap: 1.4rem;
-    padding: 1.5rem 0;
-    border-top: 1px solid var(--line);
+    grid-template-columns: 2.8rem 1fr;
+    gap: 1.25rem;
+    padding: 0.35rem 0 1.65rem;
+    margin-left: calc(-1.4rem - 1px);
+  }
+  .moto-steps li:last-child {
+    padding-bottom: 0;
   }
   .moto-step-number {
     display: grid;
     place-items: center;
-    width: 62px;
-    height: 62px;
+    width: 2.8rem;
+    height: 2.8rem;
     border-radius: 50%;
     background: var(--brand-soft);
     color: var(--brand-dark);
-    font-size: 1.3rem;
+    font-size: 0.95rem;
     font-weight: 800;
   }
   .moto-steps p {
@@ -740,6 +844,36 @@ const packages = [
   .moto-bike h3 {
     margin: 0.8rem 0;
     font-size: 1.5rem;
+  }
+  .moto-bike {
+    border-top: 4px solid var(--blue);
+    box-shadow: var(--shadow);
+  }
+  .moto-bike[data-group='A'] {
+    border-top-color: var(--brand);
+  }
+  .moto-bike-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--blue);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .moto-bike-group strong {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2rem;
+    padding-inline: 0.25rem;
+    border-radius: 0.35rem;
+    background: #e8effb;
+    font-size: 0.9rem;
+  }
+  .moto-bike[data-group='A'] .moto-bike-group {
+    color: var(--brand-dark);
+  }
+  .moto-bike[data-group='A'] .moto-bike-group strong {
+    background: var(--brand-soft);
   }
   .moto-bike img {
     border-radius: var(--radius);
@@ -807,6 +941,21 @@ const packages = [
     gap: clamp(2rem, 5vw, 5rem);
     align-items: start;
   }
+  .moto-form-copy {
+    padding: clamp(1.3rem, 4vw, 2.6rem);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(150deg, #1c4370, var(--moto-night) 65%);
+    color: white;
+  }
+  .moto-form-copy :is(p, .moto-small) {
+    color: var(--moto-light);
+  }
+  .moto-form-copy :is(h2, h3) {
+    color: white;
+  }
+  .moto-form-copy .eyebrow {
+    color: #a3eadf;
+  }
   .moto-form-copy ol {
     padding-left: 1.3rem;
   }
@@ -825,8 +974,12 @@ const packages = [
     padding-bottom: 3rem;
     font-size: 0.85rem;
   }
+  @media (min-width: 1050px) {
+    .moto-package-heading {
+      min-height: 5.2rem;
+    }
+  }
   @media (max-width: 860px) {
-    .moto-hero-grid,
     .moto-form-layout,
     .moto-local,
     .moto-extension {
@@ -836,7 +989,26 @@ const packages = [
       grid-template-columns: 1fr 1fr;
     }
     .moto-hero-photo {
-      max-width: 650px;
+      position: relative;
+      inset: auto;
+      z-index: auto;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+    }
+    .moto-hero-photo::after {
+      display: none;
+    }
+    .moto-hero-photo img {
+      aspect-ratio: 16 / 8;
+    }
+    .moto-hero-grid {
+      max-width: 43rem;
+    }
+    .moto-hero-inner {
+      padding-bottom: 2.3rem;
+    }
+    .breadcrumbs {
+      margin-bottom: 1.5rem;
     }
   }
   @media (max-width: 600px) {
@@ -846,18 +1018,12 @@ const packages = [
     .moto-gallery {
       grid-template-columns: 1fr;
     }
-    .moto-facts {
-      grid-template-columns: 1fr;
-      gap: 0.9rem;
+    .moto-jump-inner {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .moto-steps li {
-      grid-template-columns: 42px 1fr;
-      gap: 1rem;
-    }
-    .moto-step-number {
-      width: 40px;
-      height: 40px;
-      font-size: 0.95rem;
+    .moto-jump a {
+      border: 1px solid var(--line);
+      margin: 0 -1px -1px 0;
     }
     th,
     td {
