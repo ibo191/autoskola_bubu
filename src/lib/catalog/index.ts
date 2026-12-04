@@ -164,7 +164,7 @@ export type Course = (typeof courses)[number];
 export const getCourse = (id: CourseId) => courses.find((c) => c.id === id)!;
 export const motoEnrollmentPaused = true;
 export const motoEnrollmentPausedMessage =
-  'Řádné objednávky motocyklových kurzů otevřeme později. Předběžný zájem o sezonu 2027 můžete projevit na /motorky-2027.';
+  'Řádné objednávky motocyklových kurzů otevřeme později. Předběžný zájem o sezonu 2027 můžete projevit na /motorky.';
 export const priceSource = {
   url: 'https://www.autoskolabubu.cz/cenik-autoskolabubu',
   checkedAt: '2026-08-28',

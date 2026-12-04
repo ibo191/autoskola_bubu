@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import CourseFaq from '../../components/CourseFaq.astro';
+import { motoPriceNote } from '../../lib/moto-landing';
 import GoogleReviewsBanner from '../../components/GoogleReviewsBanner.astro';
 import { courseFaqs } from '../../lib/course-faq';
 import {
@@ -220,12 +221,16 @@ const courseSchema = {
     name: 'Autoškola BuBu',
     url: 'https://www.autoskolabubu.cz',
   },
-  offers: {
-    '@type': 'Offer',
-    price: minPrice,
-    priceCurrency: 'CZK',
-    availability: 'https://schema.org/InStock',
-  },
+  ...(isMoto
+    ? {}
+    : {
+        offers: {
+          '@type': 'Offer',
+          price: minPrice,
+          priceCurrency: 'CZK',
+          availability: 'https://schema.org/InStock',
+        },
+      }),
 };
 const courseUrl = `https://www.autoskolabubu.cz/kurzy/${course.slug}`;
 const breadcrumbSchema = {
@@ -249,7 +254,7 @@ const faqSchema = {
 <Base
   title={seo.title}
   description={seo.description}
-  schema={[courseSchema, breadcrumbSchema, faqSchema]}
+  schema={isMoto ? [courseSchema, breadcrumbSchema] : [courseSchema, breadcrumbSchema, faqSchema]}
 >
   <main class="course-page">
     <section class="product-hero">
@@ -264,7 +269,7 @@ const faqSchema = {
                   <span class="moto-pause" role="status">
                     Pro sezonu 2027 už můžete projevit předběžný zájem.
                   </span>
-                  <a class="btn primary" href={`/motorky-2027?skupina=${course.id}&zdroj=course`}>
+                  <a class="btn primary" href={`/motorky?skupina=${course.id}&zdroj=course#zajem`}>
                     Mám předběžný zájem ↗
                   </a>
                 </>
@@ -443,7 +448,7 @@ const faqSchema = {
                   </strong>
                   <p>
                     {course.category === 'moto'
-                      ? 'Moto Základ nebo Moto Jistota podle vašich zkušeností.'
+                      ? `${motoPriceNote} Moto Základ nebo Moto Jistota podle vašich zkušeností.`
                       : course.category === 'prives'
                         ? 'Cena kurzu nezahrnuje poplatky za zkoušku.'
                         : 'Jedna cena kurzu na zvolené pobočce. Bez matoucích balíčků.'}
@@ -456,7 +461,7 @@ const faqSchema = {
                       </span>
                       <a
                         class="btn primary"
-                        href={`/motorky-2027?skupina=${course.id}&zdroj=course`}
+                        href={`/motorky?skupina=${course.id}&zdroj=course#zajem`}
                       >
                         Mám předběžný zájem ↗
                       </a>
@@ -505,7 +510,7 @@ const faqSchema = {
             {
               isMoto && motoEnrollmentPaused ? (
                 <>
-                  <a class="btn primary" href={`/motorky-2027?skupina=${course.id}&zdroj=course`}>
+                  <a class="btn primary" href={`/motorky?skupina=${course.id}&zdroj=course#zajem`}>
                     Mám předběžný zájem ↗
                   </a>
                 </>

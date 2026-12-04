@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import FinalCta from '../../components/FinalCta.astro';
 import { branches, courses, availableAt, displayPrice, money, prices } from '../../lib/catalog';
 import { motoInterestAnnouncement } from '../../lib/moto-interest-copy';
+import { motoPriceNote } from '../../lib/moto-landing';
 import automaticScala from '../../assets/courses/b-automatic-scala.png';
 import manualFabia from '../../assets/courses/b-manual-fabia.png';
 
@@ -100,7 +101,7 @@ const courseIcons = {
       </div>
       <p id="moto-enrollment-notice" class="moto-notice" role="status">
         {motoInterestAnnouncement}
-        <a href="/motorky-2027">Mám předběžný zájem</a>
+        <a href="/motorky">Mám předběžný zájem</a>
       </p>
       <div class="course-tile-grid" id="course-tile-grid">
         {
@@ -156,6 +157,7 @@ const courseIcons = {
                 <h3>{course.label}</h3>
                 <p class="tile-name">{course.name}</p>
                 <p>{course.description}</p>
+                {course.category === 'moto' && <p class="small">{motoPriceNote}</p>}
                 <div class="tile-meta">
                   <span>
                     {money(price)}
@@ -175,7 +177,7 @@ const courseIcons = {
                   {course.category === 'moto' ? (
                     <a
                       class="btn secondary"
-                      href={`/motorky-2027?skupina=${course.id}&zdroj=course`}
+                      href={`/motorky?skupina=${course.id}&zdroj=course#zajem`}
                     >
                       Mám předběžný zájem
                     </a>

@@ -6,6 +6,7 @@ import moto from '../assets/moto.jpeg';
 import trailer from '../assets/trailer.jpeg';
 import { displayPrice, money, type Course, type BranchId } from '../lib/catalog';
 import { motoInterestAnnouncement } from '../lib/moto-interest-copy';
+import { motoPriceNote } from '../lib/moto-landing';
 interface Props {
   course: Course;
   branch?: BranchId;
@@ -55,13 +56,13 @@ const asset =
     </div><p class="small">
       {
         course.category === 'moto'
-          ? motoInterestAnnouncement
+          ? `${motoPriceNote} ${motoInterestAnnouncement}`
           : 'Jedna cena kurzu. Bez volby balíčku.'
       }
     </p><div class="card-actions">
       {
         course.category === 'moto' ? (
-          <a class="btn secondary" href={`/motorky-2027?skupina=${course.id}&zdroj=course`}>
+          <a class="btn secondary" href={`/motorky?skupina=${course.id}&zdroj=course#zajem`}>
             Mám předběžný zájem
           </a>
         ) : (

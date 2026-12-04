@@ -1,0 +1,877 @@
+---
+export const prerender = true;
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import MotoInterestForm from '../components/MotoInterestForm.astro';
+import GoogleReviewsBanner from '../components/GoogleReviewsBanner.astro';
+import motorcycles from '../assets/moto.jpeg';
+import { money } from '../lib/catalog';
+import { fallbackGoogleReviews } from '../lib/google/reviews';
+import {
+  motoLanding,
+  motoPriceLabel,
+  motoGroups,
+  motoFleet,
+  motoTrainingSteps,
+  motoReasons,
+  motoFaqs,
+  motoSources,
+  motoTrainingPhotos,
+  motoInstructorPhotos,
+} from '../lib/moto-landing';
+import { motoInterestAnnouncement, motoInterestExplanation } from '../lib/moto-interest-copy';
+
+const canonical = `https://www.autoskolabubu.cz${motoLanding.path}`;
+const schema = [
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Domů', item: 'https://www.autoskolabubu.cz/' },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Kurzy',
+        item: 'https://www.autoskolabubu.cz/kurzy',
+      },
+      { '@type': 'ListItem', position: 3, name: 'Řidičák na motorku v Praze', item: canonical },
+    ],
+  },
+  {
+    '@type': 'Service',
+    '@id': `${canonical}#service`,
+    name: 'Motocyklové kurzy AM, A1, A2 a A v Praze',
+    url: canonical,
+    serviceType: 'Výuka a výcvik řidičů motocyklů',
+    areaServed: { '@type': 'City', name: 'Praha' },
+    provider: { '@id': 'https://www.autoskolabubu.cz/strizkov#localbusiness' },
+    description:
+      'Motocyklový výcvik Autoškoly BuBu prostřednictvím pobočky Praha 8 – Střížkov. Pro sezonu 2027 je otevřený pouze nezávazný předběžný zájem.',
+  },
+];
+const packages = [
+  {
+    id: 'moto-basic',
+    name: 'Moto Základ',
+    hours: 13,
+    price: motoLanding.prices.basic,
+    description:
+      'Standardní rozsah pro zájemce, kteří nepotřebují tolik času na dodatečné procvičování.',
+    features: [
+      'Teoretická příprava a dopravní předpisy',
+      'Praktické ovládání motorky',
+      'Výcvik na cvičišti',
+      'Jízdy v provozu',
+      'Příprava na závěrečnou zkoušku',
+    ],
+  },
+  {
+    id: 'moto-confidence',
+    name: 'Moto Jistota',
+    hours: 20,
+    price: motoLanding.prices.confidence,
+    description:
+      'Více času na pomalou jízdu, práci se spojkou, brzdění, zatáčení i situace, ve kterých si zatím nejsi jistý.',
+    features: [
+      'Vše ze základního balíčku',
+      'Sedm vyučovacích hodin jízd navíc',
+      'Více opakování manévrů',
+      'Větší prostor pro získání jistoty',
+      'Doporučujeme začátečníkům',
+    ],
+  },
+];
+---
+
+<Base title={motoLanding.title} description={motoLanding.description} schema={schema}>
+  <div class="moto-page">
+    <section class="moto-hero">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Drobečková navigace">
+          <a href="/">Domů</a><span>/</span><a href="/kurzy">Kurzy</a><span>/</span><span
+            >Motorky</span
+          >
+        </nav>
+        <div class="moto-hero-grid">
+          <div>
+            <p class="eyebrow">AM · A1 · A2 · A / Praha 8 – Střížkov</p>
+            <h1>Řidičák na motorku <span>v Praze</span></h1>
+            <p class="moto-tagline">Tvoje motorka. Tvoje svoboda.<br />My tě naučíme jezdit.</p>
+            <p>
+              Hledáš autoškolu na motorku v Praze? V BuBu na Střížkově tě naučíme bezpečně ovládat
+              motorku od prvních rozjezdů až po samostatnou jízdu v provozu.
+            </p>
+            <a class="btn primary" href="#zajem">Mám zájem o moto kurz ↗</a>
+            <p class="moto-small">
+              Předběžný zájem je zdarma, nezávazný a nezaručuje rezervaci místa v kurzu.
+            </p>
+          </div>
+          <figure class="moto-hero-photo">
+            <Image
+              src={motorcycles}
+              alt="Výcvikové motocykly Honda, Kawasaki a Suzuki Autoškoly BuBu v Praze"
+              widths={[480, 800, 1200]}
+              sizes="(max-width: 860px) 100vw, 48vw"
+              format="webp"
+              loading="eager"
+              fetchpriority="high"
+            />
+            <figcaption>Vlastní motocykly. Trpělivý přístup. Krok za krokem.</figcaption>
+          </figure>
+        </div>
+        <div class="moto-status">
+          <strong>Sezona {motoLanding.season}: předběžný zájem je otevřený.</strong><span
+            >Termíny a kapacitu upřesníme po jejich potvrzení.</span
+          >
+        </div>
+        <dl class="moto-facts">
+          <div><dt>Kde se potkáme</dt><dd>Praha 8 – Střížkov</dd></div><div>
+            <dt>Co vybereš</dt><dd>AM, A1, A2 nebo A</dd>
+          </div><div><dt>Jak začneme</dt><dd>Nezávazným kontaktem</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section" id="skupiny">
+      <div class="container">
+        <div class="moto-section-heading">
+          <span class="eyebrow">Nejdřív správná skupina</span><h2>
+            Jaký řidičák na motorku potřebuješ?
+          </h2><p>
+            Výběr závisí na věku, typu motorky a dosavadním oprávnění. Ať začínáš od nuly, nebo
+            chceš silnější stroj, pomůžeme ti vybrat správný postup.
+          </p>
+        </div>
+        <div
+          class="moto-table-wrap"
+          role="region"
+          aria-label="Porovnání motocyklových skupin"
+          tabindex="0"
+        >
+          <table>
+            <caption class="sr-only"
+              >Věk a základní limity motocyklových skupin v České republice</caption
+            ><thead
+              ><tr
+                ><th scope="col">Skupina</th><th scope="col">Minimální věk</th><th scope="col"
+                  >Co můžeš řídit</th
+                ></tr
+              ></thead
+            ><tbody>
+              {
+                motoGroups.map((group) => (
+                  <tr>
+                    <>
+                      <th scope="row">
+                        <a href={`/kurzy/${group.slug}`}>{group.name} ↗</a>
+                      </th>
+                      <td>{group.age}</td>
+                      <td>{group.description}</td>
+                    </>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="moto-small">
+          Stručný přehled pro dvoukolové motocykly. Další kategorie a podmínky upravuje <a
+            href={motoSources[0]!.url}>zákon č. 361/2000 Sb.</a
+          >
+        </p>
+        <p>
+          Nevíš, kterou skupinu zvolit? <a href="#zajem">Zanech nám kontakt</a> nebo nám <a
+            href={`mailto:${motoLanding.branch.email}`}>napiš</a
+          >, kolik ti je a jaký řidičák už máš.
+        </p>
+      </div>
+    </section>
+
+    <section class="section moto-soft" id="cena">
+      <div class="container">
+        <div class="moto-section-heading">
+          <span class="eyebrow">Dva rozsahy, jeden cíl</span><h2>
+            Kolik stojí řidičák na motorku v Praze?
+          </h2><p>
+            Každý začíná s jinými zkušenostmi. Porovnej základní rozsah s delší variantou, která
+            dává více prostoru praktickému ježdění.
+          </p>
+        </div>
+        <div class="moto-packages">
+          {
+            packages.map((pack) => (
+              <article
+                class:list={[
+                  'moto-package',
+                  { 'moto-package-featured': pack.id === 'moto-confidence' },
+                ]}
+              >
+                {pack.id === 'moto-confidence' && (
+                  <span class="moto-recommendation">Doporučujeme začátečníkům</span>
+                )}
+                <>
+                  <h3>{pack.name}</h3>
+                  <p class="moto-hours">
+                    <strong>{pack.hours}</strong> vyučovacích hodin praktických jízd
+                  </p>
+                </>
+                <>
+                  <p class="moto-price-label">{motoPriceLabel}</p>
+                  <p class="moto-price">{money(pack.price)}</p>
+                  <p>{pack.description}</p>
+                </>
+                <ul>
+                  {pack.features.map((feature) => (
+                    <li>{feature}</li>
+                  ))}
+                </ul>
+                <a
+                  class:list={['btn', pack.id === 'moto-confidence' ? 'primary' : 'secondary']}
+                  href="#zajem"
+                  data-moto-package={pack.id}
+                >
+                  Mám zájem o {pack.name} ↗
+                </a>
+              </article>
+            ))
+          }
+        </div>
+        <div class="moto-price-notes">
+          <p>
+            <strong
+              >{
+                motoLanding.prices.confirmedForSeason
+                  ? `Ceny pro sezonu ${motoLanding.season} jsou potvrzené.`
+                  : `Ceny pro sezonu ${motoLanding.season} zatím nejsou potvrzené.`
+              }</strong
+            > Jedna vyučovací hodina trvá 45 minut. Poplatky za závěrečné zkoušky se hradí zvlášť – viz
+            <a href="/cenik">ceník autoškoly</a>.
+          </p><p>
+            Pro první výcvik bez dosavadního řidičského oprávnění a pro A1 nabízíme Moto Jistota.
+            Konkrétní variantu formulář nabídne podle tvých dosavadních oprávnění.
+          </p><p>
+            Naším cílem není pouze úspěšná zkouška. Chceme, aby ses naučil motorku skutečně ovládat.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="vycvik">
+      <div class="container">
+        <div class="moto-section-heading">
+          <span class="eyebrow">Od základů do provozu</span><h2>
+            Jak probíhá autoškola na motorku?
+          </h2><p>
+            Všechno vysvětlujeme srozumitelně, postupujeme od základů a respektujeme tvoje tempo.
+            Stejné principy používáme při <a href="/jak-probiha-vyuka"
+              >výcviku řidičů osobních aut</a
+            >.
+          </p>
+        </div>
+        <ol class="moto-steps">
+          {
+            motoTrainingSteps.map((step, index) => (
+              <li>
+                <>
+                  <span class="moto-step-number" aria-hidden="true">
+                    0{index + 1}
+                  </span>
+                  <div>
+                    <>
+                      <h3>{step.title}</h3>
+                      <p>{step.description}</p>
+                    </>
+                  </div>
+                </>
+              </li>
+            ))
+          }
+        </ol>
+        {
+          motoTrainingPhotos.length > 0 && (
+            <div class="moto-gallery">
+              {motoTrainingPhotos.map((photo) => (
+                <Image
+                  src={photo.image}
+                  alt={photo.alt}
+                  widths={[480, 800]}
+                  sizes="(max-width: 700px) 100vw, 50vw"
+                  loading="lazy"
+                />
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </section>
+
+    <section class="section moto-soft" id="motocykly">
+      <div class="container">
+        <div class="moto-section-heading">
+          <span class="eyebrow">Honda · Kawasaki · Suzuki</span><h2>Naše výcvikové motocykly</h2><p>
+            V BuBu víš, na čem se budeš učit. Máme vlastní motocyklový park pro různé skupiny.
+            Výcvik probíhá na skutečných strojích, které odpovídají zaměření kurzu.
+          </p>
+        </div>
+        <div class="moto-fleet">
+          {
+            motoFleet.map((bike) => (
+              <article class="moto-bike">
+                {bike.photo && (
+                  <Image
+                    src={bike.photo.image}
+                    alt={bike.photo.alt}
+                    widths={[480, 800]}
+                    sizes="(max-width: 700px) 100vw, 50vw"
+                    loading="lazy"
+                  />
+                )}
+                <>
+                  <span class="eyebrow">Skupina {bike.group}</span>
+                  <h3>{bike.name}</h3>
+                  <p>{bike.description}</p>
+                </>
+              </article>
+            ))
+          }
+        </div>
+        <p>
+          Vlastní motorku k výcviku nepotřebuješ. Konkrétní stroj přidělujeme podle skupiny
+          oprávnění a organizace výcviku. Pro AM ti podrobnosti upřesníme při domluvě.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="rozsireni">
+      <div class="container moto-extension">
+        <div>
+          <span class="eyebrow">Další krok na silnější stroj</span><h2>
+            Už máš řidičák na motorku?
+          </h2><p>
+            Po alespoň dvou letech držení A1 můžeš při splnění podmínek rozšířit na A2. S alespoň
+            dvouletým A2 lze získat A už od 20 let.
+          </p><p>
+            Zákon pro tato rozšíření umožňuje doplňovací zkoušku. Pomůžeme ti ověřit, jaký postup
+            odpovídá tvému současnému oprávnění.
+          </p>
+        </div>
+        <div class="moto-extension-card">
+          <strong>A1 → A2 / A2 → A</strong><p>
+            Vyber cílovou skupinu a ve formuláři doplň, jaký řidičák už máš a jak dlouho ho držíš.
+          </p><a class="btn secondary" href="#zajem" data-moto-package="supplement"
+            >Chci rozšířit řidičák ↗</a
+          >
+        </div>
+      </div>
+    </section>
+
+    <section class="section moto-soft" id="strizkov">
+      <div class="container moto-local">
+        <div>
+          <span class="eyebrow">Blízko na první krok</span><h2>
+            Autoškola na motorku Praha 8 – Střížkov
+          </h2><p>
+            Hledáš autoškolu na motorku v Praze 8 nebo Praze 9? Na Střížkově zajišťujeme zázemí pro
+            teoretickou přípravu a po otevření přihlašování také osobní zápisy.
+          </p><p>
+            Jsme dostupní také ze <strong>Proseku, Kobylis, Ládví, Letňan a Ďáblic</strong>.
+            Motocyklové kurzy poskytujeme prostřednictvím pobočky Praha 8 – Střížkov.
+          </p><a class="text-link" href="/strizkov">Pobočka Střížkov: kontakt a dostupnost ↗</a>
+        </div>
+        <address class="moto-address">
+          <strong>Autoškola BuBu – Střížkov</strong><span>{motoLanding.branch.address}</span><a
+            href={`tel:${motoLanding.branch.phone}`}>+420 725 717 755</a
+          ><a href={`mailto:${motoLanding.branch.email}`}>{motoLanding.branch.email}</a><a
+            href={fallbackGoogleReviews.googleMapsUri}
+            target="_blank"
+            rel="noopener noreferrer">Zobrazit na mapě ↗</a
+          >
+        </address>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="moto-section-heading">
+          <span class="eyebrow">Více než jen řidičák</span><h2>
+            Proč si udělat řidičák na motorku právě u nás?
+          </h2>
+        </div><div class="moto-reasons">
+          {
+            motoReasons.map(([title, text]) => (
+              <article>
+                <>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </>
+              </article>
+            ))
+          }
+        </div><p><a href="/o-nas">Poznej Autoškolu BuBu a náš přístup ↗</a></p>
+        {
+          motoInstructorPhotos.length > 0 && (
+            <div class="moto-gallery">
+              {motoInstructorPhotos.map((photo) => (
+                <Image
+                  src={photo.image}
+                  alt={photo.alt}
+                  widths={[480, 800]}
+                  sizes="(max-width: 700px) 100vw, 50vw"
+                  loading="lazy"
+                />
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </section>
+    <div class="container moto-review-intro">
+      <p>
+        Naši žáci oceňují trpělivý přístup, srozumitelné vysvětlování a přátelské prostředí. Tyto
+        principy jsou základem výuky auta i motorky.
+      </p><p class="moto-small">
+        Následující recenze patří celé autoškole, včetně výcviku skupiny B. Nejde o samostatné
+        hodnocení motocyklových kurzů.
+      </p>
+    </div>
+    <GoogleReviewsBanner heading="Zkušenosti žáků Autoškoly BuBu" />
+
+    <section class="section moto-soft" id="faq">
+      <div class="container">
+        <div class="moto-section-heading">
+          <span class="eyebrow">Odpovědi před první jízdou</span><h2>
+            Často se ptáte na řidičák na motorku
+          </h2>
+        </div><div class="moto-faq">
+          {
+            motoFaqs.map(([question, answer]) => (
+              <details>
+                <>
+                  <summary>{question}</summary>
+                  <p>{answer}</p>
+                </>
+              </details>
+            ))
+          }
+        </div>
+        <div class="moto-sources">
+          <p>
+            Právní údaje zkontrolovány <time datetime={motoLanding.factsCheckedAt}>4. 12. 2026</time
+            >. Podrobnosti a aktuální znění:
+          </p><ul>
+            {
+              motoSources.map((source) => (
+                <li>
+                  <a href={source.url}>{source.name}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="predbezny-zajem">
+      <div class="container moto-form-layout">
+        <div class="moto-form-copy">
+          <span class="eyebrow">Sezona {motoLanding.season}</span><h2>
+            Tvoje motorkářská sezona může začít právě tady.
+          </h2><p>
+            Ať chceš první stopětadvacítku, silnější A2 nebo velkou motorku bez výkonového omezení,
+            pomůžeme ti udělat první krok.
+          </p><h3>Motorky 2027: jak projevit zájem?</h3><ol>
+            <li>
+              <strong>Vyber si skupinu a rozsah.</strong> Pokud si nejsi jistý, pomůžeme ti s výběrem.
+            </li><li>
+              <strong>Vyplň nezávazný formulář.</strong> Není to objednávka ani rezervace místa.
+            </li><li>
+              <strong>Počkej na informace.</strong> Jakmile budou potvrzené podmínky přihlašování, ozveme
+              se ti.
+            </li>
+          </ol><p>{motoInterestAnnouncement}</p><p>{motoInterestExplanation}</p><p
+            class="moto-small"
+          >
+            Termíny výuky oznámíme po potvrzení harmonogramu. Předběžný zájem je zdarma, nezávazný a
+            nezaručuje rezervaci místa v kurzu.
+          </p>
+        </div>
+        <MotoInterestForm />
+      </div>
+    </section>
+    <nav class="container moto-related" aria-label="Související informace">
+      <a href="/cenik">Ceník autoškoly</a><a href="/jak-probiha-vyuka">Jak probíhá výuka</a><a
+        href="/obchodni-podminky">Obchodní podmínky</a
+      ><a href="/ochrana-osobnich-udaju">Ochrana osobních údajů</a>
+    </nav>
+  </div>
+</Base>
+
+<style>
+  .moto-page {
+    color: var(--ink);
+  }
+  .moto-hero {
+    padding: 2rem 0 0;
+    background: linear-gradient(130deg, #f3fbf9, #fff 65%);
+  }
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    font-size: 0.82rem;
+    margin-bottom: 2.5rem;
+  }
+  .moto-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+  h1 {
+    font-size: clamp(2.6rem, 5vw, 4.8rem);
+    line-height: 1.07;
+    letter-spacing: -0.045em;
+    margin: 0.7rem 0 1.4rem;
+    max-width: 13ch;
+  }
+  h1 span {
+    color: var(--blue);
+  }
+  .moto-tagline {
+    font-size: clamp(1.05rem, 2vw, 1.3rem);
+    font-weight: 650;
+  }
+  .moto-hero-grid .btn {
+    margin-top: 1rem;
+  }
+  .moto-small,
+  .moto-price-label {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  .moto-hero-photo {
+    margin: 0;
+    background: var(--blue);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .moto-hero-photo img {
+    width: 100%;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+  }
+  figcaption {
+    color: white;
+    padding: 1.1rem 1.4rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .moto-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.2rem;
+    margin-top: 2.5rem;
+    padding: 1.2rem 1.4rem;
+    border: 1px solid #9ed5cc;
+    border-radius: var(--radius);
+    background: var(--brand-soft);
+  }
+  .moto-status span {
+    font-size: 0.9rem;
+  }
+  .moto-facts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 2rem 0 0;
+    padding: 1.5rem 0;
+    gap: 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .moto-facts dt {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .moto-facts dd {
+    margin: 0.3rem 0 0;
+    font-weight: 750;
+  }
+  .moto-section-heading {
+    max-width: 760px;
+    margin-bottom: 2rem;
+  }
+  h2 {
+    font-size: clamp(1.8rem, 3.2vw, 2.7rem);
+    line-height: 1.2;
+    margin: 0.6rem 0 1.3rem;
+    letter-spacing: -0.025em;
+  }
+  h3 {
+    font-size: 1.17rem;
+    line-height: 1.4;
+    margin-top: 0;
+  }
+  .moto-soft {
+    background: var(--canvas);
+  }
+  .moto-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    background: white;
+  }
+  th,
+  td {
+    padding: 1.1rem 1.3rem;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+  }
+  thead {
+    background: var(--ink);
+    color: white;
+    font-size: 0.85rem;
+  }
+  tbody th {
+    color: var(--blue);
+    font-size: 1.25rem;
+  }
+  tbody tr:last-child :is(th, td) {
+    border-bottom: 0;
+  }
+  td:nth-child(2) {
+    white-space: nowrap;
+  }
+  .moto-packages,
+  .moto-fleet,
+  .moto-local,
+  .moto-extension {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+  .moto-package,
+  .moto-bike,
+  .moto-address,
+  .moto-extension-card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.3rem, 3vw, 2.2rem);
+    background: white;
+  }
+  .moto-package {
+    display: flex;
+    flex-direction: column;
+  }
+  .moto-package h3 {
+    font-size: 1.7rem;
+    margin: 0.6rem 0;
+  }
+  .moto-package-featured {
+    border: 2px solid var(--brand);
+    box-shadow: var(--shadow);
+  }
+  .moto-recommendation {
+    font-size: 0.75rem;
+    font-weight: 750;
+    color: var(--brand-dark);
+  }
+  .moto-hours {
+    margin: 0.3rem 0;
+  }
+  .moto-hours strong {
+    font-size: 1.5rem;
+  }
+  .moto-price-label {
+    margin-bottom: 0;
+  }
+  .moto-price {
+    font-size: 2.5rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    margin: 0.3rem 0;
+  }
+  .moto-package ul {
+    padding-left: 1.3rem;
+    margin-bottom: 1.8rem;
+  }
+  .moto-package li {
+    margin-bottom: 0.45rem;
+  }
+  .moto-package .btn {
+    margin-top: auto;
+  }
+  .moto-price-notes {
+    margin-top: 1.6rem;
+    max-width: 850px;
+    font-size: 0.92rem;
+  }
+  .moto-steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-width: 900px;
+  }
+  .moto-steps li {
+    display: grid;
+    grid-template-columns: 68px 1fr;
+    gap: 1.4rem;
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .moto-step-number {
+    display: grid;
+    place-items: center;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: var(--brand-soft);
+    color: var(--brand-dark);
+    font-size: 1.3rem;
+    font-weight: 800;
+  }
+  .moto-steps p {
+    margin-bottom: 0;
+  }
+  .moto-bike h3 {
+    margin: 0.8rem 0;
+    font-size: 1.5rem;
+  }
+  .moto-bike img {
+    border-radius: var(--radius);
+    margin-bottom: 1.3rem;
+  }
+  .moto-extension-card {
+    align-self: center;
+    background: var(--brand-soft);
+  }
+  .moto-extension-card > strong {
+    font-size: 1.7rem;
+  }
+  .moto-address {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    font-style: normal;
+    align-self: start;
+    overflow-wrap: anywhere;
+  }
+  .moto-reasons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.8rem;
+  }
+  .moto-reasons article {
+    border-top: 3px solid var(--brand);
+    padding-top: 1.4rem;
+  }
+  .moto-reasons h3 {
+    margin: 0;
+  }
+  .moto-review-intro {
+    max-width: 850px;
+  }
+  .moto-faq {
+    display: grid;
+    gap: 0.8rem;
+  }
+  .moto-faq details {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.4rem;
+    background: white;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 650;
+  }
+  .moto-faq p {
+    max-width: 85ch;
+    margin-bottom: 0.3rem;
+  }
+  .moto-sources {
+    margin-top: 2rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .moto-sources ul {
+    padding-left: 1.2rem;
+  }
+  .moto-form-layout {
+    display: grid;
+    grid-template-columns: 1fr minmax(330px, 500px);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .moto-form-copy ol {
+    padding-left: 1.3rem;
+  }
+  .moto-form-copy li {
+    margin-bottom: 1rem;
+  }
+  .moto-gallery {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .moto-related {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    padding-bottom: 3rem;
+    font-size: 0.85rem;
+  }
+  @media (max-width: 860px) {
+    .moto-hero-grid,
+    .moto-form-layout,
+    .moto-local,
+    .moto-extension {
+      grid-template-columns: 1fr;
+    }
+    .moto-reasons {
+      grid-template-columns: 1fr 1fr;
+    }
+    .moto-hero-photo {
+      max-width: 650px;
+    }
+  }
+  @media (max-width: 600px) {
+    .moto-packages,
+    .moto-fleet,
+    .moto-reasons,
+    .moto-gallery {
+      grid-template-columns: 1fr;
+    }
+    .moto-facts {
+      grid-template-columns: 1fr;
+      gap: 0.9rem;
+    }
+    .moto-steps li {
+      grid-template-columns: 42px 1fr;
+      gap: 1rem;
+    }
+    .moto-step-number {
+      width: 40px;
+      height: 40px;
+      font-size: 0.95rem;
+    }
+    th,
+    td {
+      padding: 0.8rem;
+      font-size: 0.85rem;
+    }
+    td:last-child {
+      min-width: 180px;
+    }
+    .moto-hero-grid .btn {
+      width: 100%;
+    }
+    .breadcrumbs {
+      margin-bottom: 1.5rem;
+    }
+  }
+</style>

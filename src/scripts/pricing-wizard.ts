@@ -387,7 +387,7 @@ function showOffer(selection: Record<string, unknown>, result: Extract<Quote, { 
     : licenceReturn
       ? `Administrativní poplatek ${money(result.baseAmount)} za zpracování a přijetí žádosti a zařazení do pořadníku zkouškového seznamu${result.addonsAmount ? ` + předem vybrané kondiční jízdy ${money(result.addonsAmount)}` : ''}. Autoškola si vyhrazuje právo požadovat kondiční jízdy a určuje jejich potřebný počet. Jízdy se hradí samostatně.`
       : moto
-        ? 'Orientační cena kurzu pro sezonu 2027. Přihlašování zatím není otevřené.'
+        ? `${$('#offer-price-note').dataset.motoPriceNote} Předběžný zájem je otevřený.`
         : 'Cena odpovídá zvolené pobočce a variantě kurzu. * Nezahrnuje poplatky za zkoušku.';
   show('#offer-price-asterisk', !hasDrivingBlocks() && !moto);
   $('#offer-variant').textContent = refresher
@@ -428,7 +428,7 @@ function showOffer(selection: Record<string, unknown>, result: Extract<Quote, { 
       doba: state.period,
       varianta: result.package,
     });
-    link.href = `/motorky-2027?${params}`;
+    link.href = `/motorky?${params}#zajem`;
   }
   show('#moto-interest-link', moto);
   $<HTMLAnchorElement>('#offer-detail').href = `/kurzy/${course.slug}`;

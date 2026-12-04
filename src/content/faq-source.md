@@ -549,11 +549,11 @@ Rozsah teoretické výuky se ale může lišit od žadatele, který už jiné ř
 
 Předběžný zájem o sezonu 2027 můžete na Střížkově projevit už teď. Až otevřeme objednávky, ozveme se vám.
 
-[Mám předběžný zájem](/motorky-2027).
+[Mám předběžný zájem](/motorky).
 
 Motocyklové kurzy poskytujeme pouze na pobočce **Praha 8 – Střížkov**.
 
-Teoretická výuka začíná zpravidla **od února**.
+Termíny teoretické výuky pro sezonu 2027 oznámíme po potvrzení harmonogramu.
 
 S praktickými jízdami začínáme ve chvíli, kdy jsou povětrnostní a provozní podmínky vhodné a bezpečné pro motocyklový výcvik.
 

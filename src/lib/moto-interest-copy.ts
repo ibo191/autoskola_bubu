@@ -1,4 +1,5 @@
-export const motoInterestAnnouncement = 'Motorky 2027 na Střížkově – předběžný zájem je otevřený.';
+export const motoInterestAnnouncement =
+  'Předběžný zájem o motocyklové kurzy pro sezonu 2027 je otevřený.';
 
 export const motoInterestExplanation =
-  'Zanechte nám kontakt. Až otevřeme objednávky motocyklových kurzů, ozveme se vám. Odesláním formuláře si nerezervujete místo ani termín.';
+  'Vyber si skupinu a zanech nám kontakt. Jakmile budeme mít potvrzené podmínky a termíny přihlašování, ozveme se ti.';

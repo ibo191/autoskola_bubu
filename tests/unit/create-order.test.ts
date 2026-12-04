@@ -116,6 +116,27 @@ function fixture(
   return { repository, captcha, email, rateLimiter, service, execute };
 }
 
+test('direct motorcycle orders stay blocked after December and in the 2027 season', async () => {
+  for (const date of ['2026-12-04T10:00:00Z', '2027-03-01T10:00:00Z']) {
+    const at = new Date(date);
+    for (const course of ['am', 'a1', 'a2', 'a']) {
+      const f = fixture();
+      const result = await f.execute(
+        {
+          ...baseBody,
+          selection: { course, branch: 'strizkov', package: 'moto-confidence' },
+          captchaToken: f.captcha.issue('order', at),
+        },
+        at,
+      );
+      assert.deepEqual(result, { ok: false, code: 'SELECTION_UNAVAILABLE' });
+      assert.equal(f.repository.calls.length, 0);
+      assert.equal(f.repository.kladnoCalls.length, 0);
+      assert.equal(f.email.messages.size, 0);
+    }
+  }
+});
+
 test('school price cannot be ordered without a confirmed matching invitation', async () => {
   const body = {
     ...baseBody,

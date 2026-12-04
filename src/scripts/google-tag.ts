@@ -108,6 +108,7 @@ if (!isInternalAdminPath(window.location.pathname) && /^AW-\d+$/i.test(googleTag
       'group_registration_submit',
       'group_member_confirmed',
       'school_booking_complete',
+      'moto_interest_submit',
     ];
     if (configuratorEvents.includes(name) && !readConsent()?.analytics) return false;
     // The object supports a future GTM Custom Event trigger; the gtag command

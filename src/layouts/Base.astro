@@ -35,7 +35,10 @@ const {
 const path = Astro.url.pathname;
 const isInternalAdmin = isInternalAdminPath(path);
 const canonical = new URL(path, 'https://www.autoskolabubu.cz').href;
-const pageTitle = title.includes('Autoškola BuBu') ? title : `${title} | Autoškola BuBu`;
+const pageTitle =
+  title.includes('Autoškola BuBu') || title.endsWith(' | BuBu')
+    ? title
+    : `${title} | Autoškola BuBu`;
 const isProduction =
   process.env.VERCEL_ENV === 'production' || process.env.APP_ENV === 'production';
 const recaptchaSiteKey = import.meta.env.PUBLIC_RECAPTCHA_SITE_KEY ?? '';
@@ -82,7 +85,7 @@ const structuredData = {
 const nav = [
   ['/kurzy', 'Kurzy'],
   ['/cenik', 'Ceník'],
-  ['/motorky-2027', 'Motorky 2027'],
+  ['/motorky', 'Motorky'],
   ['/jak-probiha-vyuka', 'Jak to probíhá'],
   ['/o-nas', 'O nás'],
   ['/blog', 'Blog'],

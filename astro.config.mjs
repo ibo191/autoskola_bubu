@@ -29,6 +29,7 @@ const indexableStaticPaths = new Set([
   '/blog',
   '/black-friday',
   '/vanoce',
+  '/motorky',
   '/zimni-kurzy-praha-8',
   '/strizkov',
   '/kladno',
