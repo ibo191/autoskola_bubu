@@ -282,40 +282,50 @@ function requestClose() {
   } else dialog.close();
 }
 
+function updateApplicationUrl(open: boolean) {
+  const url = new URL(window.location.href);
+  if (open) url.searchParams.set('prihlaska', '1');
+  else url.searchParams.delete('prihlaska');
+  window.history.replaceState(window.history.state, '', url);
+}
+
+function openOrder(button?: HTMLElement) {
+  trigger = button;
+  reset();
+  campaign = button?.dataset.campaign === 'zimni-kampan' ? 'zimni-kampan' : undefined;
+  groupToken = button?.dataset.groupToken;
+  schoolCourseType =
+    button?.dataset.schoolCourseType === 'school' || button?.dataset.schoolCourseType === 'isp'
+      ? button?.dataset.schoolCourseType
+      : undefined;
+  field('course').value = button?.dataset.course ?? '';
+  field('branch').value = button?.dataset.branch ?? '';
+  if (groupToken) {
+    for (const name of ['firstName', 'lastName', 'email']) {
+      field(name).value = button?.dataset[name] ?? '';
+      field(name).setAttribute('readonly', '');
+    }
+    field('phone').value = button?.dataset.phone ?? '';
+  }
+  if (button?.dataset.transmission) field('transmission').value = button?.dataset.transmission;
+  if (field('course').value === 'vraceni') {
+    const zero = (field('drivingBlocks') as HTMLSelectElement).options[0]!;
+    zero.disabled = false;
+  }
+  if (button?.dataset.drivingBlocks !== undefined && button?.dataset.drivingBlocks !== '')
+    field('drivingBlocks').value = button?.dataset.drivingBlocks;
+  else if (field('course').value === 'vraceni') field('drivingBlocks').value = '0';
+  syncAvailableCourses();
+  updateOrderStepCopy();
+  dialog.showModal();
+  document.body.classList.add('dialog-open');
+  updateApplicationUrl(true);
+  trackSelection();
+  void updateQuote();
+}
+
 document.querySelectorAll<HTMLElement>('[data-order]').forEach((button) => {
-  button.addEventListener('click', () => {
-    trigger = button;
-    reset();
-    campaign = button.dataset.campaign === 'zimni-kampan' ? 'zimni-kampan' : undefined;
-    groupToken = button.dataset.groupToken;
-    schoolCourseType =
-      button.dataset.schoolCourseType === 'school' || button.dataset.schoolCourseType === 'isp'
-        ? button.dataset.schoolCourseType
-        : undefined;
-    field('course').value = button.dataset.course ?? '';
-    field('branch').value = button.dataset.branch ?? '';
-    if (groupToken) {
-      for (const name of ['firstName', 'lastName', 'email']) {
-        field(name).value = button.dataset[name] ?? '';
-        field(name).setAttribute('readonly', '');
-      }
-      field('phone').value = button.dataset.phone ?? '';
-    }
-    if (button.dataset.transmission) field('transmission').value = button.dataset.transmission;
-    if (field('course').value === 'vraceni') {
-      const zero = (field('drivingBlocks') as HTMLSelectElement).options[0]!;
-      zero.disabled = false;
-    }
-    if (button.dataset.drivingBlocks !== undefined && button.dataset.drivingBlocks !== '')
-      field('drivingBlocks').value = button.dataset.drivingBlocks;
-    else if (field('course').value === 'vraceni') field('drivingBlocks').value = '0';
-    syncAvailableCourses();
-    updateOrderStepCopy();
-    dialog.showModal();
-    document.body.classList.add('dialog-open');
-    trackSelection();
-    void updateQuote();
-  });
+  button.addEventListener('click', () => openOrder(button));
   button.removeAttribute('disabled');
 });
 
@@ -355,6 +365,7 @@ dialog.addEventListener('keydown', (event) => {
   }
 });
 dialog.addEventListener('close', () => {
+  updateApplicationUrl(false);
   document.body.classList.remove('dialog-open');
   trigger?.focus();
 });
@@ -744,3 +755,6 @@ async function submitOrder() {
     submit.textContent = 'Odeslat objednávku';
   }
 }
+
+// Shared application links use the same opening flow as enrollment buttons.
+if (new URL(window.location.href).searchParams.get('prihlaska') === '1') openOrder();
