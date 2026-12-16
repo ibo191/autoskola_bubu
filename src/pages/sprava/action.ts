@@ -61,6 +61,7 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
         to: result.recipient,
         action: parsed.data.intent,
         course: result.course,
+        branch: order?.selection.branch,
         coursePriceCzk:
           typeof basePrice === 'number' && Number.isSafeInteger(basePrice) && basePrice > 0
             ? basePrice

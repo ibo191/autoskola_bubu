@@ -17,7 +17,8 @@ type GuideSection = {
   links?: readonly (readonly [string, string])[];
 };
 
-export function categoryBEnrollmentGuide(origin: string, coursePriceCzk?: number) {
+export function categoryBEnrollmentGuide(origin: string, coursePriceCzk?: number, branch?: string) {
+  const isKladno = branch === 'kladno';
   const priceListUrl = new URL('/cenik', origin).href;
   const blue = '#2c56a0';
   const dark = '#142338';
@@ -25,7 +26,9 @@ export function categoryBEnrollmentGuide(origin: string, coursePriceCzk?: number
   const light = '#f1f5f8';
   const intro =
     'Dobrý den, vítejte v Autoškole BuBu. Tento průvodce vás provede kurzem skupiny B od zápisu až ke zkouškám.';
-  const journey = 'Zápis → Přednášky → Interní test → Praktický výcvik → Zkoušky';
+  const journey = isKladno
+    ? 'Zápis → První teorie → Praktický výcvik a další přednášky → Zkoušky'
+    : 'Zápis → Přednášky → Interní test → Praktický výcvik → Zkoušky';
   const sections: GuideSection[] = [
     {
       title: 'Přednášky a zdravověda',
@@ -35,17 +38,23 @@ export function categoryBEnrollmentGuide(origin: string, coursePriceCzk?: number
       steps: [
         'Jako první absolvujte úvodní teoretickou přednášku.',
         'Po úvodní přednášce pokračujte navazující výukou.',
-        'Po druhé přednášce následuje teoretická výuka s interním připouštěcím testem.',
+        isKladno
+          ? 'Po druhé přednášce následuje další teoretická výuka.'
+          : 'Po druhé přednášce následuje teoretická výuka s interním připouštěcím testem.',
         'Na zdravovědu můžete jít kdykoli po úvodní přednášce.',
       ],
     },
-    {
-      title: 'Interní připouštěcí test',
-      paragraphs: [
-        'Na třetí přednášce vás čeká 50 otázek z pravidel silničního provozu. Úspěšné zvládnutí testu je podmínkou pro jízdy v běžném provozu.',
-        'Pokud test napoprvé nezvládnete, máte týden na přípravu a poté ho můžete opakovat v učebně. Při dalším neúspěchu je potřeba znovu absolvovat teoretickou výuku, která se hradí podle podmínek kurzu.',
-      ],
-    },
+    ...(!isKladno
+      ? [
+          {
+            title: 'Interní připouštěcí test',
+            paragraphs: [
+              'Na třetí přednášce vás čeká 50 otázek z pravidel silničního provozu. Úspěšné zvládnutí testu je podmínkou pro jízdy v běžném provozu.',
+              'Pokud test napoprvé nezvládnete, máte týden na přípravu a poté ho můžete opakovat v učebně. Při dalším neúspěchu je potřeba znovu absolvovat teoretickou výuku, která se hradí podle podmínek kurzu.',
+            ],
+          },
+        ]
+      : []),
     {
       title: 'Učebnice a online studovna',
       paragraphs: [
@@ -59,7 +68,9 @@ export function categoryBEnrollmentGuide(origin: string, coursePriceCzk?: number
       title: 'Praktické jízdy',
       paragraphs: [
         'Výcvik skupiny B zahrnuje 28 vyučovacích hodin. První dvě probíhají na cvičišti, potom přejdete od jednoduššího k náročnějšímu provozu.',
-        'Po splnění podmínek vám přidělíme instruktora a termíny si domluvíte přímo s ním. Počet jízd za týden není omezený. Pokud má instruktor volnou kapacitu, můžete se domluvit i na více jízdách týdně.',
+        isKladno
+          ? 'S praktickými jízdami můžete začít po první teoretické přednášce. Přidělíme vám instruktora a termíny si domluvíte přímo s ním. Počet jízd za týden není omezený. Pokud má instruktor volnou kapacitu, můžete se domluvit i na více jízdách týdně.'
+          : 'Po splnění podmínek vám přidělíme instruktora a termíny si domluvíte přímo s ním. Počet jízd za týden není omezený. Pokud má instruktor volnou kapacitu, můžete se domluvit i na více jízdách týdně.',
         'Pokud vám jízdy v ceně kurzu nestačí nebo si chcete před zkouškou ještě něco procvičit, můžete si dokoupit další jízdy.',
       ],
     },
@@ -69,7 +80,9 @@ export function categoryBEnrollmentGuide(origin: string, coursePriceCzk?: number
         coursePriceCzk
           ? `Cena kurzu podle vaší objednávky je ${money(coursePriceCzk)}. Kurz můžete uhradit při zápisu nebo do 5 dnů od zápisu.`
           : 'Výši kurzovného najdete v potvrzení objednávky nebo v dohodě ze zápisu. Kurz můžete uhradit při zápisu nebo do 5 dnů od zápisu.',
-        'Můžete si domluvit tři splátky nebo individuální splátkový kalendář. První splátka je splatná do 5 dnů od zápisu. Konkrétní částky a termíny najdete v platebních pokynech.',
+        isKladno
+          ? 'Kurz můžete uhradit ve třech splátkách. První splátka je splatná do 5 dnů od zápisu. Konkrétní částky a termíny najdete v platebních pokynech.'
+          : 'Můžete si domluvit tři splátky nebo individuální splátkový kalendář. První splátka je splatná do 5 dnů od zápisu. Konkrétní částky a termíny najdete v platebních pokynech.',
         'Závěrečné a opravné zkoušky i další služby se hradí samostatně podle platných podmínek a ceníku.',
       ],
       links: [['Zobrazit ceník', priceListUrl]],

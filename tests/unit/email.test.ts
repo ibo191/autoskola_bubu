@@ -157,6 +157,30 @@ test('appointment day report lists customers and is idempotent per recipient', (
   );
 });
 
+test('Kladno welcome starts driving after first theory without an internal test or custom installments', () => {
+  for (const course of ['b', 'l17']) {
+    const welcome = adminEnrollmentEmail({
+      orderId: '22222222-2222-4222-8222-222222222222',
+      publicCode: 'BUBU-TEST',
+      to: 'student@example.invalid',
+      origin: 'https://www.autoskolabubu.cz',
+      action: 'attend',
+      branch: 'kladno',
+      course,
+      coursePriceCzk: 21345,
+    });
+    for (const content of [welcome.text, welcome.html ?? '']) {
+      assert.match(content, /S praktickými jízdami můžete začít po první teoretické přednášce/);
+      assert.match(content, /ve třech splátkách/);
+      assert.match(content, /21\s345\sKč/);
+      assert.doesNotMatch(
+        content,
+        /interní|připouštěcí|50 otázek|individuální splátkový kalendář/i,
+      );
+    }
+  }
+});
+
 test('admin enrollment actions produce distinct customer emails without duplicate keys', () => {
   const base = {
     orderId: '22222222-2222-4222-8222-222222222222',

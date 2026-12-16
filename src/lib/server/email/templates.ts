@@ -663,6 +663,7 @@ export function adminEnrollmentEmail(input: {
   action: 'attend' | 'no_show' | 'cancel';
   course?: string;
   coursePriceCzk?: number;
+  branch?: string;
   origin: string;
 }): EmailMessage {
   const courseUrl = new URL('/kurzy', input.origin).href;
@@ -709,7 +710,7 @@ export function adminEnrollmentEmail(input: {
     }
     const subject = 'Vítejte v Autoškole BuBu – informace po zápisu';
     if (isCategoryBCourse(input.course)) {
-      const guide = categoryBEnrollmentGuide(input.origin, input.coursePriceCzk);
+      const guide = categoryBEnrollmentGuide(input.origin, input.coursePriceCzk, input.branch);
       return {
         ...base,
         eventType: 'enrollment_welcome',
