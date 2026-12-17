@@ -2,7 +2,7 @@
 export const prerender = true;
 import Base from '../layouts/Base.astro';
 import { Image } from 'astro:assets';
-import car from '../assets/courses/b-manual-fabia.png';
+import car from '../assets/courses/fabia-cenik.webp';
 import {
   branches,
   money,
@@ -438,42 +438,10 @@ const locations = branches.map(
     line-height: 1.04;
   }
   .car {
-    width: 42%;
-    max-width: 455px;
+    width: 34%;
+    max-width: 378px;
     filter: drop-shadow(0 7px 5px #16304442);
-    transform: translateY(-2%);
-  }
-  .car img {
-    clip-path: polygon(
-      7% 72%,
-      7% 62%,
-      10% 52%,
-      16% 46%,
-      26% 40%,
-      41% 26%,
-      46% 24%,
-      64% 22%,
-      67% 21%,
-      79% 22%,
-      85% 24%,
-      90% 36%,
-      90% 55%,
-      89% 57%,
-      87% 57%,
-      86% 63%,
-      84% 67%,
-      81% 68%,
-      79% 67%,
-      59% 75%,
-      57% 81%,
-      54% 84%,
-      50% 85%,
-      46% 84%,
-      43% 80%,
-      31% 80%,
-      16% 78%,
-      10% 76%
-    );
+    transform: translateY(-3%);
   }
   #cenik {
     padding: 24px 0 68px;
@@ -684,10 +652,10 @@ const locations = branches.map(
       margin-top: 16px;
     }
     .car {
-      width: min(58%, 240px);
+      width: min(54%, 210px);
       position: absolute;
       right: 0;
-      bottom: -17%;
+      bottom: -3%;
       transform: none;
     }
     article,
