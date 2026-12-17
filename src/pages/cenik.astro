@@ -107,6 +107,63 @@ const locations = branches.map(
                       'Pro sezonu 2027 zatím přijímáme jen předběžný zájem. Ceny ještě nejsou potvrzené.'}
                   </p>
                 )}
+                {moto && (
+                  <form id="moto-picker" hidden>
+                    <div class="moto-title">
+                      <h2>Jaký kurz potřebujete?</h2>
+                      <button type="reset">Začít znovu</button>
+                    </div>
+                    <fieldset>
+                      <legend>Jakou skupinu chcete získat?</legend>
+                      {['AM', 'A1', 'A2', 'A'].map((group) => (
+                        <label>
+                          <input type="radio" name="target" value={group} />
+                          {group}
+                        </label>
+                      ))}
+                    </fieldset>
+                    <fieldset id="held" hidden>
+                      <legend>Která oprávnění už máte?</legend>
+                      <small>Označte všechny skupiny, které držíte.</small>
+                      {['none', 'B', 'AM', 'A1', 'A2', 'A', 'other'].map(
+                        (group) => (
+                          <label>
+                            <input
+                              type="checkbox"
+                              name="licence"
+                              value={group}
+                            />
+                            {group === 'none'
+                              ? 'Žádné'
+                              : group === 'other'
+                                ? 'Jiné'
+                                : group}
+                          </label>
+                        ),
+                      )}
+                    </fieldset>
+                    <fieldset id="period" hidden>
+                      <legend>
+                        Jak dlouho držíte skupinu <span id="previous"></span>?
+                      </legend>
+                      {Object.entries({
+                        'less-than-two': 'Méně než 2 roky',
+                        'exactly-two': 'Přesně 2 roky',
+                        'more-than-two': 'Déle než 2 roky',
+                        unknown: 'Nevím',
+                      }).map(([key, label]) => (
+                        <label>
+                          <input type="radio" name="period" value={key} />
+                          {label}
+                        </label>
+                      ))}
+                    </fieldset>
+                    <div role="status" id="moto-result"></div>
+                    <a id="moto-contact" hidden href="/strizkov">
+                      Kontaktovat Střížkov →
+                    </a>
+                  </form>
+                )}
                 <div class="cards">
                   {cards.map((key) => {
                     const automatic = key === 'automatic';
@@ -145,7 +202,15 @@ const locations = branches.map(
                         ? key
                         : id;
                     return (
-                      <article>
+                      <article
+                        data-moto-package={
+                          moto
+                            ? basic
+                              ? 'moto-basic'
+                              : 'moto-confidence'
+                            : undefined
+                        }
+                      >
                         <div class="body">
                           {(auto || id === 'kondicni') && (
                             <div class:list={['gear', { automatic }]}></div>
@@ -154,7 +219,9 @@ const locations = branches.map(
                             <h2>{name}</h2>
                             <strong>{money(price)}</strong>
                             {(auto || trailer) && (
-                              <small>Poplatky za zkoušku se hradí zvlášť.</small>
+                              <small>
+                                Poplatky za zkoušku se hradí zvlášť.
+                              </small>
                             )}
                             {auto && (
                               <ul>
@@ -193,7 +260,7 @@ const locations = branches.map(
                           </div>
                         </div>
                         {moto ? (
-                          <a class="action" href="/motorky">
+                          <a class="action" href="/motorky#predbezny-zajem">
                             {motoEnrollmentPaused
                               ? 'Mám předběžný zájem'
                               : 'Vybrat motorku'}{' '}
@@ -231,12 +298,27 @@ const locations = branches.map(
                       </article>
                     );
                   })}
+                  {moto && (
+                    <article data-moto-package="supplement" hidden>
+                      <h2>Doplňovací zkouška</h2>
+                      <strong>{money(prices.supplement)}</strong>
+                      <p>Bez poplatků za zkoušku.</p>
+                      <a class="action" href="/motorky#predbezny-zajem">
+                        {motoEnrollmentPaused
+                          ? 'Mám předběžný zájem'
+                          : 'Vybrat motorku'}{' '}
+                        →
+                      </a>
+                    </article>
+                  )}
                 </div>
                 {moto && (
                   <p>
-                    Rozšíření na A2 nebo A doplňovací zkouškou při splnění
-                    podmínek · {money(prices.supplement)}.{' '}
-                    <a href="/motorky">Jak vybrat skupinu?</a>
+                    <span id="supplement-note">
+                      Rozšíření na A2 nebo A doplňovací zkouškou při splnění
+                      podmínek · {money(prices.supplement)}.
+                    </span>{' '}
+                    <a href="/motorky#skupiny">Jak vybrat skupinu?</a>
                   </p>
                 )}
                 {b.id !== 'strizkov' && (
@@ -397,8 +479,164 @@ const locations = branches.map(
   if (location.hash === '#storno' || location.hash === '#zkousky') {
     document.querySelector<HTMLDetailsElement>(location.hash)!.open = true;
   }
+
+  const picker = document.querySelector<HTMLFormElement>('#moto-picker')!;
+  const held = picker.querySelector<HTMLFieldSetElement>('#held')!;
+  const period = picker.querySelector<HTMLFieldSetElement>('#period')!;
+  const result = picker.querySelector<HTMLElement>('#moto-result')!;
+  const contact = picker.querySelector<HTMLElement>('#moto-contact')!;
+  const note = document.querySelector<HTMLElement>('#supplement-note')!;
+  const offers = document.querySelectorAll<HTMLElement>('[data-moto-package]');
+  let revision = 0;
+  function showPackages(keys: string[]) {
+    offers.forEach(
+      (card) => (card.hidden = !keys.includes(card.dataset.motoPackage!)),
+    );
+  }
+  async function configureMoto() {
+    const current = ++revision;
+    const data = new FormData(picker);
+    const target = String(data.get('target') || '');
+    const selected = data.getAll('licence').map(String);
+    const heldLicences = selected.filter((key) => key !== 'none');
+    const previous = ['A', 'A2', 'A1', 'AM'].find((key) =>
+      heldLicences.includes(key),
+    );
+    const direct =
+      (target === 'A' && previous === 'A2') ||
+      (target === 'A2' && previous === 'A1');
+    held.hidden = !target;
+    period.hidden = !direct || selected.includes('other');
+    picker.querySelector('#previous')!.textContent = previous || '';
+    note.hidden = !!target;
+    contact.hidden = true;
+    result.textContent = '';
+    showPackages(target ? [] : ['moto-basic', 'moto-confidence']);
+    if (!target || !selected.length || (!period.hidden && !data.has('period')))
+      return;
+    result.textContent = 'Ověřujeme možnosti výcviku…';
+    try {
+      const { quoteForDisplay } = await import('../lib/pricing/quote');
+      if (current !== revision) return;
+      const selection = {
+        branch: 'strizkov',
+        course: target.toLowerCase(),
+        heldLicences,
+        holdingPeriod: period.hidden ? undefined : data.get('period'),
+      };
+      const quote = quoteForDisplay(selection);
+      if (!quote.ok && quote.code !== 'PACKAGE_REQUIRED') {
+        contact.hidden = false;
+        result.textContent = quote.message;
+        return;
+      }
+      const packages = quote.ok ? [quote.package] : quote.allowedPackages || [];
+      if (!packages.length) throw new Error('Missing packages');
+      showPackages(packages);
+      result.textContent =
+        'Skupina ' +
+        target +
+        (packages.length > 1
+          ? ' · Vyberte si rozsah jízd'
+          : ' · Dostupná varianta');
+    } catch {
+      if (current !== revision) return;
+      result.textContent =
+        'Výběr se nepodařilo ověřit. S výběrem vám pomůže pobočka.';
+      contact.hidden = false;
+    }
+  }
+  picker.onchange = (event) => {
+    const input = event.target as HTMLInputElement;
+    if (input.name === 'licence' && input.checked) {
+      held.querySelectorAll('input').forEach((box) => {
+        if ((box.value === 'none') !== (input.value === 'none'))
+          box.checked = false;
+      });
+    }
+    if (input.name !== 'period')
+      period.querySelectorAll('input').forEach((box) => (box.checked = false));
+    void configureMoto();
+  };
+  picker.onreset = () => {
+    picker.querySelectorAll('input').forEach(box => box.checked = false);
+    void configureMoto();
+  };
+  picker.hidden = false;
+  void configureMoto();
 </script>
 <style>
+  #moto-picker {
+    margin: 16px 0;
+    padding: clamp(14px, 3vw, 26px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #f4fafb;
+  }
+  .moto-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .moto-title h2 {
+    font-size: 23px;
+  }
+  .moto-title button {
+    background: none;
+    border: none;
+    color: var(--blue);
+    text-decoration: underline;
+    padding: 6px 0;
+    font-size: 14px;
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 16px 0 0;
+    min-width: 0;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  legend {
+    font-weight: 700;
+    padding: 0;
+    margin-bottom: 8px;
+  }
+  fieldset small {
+    width: 100%;
+    color: var(--muted);
+  }
+  fieldset label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    background: white;
+    padding: 7px 14px;
+    border: 1px solid #becddd;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 650;
+  }
+  fieldset input {
+    accent-color: var(--blue);
+    width: 16px;
+    height: 16px;
+    margin: 0;
+  }
+  fieldset label:has(:checked) {
+    background: #e2edff;
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+  #moto-result:not(:empty) {
+    margin-top: 18px;
+    font-weight: 700;
+  }
+
   .wrap {
     width: min(1080px, 92%);
     margin: auto;
