@@ -20,7 +20,6 @@ const categories = [
   ['kondicni', 'Kondiční jízdy', 'blue-hands-wheel.webp'],
   ['vraceni', 'Vrácení ŘP', 'blue-classroom-outline.webp'],
 ] as const;
-const first = fees.schoolOrganization + fees.authorityFirstExam;
 const locations = branches.map(
   (b) => [b.id, b.id === 'strizkov' ? 'Praha – Střížkov' : b.name] as const,
 );
@@ -155,9 +154,7 @@ const locations = branches.map(
                             <h2>{name}</h2>
                             <strong>{money(price)}</strong>
                             {(auto || trailer) && (
-                              <div>
-                                {money(price + first)} včetně první zkoušky
-                              </div>
+                              <small>Poplatky za zkoušku se hradí zvlášť.</small>
                             )}
                             {auto && (
                               <ul>
