@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { campaignId } from './config';
+import { termsConsent } from '../terms';
 
 export const campaignRequestSchema = z
   .object({
@@ -61,10 +62,7 @@ const voucherRowSchema = z.object({
 const formatVoucherNumber = (id: string) => `BUBU-${id.toUpperCase()}`;
 
 export const campaignConsent = {
-  terms: {
-    version: 'VOP-2026-09-01',
-    wording: 'Seznámil/a jsem se s Všeobecnými obchodními podmínkami a souhlasím s nimi.',
-  },
+  terms: termsConsent,
   privacy: {
     version: 'GDPR-2026-09-01',
     wording:

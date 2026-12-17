@@ -12,7 +12,8 @@ import {
 import { createOrderEmailOutbox } from './email/order-outbox';
 import { memberFromToken } from '../school-groups';
 
-const termsWording = 'Seznámil/a jsem se s Všeobecnými obchodními podmínkami a souhlasím s nimi.';
+import { termsConsent } from '../terms';
+
 const marketingWording =
   'Chci dostávat novinky, nabídky a informace o akcích Autoškoly BuBu. Souhlas mohu kdykoliv odvolat.';
 
@@ -24,7 +25,7 @@ class PreviewCaptcha implements CaptchaAdapter {
 
 export const legalSettings: OrderLegalSettings = {
   approved: true,
-  terms: { version: 'VOP-2026-09-01', wording: termsWording },
+  terms: termsConsent,
   marketing: { version: 'MARKETING-2026-09-01', wording: marketingWording },
 };
 
