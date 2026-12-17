@@ -1,0 +1,161 @@
+---
+const questions = [
+  [
+    'Kde jsi o BuBu slyšel/a poprvé?',
+    'Kamarádi',
+    'Rodina',
+    'Google',
+    'Instagram',
+    'TikTok',
+    'Facebook',
+    'Auto v ulicích',
+    'Jinde',
+  ],
+  [
+    'Kde sis hledal/a informace?',
+    'Web',
+    'Recenze',
+    'Sociální sítě',
+    'Rodina a známí',
+    'Přímo v autoškole',
+    'Jinde',
+  ],
+  [
+    'Co tě nejvíc přesvědčilo?',
+    'Doporučení',
+    'Recenze',
+    'Web',
+    'Sociální sítě',
+    'Rozhovor s autoškolou',
+    'Jiné',
+  ],
+  ['Kolik dalších autoškol jsi zvažoval/a?', 'Žádnou', '1', '2', '3 a více'],
+  [
+    'Proč sis vybral/a BuBu?',
+    'Cena',
+    'Pověst',
+    'Lokalita',
+    'Termín',
+    'Instruktoři',
+    'Doporučení',
+    'Splátky',
+    'Jiné',
+  ],
+  ['Kvůli čemu jsi váhal/a?', 'Neváhal/a jsem', 'Cena', 'Termíny', 'Chybějící informace', 'Jiné'],
+  ['Kdo platí kurz?', 'Já', 'Rodiče', 'Společně s rodiči', 'Někdo jiný', 'Nechci uvést'],
+  [
+    'Jak se rodiče zapojili do výběru?',
+    'Nezapojili se',
+    'Poradili mi',
+    'Rozhodli jsme spolu',
+    'Rozhodli rodiče',
+    'Netýká se mě',
+  ],
+  [
+    'Co bylo pro rodiče nejdůležitější?',
+    'Bezpečnost',
+    'Pověst',
+    'Cena',
+    'Kvalita výuky',
+    'Dostupnost',
+    'Nevím',
+  ],
+  [
+    'O čem ti nejvíc chyběly informace?',
+    'Nic mi nechybělo',
+    'Cena a platby',
+    'Délka kurzu',
+    'Plánování jízd',
+    'Dokumenty',
+    'První přednáška',
+  ],
+  ['Jak snadné bylo přihlášení?', '1 · Velmi obtížné', '2', '3', '4', '5 · Velmi snadné'],
+  [
+    'Jak hodnotíš cestu od přihlášení po první přednášku?',
+    '1 · Velmi nespokojen/a',
+    '2',
+    '3',
+    '4',
+    '5 · Velmi spokojen/a',
+  ],
+  ['Kolik ti je let?', '16 a méně', '17', '18', '19–20', '21–25', '26 a více', 'Nechci uvést'],
+  ['Jak dlouho trval výběr autoškoly?', 'Do jednoho dne', 'Do týdne', 'Do měsíce', 'Déle', 'Nevím'],
+];
+---
+
+<section class="survey" data-admin-panel="survey">
+  <span class="eyebrow">První přednáška · Koncept</span>
+  <h2>Vstupní dotazník</h2>
+  <p>Interní náhled pro studenta. Odpovědi se neukládají ani neodesílají.</p>
+  <details>
+    <summary>Náhled pro studenta</summary>
+    <div data-survey>
+      {
+        questions.map(([question, ...options], i) => (
+          <fieldset hidden={i !== 0}>
+            <legend>{question}</legend>
+            {i === 4 && <small>Vyber nejvýše 3 možnosti.</small>}
+            {options.map((option, n) => (
+              <label>
+                <input type={i === 4 || i === 1 ? 'checkbox' : 'radio'} name={'q' + i} value={n} />
+                {option}
+              </label>
+            ))}
+          </fieldset>
+        ))
+      }
+      <p hidden data-finish>Děkujeme za vyzkoušení dotazníku.</p>
+      <button type="button" class="btn secondary" data-back hidden>Zpět</button>
+      <button type="button" class="btn primary" data-next disabled>Další</button>
+    </div>
+  </details>
+</section>
+<style>
+  .survey {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: clamp(16px, 3vw, 36px);
+  }
+  h2 {
+    font-size: 1.55rem;
+    margin: 10px 0;
+  }
+  summary {
+    cursor: pointer;
+    color: var(--brand-dark);
+    font-weight: 750;
+  }
+  fieldset {
+    min-width: 0;
+    margin: 20px 0;
+    border: none;
+    padding: 0;
+    max-width: 540px;
+  }
+  legend {
+    font-size: 1.12rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  label {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    margin: 6px 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  label:has(:checked) {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+  }
+  button[hidden] {
+    display: none;
+  }
+  input {
+    accent-color: var(--brand-dark);
+  }
+</style>

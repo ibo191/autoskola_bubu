@@ -145,6 +145,11 @@ async function updateDashboard(
         throw new Error('Změna byla uložena, ale přehled se nepodařilo načíst. Obnovte stránku.');
     }
     const finalUrl = new URL(response.url);
+    if (!options.formData && url.hash.startsWith('#entry-')) finalUrl.hash = url.hash;
+    if (finalUrl.origin === window.location.origin && finalUrl.pathname === '/sprava/prihlaseni') {
+      window.location.assign(finalUrl.href);
+      return;
+    }
     if (finalUrl.origin !== window.location.origin || finalUrl.pathname !== '/sprava')
       throw new Error('Nepodařilo se načíst přehled.');
     const page = new DOMParser().parseFromString(await response.text(), 'text/html');
@@ -154,7 +159,10 @@ async function updateDashboard(
       return;
     }
     const message = resultMessage(finalUrl, next, Boolean(options.formData));
+    const changedView = current.dataset.view !== next.dataset.view;
+    current.querySelector<HTMLDialogElement>('dialog.admin-drawer[open]')?.close();
     current.replaceWith(next);
+    document.title = page.title || document.title;
     if (options.historyMode !== 'none') {
       window.history[options.historyMode === 'push' ? 'pushState' : 'replaceState'](
         {},
@@ -164,12 +172,23 @@ async function updateDashboard(
     }
     const updatedPanel =
       anchor && next.querySelector<HTMLElement>(`[data-admin-panel="${anchor.key}"]`);
-    if (updatedPanel && anchor)
+    const entry = finalUrl.hash.startsWith('#entry-')
+      ? document.getElementById(finalUrl.hash.slice(1))
+      : null;
+    if (entry) entry.scrollIntoView({ block: 'center' });
+    else if (changedView) window.scrollTo(0, 0);
+    else if (updatedPanel && anchor)
       window.scrollBy(0, updatedPanel.getBoundingClientRect().top - anchor.top);
     else window.scrollTo(0, originalScroll);
-    showStatus(message.text, message.error, message.error ? 8000 : 4000);
+    if (changedView && !options.formData && !message.error) statusElement().hidden = true;
+    else showStatus(message.text, message.error, message.error ? 8000 : 4000);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Akci se nepodařilo dokončit.';
+    const drawerError = current.querySelector('.admin-drawer [role="alert"]');
+    if (drawerError) {
+      drawerError.textContent = message;
+      drawerError.scrollIntoView({ block: 'center' });
+    }
     showStatus(
       actionCompleted && !message.includes('Změna byla uložena')
         ? `Změna byla uložena. ${message}`
@@ -328,3 +347,88 @@ window.addEventListener('popstate', () => {
   }
   void updateDashboard(new URL(window.location.href), { historyMode: 'none' });
 });
+
+document.documentElement.classList.add('js-admin');
+document.addEventListener('click', (event) => {
+  const target = event.target;
+  if (!(target instanceof Element) || !target.closest(dashboardSelector)) return;
+  const toggle = target.closest('.nav-toggle');
+  if (toggle) {
+    toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
+    return;
+  }
+  const summary = target.closest<HTMLElement>('.order-detail > summary');
+  const card = summary?.nextElementSibling;
+  if (!summary || !card || !window.HTMLDialogElement) return;
+  event.preventDefault();
+  const dialog = document.createElement('dialog');
+  dialog.className = 'admin-drawer';
+  dialog.setAttribute('aria-label', 'Detail objednávky');
+  const close = document.createElement('button');
+  close.className = 'admin-drawer-close';
+  close.type = 'button';
+  close.textContent = 'Zavřít ×';
+  close.onclick = () => dialog.close();
+  const error = document.createElement('div');
+  error.setAttribute('role', 'alert');
+  const parent = summary.parentElement!;
+  // Keep forms inside the current dashboard for delegated submits and slot loading.
+  parent.after(dialog);
+  dialog.append(close, error, card);
+  dialog.addEventListener(
+    'close',
+    () => {
+      parent.append(card);
+      dialog.remove();
+      summary.focus({ preventScroll: true });
+    },
+    { once: true },
+  );
+  dialog.showModal();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    const toggle = dashboard()?.querySelector<HTMLButtonElement>('.nav-toggle[aria-expanded=true]');
+    if (toggle) {
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.focus();
+    }
+  }
+});
+
+function previewSurvey(event: Event) {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  const survey = target.closest<HTMLElement>('[data-survey]');
+  if (!survey) return;
+  const fields = Array.from(survey.querySelectorAll('fieldset'));
+  const back = survey.querySelector<HTMLButtonElement>('[data-back]')!;
+  const next = survey.querySelector<HTMLButtonElement>('[data-next]')!;
+  let index = Number(survey.dataset.step ?? 0);
+  const skipParents = survey.querySelector('[name=q7]:checked')?.matches('[value="0"],[value="4"]');
+  if (target === next)
+    index = index === fields.length ? 0 : index === 7 && skipParents ? 9 : index + 1;
+  if (target === back) index = index === 9 && skipParents ? 7 : index - 1;
+  if (index === 0 && target === next)
+    survey.querySelectorAll('input').forEach((el) => {
+      el.checked = false;
+      el.disabled = false;
+    });
+  survey.dataset.step = String(index);
+  fields.forEach((f, i) => (f.hidden = i !== index));
+  const done = index === fields.length;
+  const count = fields[index]?.querySelectorAll('input:checked').length ?? 0;
+  if (index === 4)
+    fields[index]
+      ?.querySelectorAll<HTMLInputElement>('input')
+      .forEach((el) => (el.disabled = !el.checked && count >= 3));
+  survey.querySelector<HTMLElement>('[data-finish]')!.hidden = !done;
+  back.hidden = !index || done;
+  next.textContent = done
+    ? 'Začít znovu'
+    : index === fields.length - 1
+      ? 'Dokončit náhled'
+      : 'Další';
+  next.disabled = !done && !count;
+}
+document.addEventListener('click', previewSurvey);
