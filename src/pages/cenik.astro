@@ -1,8 +1,6 @@
 ---
 export const prerender = true;
 import Base from '../layouts/Base.astro';
-import { Image } from 'astro:assets';
-import car from '../assets/courses/fabia-cenik.webp';
 import {
   branches,
   money,
@@ -33,16 +31,8 @@ const locations = branches.map(
     <div class="wrap">
       <h1>
         Kolik stojí
-        <br /> řidičák?
+        <br /> <span>řidičák?</span>
       </h1>
-      <div class="car">
-        <Image
-          src={car}
-          width={760}
-          alt="Výcviková Škoda Fabia Autoškoly BuBu"
-          loading="eager"
-        />
-      </div>
     </div>
   </header>
   <div class="wrap" id="cenik">
@@ -260,7 +250,7 @@ const locations = branches.map(
                           </div>
                         </div>
                         {moto ? (
-                          <a class="action" href="/motorky#predbezny-zajem">
+                          <a class="btn primary action" href="/motorky#predbezny-zajem">
                             {motoEnrollmentPaused
                               ? 'Mám předběžný zájem'
                               : 'Vybrat motorku'}{' '}
@@ -268,7 +258,7 @@ const locations = branches.map(
                           </a>
                         ) : (
                           <button
-                            class="action"
+                            class="btn primary action"
                             disabled
                             data-order
                             data-branch={b.id}
@@ -303,7 +293,7 @@ const locations = branches.map(
                       <h2>Doplňovací zkouška</h2>
                       <strong>{money(prices.supplement)}</strong>
                       <p>Bez poplatků za zkoušku.</p>
-                      <a class="action" href="/motorky#predbezny-zajem">
+                      <a class="btn primary action" href="/motorky#predbezny-zajem">
                         {motoEnrollmentPaused
                           ? 'Mám předběžný zájem'
                           : 'Vybrat motorku'}{' '}
@@ -571,7 +561,7 @@ const locations = branches.map(
     padding: clamp(14px, 3vw, 26px);
     border: 1px solid var(--line);
     border-radius: 16px;
-    background: #f4fafb;
+    background: var(--canvas);
   }
   .moto-title {
     display: flex;
@@ -614,23 +604,23 @@ const locations = branches.map(
     align-items: center;
     gap: 7px;
     min-height: 44px;
-    background: white;
+    background: var(--paper);
     padding: 7px 14px;
-    border: 1px solid #becddd;
+    border: 1px solid var(--line);
     border-radius: 10px;
     cursor: pointer;
     font-weight: 650;
   }
   fieldset input {
-    accent-color: var(--blue);
+    accent-color: var(--brand-dark);
     width: 16px;
     height: 16px;
     margin: 0;
   }
   fieldset label:has(:checked) {
-    background: #e2edff;
-    border-color: var(--blue);
-    color: var(--blue);
+    background: var(--brand-soft);
+    border-color: var(--brand);
+    color: var(--brand-dark);
   }
   #moto-result:not(:empty) {
     margin-top: 18px;
@@ -640,24 +630,24 @@ const locations = branches.map(
   .wrap {
     width: min(1080px, 92%);
     margin: auto;
-    color: #10182c;
+    color: var(--ink);
   }
   .sky {
-    background: linear-gradient(100deg, #eafaff, #cef0fc);
+    background: linear-gradient(105deg, var(--canvas), var(--brand-soft));
     overflow: hidden;
   }
   .sky .wrap {
     position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
     height: clamp(180px, 20vw, 245px);
   }
   .sky .wrap:before {
     content: '';
     position: absolute;
-    inset: 0 0 0 12%;
+    inset: 0 -3% 0 22%;
     background: url(/images/pricing.webp) center top/100% 200% no-repeat;
+    filter: hue-rotate(-18deg) saturate(0.82);
     mask-image: linear-gradient(
       90deg,
       transparent,
@@ -666,17 +656,15 @@ const locations = branches.map(
       transparent
     );
   }
+  h1 span,
+  strong {
+    color: var(--blue);
+  }
   h1 {
     position: relative;
     font-size: clamp(42px, 5.6vw, 74px);
-    font-weight: 850;
+    font-weight: 750;
     line-height: 1.04;
-  }
-  .car {
-    width: 34%;
-    max-width: 378px;
-    filter: drop-shadow(0 7px 5px #16304442);
-    transform: translateY(-3%);
   }
   #cenik {
     padding: 24px 0 68px;
@@ -690,27 +678,33 @@ const locations = branches.map(
     flex-direction: column;
     margin-bottom: 22px;
   }
-  button,
-  select,
-  .action {
+  [data-place],
+  select {
     font-weight: 720;
-    border: 1px solid #c5d0dc;
+    border: 1px solid var(--line);
     border-radius: 10px;
     padding: 9px 22px;
-    background: white;
+    background: var(--paper);
     color: inherit;
   }
-  [data-place][aria-pressed='true'],
-  .action {
+  [data-place]:hover,
+  [data-kind]:hover,
+  select:hover {
+    background: var(--brand-soft);
+  }
+  [data-place][aria-pressed='true'] {
     background: var(--blue);
-    color: white;
+    color: var(--paper);
     border-color: var(--blue);
   }
   .filters > div + div {
     justify-content: space-between;
-    border-bottom: 1px solid #cbd6e3;
+    border-bottom: 1px solid var(--line);
   }
   [data-kind] {
+    font-weight: 720;
+    color: var(--ink);
+    background: var(--paper);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -724,8 +718,8 @@ const locations = branches.map(
     height: 34px;
   }
   [data-kind][aria-pressed='true'] {
-    border-color: #20ab99;
-    color: #126b60;
+    border-color: var(--brand);
+    color: var(--brand-dark);
   }
   select,
   .fallback {
@@ -739,12 +733,14 @@ const locations = branches.map(
   }
   article,
   details {
-    border: 1px solid #d1dae4;
+    border: 1px solid var(--line);
     border-radius: 16px;
-    box-shadow: 0 4px 10px #14365d0c;
+    box-shadow: var(--shadow);
+    background: var(--paper);
     padding: 22px;
   }
   article {
+    border-top: 4px solid var(--brand);
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -782,7 +778,7 @@ const locations = branches.map(
   }
   li:before {
     content: '✓';
-    color: #078576;
+    color: var(--brand-dark);
     font-weight: 900;
     margin-right: 8px;
   }
@@ -791,10 +787,10 @@ const locations = branches.map(
     text-decoration: none;
     font-size: 18px;
   }
-  .action:hover {
-    background: #21427e;
-  }
+
   .minor {
+    background: transparent;
+    font-weight: 650;
     border: 0;
     padding: 4px;
     text-decoration: underline;
@@ -879,19 +875,12 @@ const locations = branches.map(
       height: 138px;
     }
     .sky .wrap:before {
-      inset: 0 -10% 0 0;
+      inset: 0 -10% 0 18%;
     }
     h1 {
       font-size: clamp(26px, 7vw, 39px);
       align-self: flex-start;
       margin-top: 16px;
-    }
-    .car {
-      width: min(54%, 210px);
-      position: absolute;
-      right: 0;
-      bottom: -3%;
-      transform: none;
     }
     article,
     details {
