@@ -1,5 +1,6 @@
 {
   "crons": [
+    { "path": "/api/cron/privacy-cleanup", "schedule": "25 2 * * *" },
     {
       "path": "/api/cron/order-emails",
       "schedule": "*/5 * * * *"

@@ -88,44 +88,8 @@ async function timeAdminQuery<T>(name: string, query: () => Promise<T>): Promise
   }
 }
 
-let loginFailed = false;
-function cookieOptions() {
-  return {
-    httpOnly: true,
-    secure: Astro.url.protocol === 'https:',
-    sameSite: 'strict' as const,
-    path: '/sprava',
-    maxAge: 60 * 60 * 8,
-  };
-}
-
-if (repository && adminCookie && Astro.request.method === 'POST') {
-  const session = await timeAdminQuery('session', () => repository.adminSession(adminCookie)).catch(
-    () => ({ ok: false as const }),
-  );
-  if (session.ok) currentUser = session.user;
-}
-
-if (repository && Astro.request.method === 'POST') {
-  const form = await Astro.request.formData();
-  const intent = String(form.get('intent') ?? 'login');
-  if (intent === 'logout') {
-    if (adminCookie) await repository.adminLogout(adminCookie).catch(() => null);
-    Astro.cookies.delete('bubu_admin_session', { path: '/sprava' });
-    return Astro.redirect('/sprava', 303);
-  }
-  const email = String(form.get('email') ?? '');
-  const password = String(form.get('password') ?? '');
-  const login = await repository
-    .adminLogin({ email, password })
-    .catch(() => ({ ok: false as const }));
-  if (login.ok) {
-    currentUser = login.user;
-    Astro.cookies.set('bubu_admin_session', login.token, cookieOptions());
-    return Astro.redirect('/sprava', 303);
-  }
-  loginFailed = true;
-}
+if (!['GET', 'HEAD'].includes(Astro.request.method))
+  return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
 
 const queryFrom = pragueDayStartUtc(from);
 const nextDay = new Date(Date.parse(`${to}T00:00:00.000Z`) + 86400000).toISOString().slice(0, 10);
@@ -393,14 +357,10 @@ const totalSources = sources?.reduce((sum, item) => sum + item.total, 0) ?? 0;
     }
     <div class="admin-content">
       <div class="admin-topline">
-        <div>
-          <span class="eyebrow">{dateLabel(today)}</span><h1>
-            {currentUser ? heading : 'Správa Autoškoly BuBu'}
-          </h1>
-        </div>
+        <div><span class="eyebrow">{dateLabel(today)}</span><h1>{heading}</h1></div>
         {
           currentUser && (
-            <form method="post">
+            <form method="post" action="/sprava/odhlasit">
               <input type="hidden" name="intent" value="logout" />
               <span class="admin-user">{currentUser.name}</span>
               <button class="btn secondary" type="submit">
@@ -415,21 +375,9 @@ const totalSources = sources?.reduce((sum, item) => sum + item.total, 0) ?? 0;
         configError ? (
           <div class="notice">Pro zobrazení správy nastavte Supabase proměnné na Vercelu.</div>
         ) : !currentUser ? (
-          <form class="admin-login" method="post">
-            <input type="hidden" name="intent" value="login" />
-            {loginFailed && <div class="error">Neplatný e-mail nebo heslo.</div>}
-            <label>
-              E-mail
-              <input name="email" type="email" autocomplete="username" required />
-            </label>
-            <label>
-              Heslo
-              <input name="password" type="password" autocomplete="current-password" required />
-            </label>
-            <button class="btn primary" type="submit">
-              Přihlásit se
-            </button>
-          </form>
+          <a class="btn primary" href="/sprava/prihlaseni">
+            Přihlásit se znovu
+          </a>
         ) : (
           <>
             {actionResult === 'attended' && (
@@ -1776,35 +1724,6 @@ const totalSources = sources?.reduce((sum, item) => sum + item.total, 0) ?? 0;
 <script src="../../scripts/admin-portal.ts"></script>
 
 <style>
-  .admin-section[data-admin-enhance='false'] {
-    display: block;
-    padding: clamp(12px, 4vw, 48px);
-  }
-  .admin-section[data-admin-enhance='false'] .admin-content {
-    max-width: 510px;
-    margin: auto;
-  }
-  .admin-login {
-    display: grid;
-    gap: 18px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    padding: 24px;
-    background: white;
-    box-shadow: var(--shadow);
-  }
-  .admin-login label {
-    display: grid;
-    gap: 6px;
-    font-weight: 700;
-  }
-  .admin-login input {
-    min-width: 0;
-    width: 100%;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 12px;
-  }
   .school-admin-groups {
     display: grid;
     gap: 12px;

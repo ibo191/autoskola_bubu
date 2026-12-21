@@ -1,3 +1,4 @@
+import { canReadOrder } from '../../../../lib/server/email-access';
 import type { APIRoute } from 'astro';
 import { requireLiveRepository } from '../../../../lib/server/live-order';
 import { branchLabel, selectionLabel } from '../../../../lib/order-display';
@@ -19,7 +20,13 @@ function escapeIcs(value: string) {
     .replaceAll('\n', '\\n');
 }
 
-export const GET: APIRoute = async ({ params }) => {
+export const GET: APIRoute = async (context) => {
+  const { params } = context;
+  if (!params.code || !canReadOrder(context, params.code))
+    return Response.json(
+      { ok: false, code: 'VERIFY_ORDER' },
+      { status: 403, headers: { 'Cache-Control': 'no-store' } },
+    );
   try {
     if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY || !params.code)
       return new Response('Not found', { status: 404 });

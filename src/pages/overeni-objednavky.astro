@@ -1,0 +1,96 @@
+---
+import Base from '../layouts/Base.astro';
+import { sendCode, checkCode, grantAccess } from '../lib/server/email-access';
+import { assertAuthOrigin } from '../lib/server/admin-auth';
+export const prerender = false;
+const code = Astro.url.searchParams.get('kod')?.trim().toUpperCase() ?? '';
+const receipt = Astro.url.searchParams.get('cil') === 'dekujeme';
+
+let verifying = false;
+let error = '';
+if (Astro.request.method === 'POST') {
+  try {
+    assertAuthOrigin(Astro.request);
+  } catch {
+    return new Response(null, { status: 403 });
+  }
+  const form = await Astro.request.formData();
+  try {
+    if (form.has('otp')) {
+      if (await checkCode(Astro, 'order', code, String(form.get('otp')).trim())) {
+        grantAccess(Astro, 'order', code);
+        return Astro.redirect(
+          (receipt ? '/dekujeme' : '/spravovat-termin') + '?kod=' + encodeURIComponent(code),
+          303,
+        );
+      }
+      error = 'Kód není platný. Po pěti pokusech si vyžádejte nový.';
+    } else if (/^BUBU-[A-F0-9]{8}$/.test(code)) {
+      await sendCode(Astro, 'order', code);
+    }
+    verifying = true;
+  } catch {
+    error = 'Ověření se nezdařilo. Zkuste to prosím později.';
+  }
+}
+---
+
+<Base
+  title="Ověření objednávky"
+  description="Bezpečný přístup k objednávce."
+  noindex
+  disableTracking
+>
+  <section class="section">
+    <div class="container narrow">
+      <h1>Ověření objednávky</h1>
+      <p>
+        Účet nepotřebujete. {
+          verifying
+            ? 'Pokud číslo objednávky souhlasí, najdete v e-mailu šestimístný kód. Platí 10 minut.'
+            : 'Pošleme vám kód na e-mail uvedený v objednávce. Po ověření budete mít k objednávce přístup 30 minut.'
+        }
+      </p>
+      {
+        error && (
+          <p role="alert" class="error">
+            {error}
+          </p>
+        )
+      }
+      {
+        verifying && (
+          <form method="post" class="summary-card">
+            <label>
+              Ověřovací kód
+              <input
+                name="otp"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                pattern="[0-9]{6}"
+                maxlength="6"
+                required
+                autofocus
+              />
+            </label>
+            <button class="btn primary" type="submit">
+              {receipt ? 'Zobrazit objednávku' : 'Spravovat termín'}
+            </button>
+          </form>
+        )
+      }
+      <form method="post">
+        <button type="submit" class={verifying ? 'btn' : 'btn primary'}
+          >{verifying ? 'Poslat nový kód' : 'Poslat kód e-mailem'}</button>
+      </form>
+      {
+        verifying && (
+          <p>
+            Nový kód lze poslat jednou za minutu, nejvýše pětkrát za hodinu. Zkontrolujte také spam.
+          </p>
+        )
+      }
+      <a href="/spravovat-termin">Zadat jiné číslo objednávky</a>
+    </div>
+  </section>
+</Base>

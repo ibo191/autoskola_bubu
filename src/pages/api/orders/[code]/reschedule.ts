@@ -1,3 +1,4 @@
+import { hasAccess } from '../../../../lib/server/email-access';
 import type { APIRoute } from 'astro';
 import { z } from 'zod';
 import { assertSameOrigin, requireLiveRepository } from '../../../../lib/server/live-order';
@@ -9,7 +10,17 @@ const bodySchema = z
   .object({ slotId: z.uuid(), recaptchaToken: z.string().max(4096).optional() })
   .strict();
 
-export const POST: APIRoute = async ({ request, params }) => {
+export const POST: APIRoute = async (context) => {
+  const { request, params } = context;
+  if (
+    !params.code ||
+    !hasAccess(context, 'order', params.code) ||
+    request.headers.get('origin') !== context.url.origin
+  )
+    return Response.json(
+      { ok: false, code: 'VERIFY_ORDER' },
+      { status: 403, headers: { 'Cache-Control': 'no-store' } },
+    );
   try {
     assertSameOrigin(request);
     const parsed = bodySchema.safeParse(await request.json());

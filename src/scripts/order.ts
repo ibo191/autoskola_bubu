@@ -732,19 +732,30 @@ async function submitOrder() {
     dirty = false;
     if (result.publicCode && typeof result.orderId === 'string') {
       try {
-        sessionStorage.setItem(
-          'bubu:pending-lead',
-          JSON.stringify({
-            publicCode: result.publicCode,
-            applicationId: result.orderId,
-            branch: body.selection.branch,
-            course: body.selection.course,
-            ...(campaign ? { campaign } : {}),
-            ...(groupToken ? { partnerSchool: 'gymnazium_manna' } : {}),
+        // Send only non-personal conversion fields before leaving for the private receipt.
+        const detail = { branch: body.selection.branch, course: body.selection.course };
+        window.dispatchEvent(
+          new CustomEvent('bubu:tracking', {
+            detail: {
+              name: 'generate_lead',
+              ...detail,
+              applicationId: result.orderId,
+              ...(campaign ? { campaign } : {}),
+            },
           }),
         );
+        if (groupToken)
+          window.dispatchEvent(
+            new CustomEvent('bubu:tracking', {
+              detail: {
+                name: 'school_booking_complete',
+                ...detail,
+                partnerSchool: 'gymnazium_manna',
+              },
+            }),
+          );
       } catch {
-        // Storage is optional; order success and redirect must not depend on tracking.
+        // Tracking must never interrupt the redirect.
       }
     }
     window.location.href =

@@ -1,10 +1,17 @@
 ---
+import { canReadOrder } from '../lib/server/email-access';
 import Base from '../layouts/Base.astro';
 import { requireLiveRepository } from '../lib/server/live-order';
 import { branchLabel, selectionLabel, formatDateTime, orderTotal } from '../lib/order-display';
 
 export const prerender = false;
-const code = Astro.url.searchParams.get('kod')?.trim() ?? '';
+const code = Astro.url.searchParams.get('kod')?.trim().toUpperCase() ?? '';
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+if (code && !canReadOrder(Astro, code))
+  return Astro.redirect(
+    '/overeni-objednavky?kod=' + encodeURIComponent(code) + '&cil=dekujeme',
+    303,
+  );
 let order = null;
 let errorMessage = '';
 if (code && process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
@@ -23,6 +30,7 @@ if (code && process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
 <Base
   title="Děkujeme za objednávku"
   description="Souhrn objednávky a rezervace zápisu v Autoškole BuBu."
+  disableTracking
   noindex
 >
   <section class="section hero-section compact">

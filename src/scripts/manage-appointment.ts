@@ -54,6 +54,10 @@ if (root) {
             body: JSON.stringify({ slotId: slot.id, recaptchaToken }),
           });
           const result = await response.json().catch(() => ({ ok: false }));
+          if (result.code === 'VERIFY_ORDER') {
+            window.location.reload();
+            return;
+          }
           if (response.ok && result.ok) {
             if (result.emailQueued === false) {
               message.textContent = `Termín zápisu byl změněn na ${new Intl.DateTimeFormat('cs-CZ', { dateStyle: 'long' }).format(new Date(slot.startsAt))} ${time(slot.startsAt, slot.endsAt)}, ale potvrzovací e-mail se nepodařilo zařadit k odeslání. Poznamenejte si nový termín a kontaktujte pobočku.`;
@@ -196,6 +200,10 @@ if (root) {
         }),
       });
       const result = await response.json().catch(() => ({ ok: false }));
+      if (result.code === 'VERIFY_ORDER') {
+        window.location.reload();
+        return;
+      }
       if (response.ok && result.ok) {
         const next = new URL('/spravovat-termin', window.location.origin);
         next.searchParams.set('kod', code);

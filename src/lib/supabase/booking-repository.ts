@@ -285,6 +285,7 @@ export class SupabaseBookingRepository implements BookingRepository {
       | 'bubu_customer_cancel_appointment'
       | 'bubu_customer_cancel_appointment_with_detail'
       | 'bubu_admin_login'
+      | 'bubu_admin_auth_login'
       | 'bubu_admin_session'
       | 'bubu_admin_logout'
       | 'bubu_admin_orders'
@@ -482,6 +483,11 @@ export class SupabaseBookingRepository implements BookingRepository {
   }
   async adminSession(token: string) {
     return adminSessionSchema.parse(await this.rpc('bubu_admin_session', { p_token: token }));
+  }
+  async adminLoginWithAuth(verifiedEmail: string) {
+    return adminLoginSchema.parse(
+      await this.rpc('bubu_admin_auth_login', { p_email: verifiedEmail }),
+    );
   }
   async adminLogout(token: string) {
     return z

@@ -1,3 +1,4 @@
+import { grantAccess } from '../../lib/server/email-access';
 import type { APIRoute } from 'astro';
 import { waitUntil } from '@vercel/functions';
 import {
@@ -32,7 +33,8 @@ async function readJson(request: Request) {
   return JSON.parse(new TextDecoder().decode(Buffer.concat(chunks)));
 }
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async (context) => {
+  const { request } = context;
   try {
     assertSameOrigin(request);
     const missingEnv = missingSupabaseEnv(process.env);
@@ -70,6 +72,8 @@ export const POST: APIRoute = async ({ request }) => {
       now: new Date(),
       advertisingConsent,
     });
+    if (result.ok && process.env.RATE_LIMIT_SECRET)
+      grantAccess(context, 'receipt', result.publicCode);
     return Response.json(result, {
       status: result.ok
         ? 200

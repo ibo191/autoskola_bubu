@@ -1,11 +1,18 @@
 ---
+import { hasAccess } from '../lib/server/email-access';
 import Base from '../layouts/Base.astro';
 import { requireLiveRepository } from '../lib/server/live-order';
 import { branchLabel, selectionLabel, formatDateTime } from '../lib/order-display';
 import { cancellationReasonCodes, cancellationReasons } from '../lib/booking/cancellation-reasons';
 
 export const prerender = false;
-const code = Astro.url.searchParams.get('kod')?.trim() ?? '';
+const code = Astro.url.searchParams.get('kod')?.trim().toUpperCase() ?? '';
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+if (code && !hasAccess(Astro, 'order', code))
+  return Astro.redirect(
+    '/overeni-objednavky?kod=' + encodeURIComponent(code) + '&cil=spravovat-termin',
+    303,
+  );
 let order = null;
 let message = '';
 if (code && process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
@@ -15,7 +22,7 @@ if (code && process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
     message = 'Objednávku se nepodařilo načíst.';
   }
 }
-Astro.response.headers.set('Cache-Control', 'no-store');
+
 const canReschedule = Boolean(
   order?.canRebookCancelled ||
   (order?.appointment &&
@@ -30,6 +37,7 @@ const canCancel = Boolean(
 <Base
   title="Správa termínu zápisu"
   description="Změna nebo zrušení termínu zápisu v Autoškole BuBu."
+  disableTracking
   noindex
 >
   <section class="section hero-section compact">

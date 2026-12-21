@@ -1,0 +1,153 @@
+---
+export const prerender = false;
+import { sendCode, checkCode, grantAccess, challengeName } from '../../lib/server/email-access';
+import Base from '../../layouts/Base.astro';
+import {
+  adminCookieOptions,
+  adminReturnTo,
+  adminSessionCookie,
+  assertAuthOrigin,
+  authConfigured,
+  createAuthClient,
+  migrateLegacyAdmin,
+} from '../../lib/server/admin-auth';
+import { requireLiveRepository } from '../../lib/server/live-order';
+
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+const configured = authConfigured() && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
+const destination = adminReturnTo(Astro.url.searchParams.get('next'));
+let failed = false;
+let verifying = false;
+if (Astro.request.method === 'POST') {
+  try {
+    assertAuthOrigin(Astro.request);
+  } catch {
+    return new Response('Neplatný požadavek.', { status: 403 });
+  }
+  if (!configured) return new Response('Správa není dostupná.', { status: 503 });
+  const form = await Astro.request.formData();
+  const email = String(form.get('email') ?? '').trim();
+  const password = String(form.get('password') ?? '');
+  const checking = form.has('otp');
+  const auth = createAuthClient(Astro);
+  try {
+    let authenticated = checking;
+    if (!checking && email.length <= 254 && password.length > 0 && password.length <= 1024) {
+      let { error } = await auth.auth.signInWithPassword({ email, password });
+      if (error?.code === 'invalid_credentials' && (await migrateLegacyAdmin(email, password))) {
+        ({ error } = await auth.auth.signInWithPassword({ email, password }));
+      }
+      authenticated = !error;
+    }
+    if (authenticated) {
+      const {
+        data: { user },
+        error,
+      } = await auth.auth.getUser();
+      if (!error && user?.email && user.email_confirmed_at) {
+        const address = user.email.toLowerCase();
+        if (!checking) {
+          verifying = await sendCode(Astro, 'admin', address, user.id);
+          if (verifying) Astro.response.status = 200;
+        } else if (
+          await checkCode(Astro, 'admin', address, String(form.get('otp')).trim(), user.id)
+        ) {
+          const repository = requireLiveRepository(process.env);
+          const login = await repository.adminLoginWithAuth(address);
+          if (login.ok) {
+            const oldToken = Astro.cookies.get(adminSessionCookie)?.value;
+            if (oldToken) await repository.adminLogout(oldToken);
+            grantAccess(Astro, 'admin', login.token);
+            Astro.cookies.set(adminSessionCookie, login.token, {
+              ...adminCookieOptions(Astro),
+              maxAge: 28800,
+            });
+            return Astro.redirect(destination, 303);
+          }
+        } else verifying = Boolean(Astro.cookies.get(challengeName('admin')));
+      }
+    }
+  } catch {
+    verifying = false;
+  }
+  if (!verifying) await auth.auth.signOut({ scope: 'local' }).catch(() => undefined);
+  failed = checking || !verifying;
+  if (failed) Astro.response.status = 401;
+}
+---
+
+<Base title="Přihlášení do správy" description="Interní správa Autoškoly BuBu." noindex>
+  <section class="section">
+    <div class="container content">
+      <h1>Přihlášení do správy</h1>
+      {
+        configured ? (
+          <form
+            method="post"
+            action={`/sprava/prihlaseni?next=${encodeURIComponent(destination)}`}
+            class="admin-login"
+          >
+            {failed && (
+              <p class="error" role="alert">
+                {verifying
+                  ? 'Kód není platný. Po pěti pokusech se přihlaste znovu.'
+                  : 'Přihlášení se nezdařilo. Zkontrolujte údaje nebo to zkuste později.'}
+              </p>
+            )}
+            {verifying ? (
+              <>
+                <p>Na váš e-mail jsme poslali kód. Platí 10 minut.</p>
+                <label>
+                  Ověřovací kód
+                  <input
+                    name="otp"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    pattern="[0-9]{6}"
+                    maxlength="6"
+                    required
+                    autofocus
+                  />
+                </label>
+                <button class="btn primary" type="submit">
+                  Ověřit a přihlásit se
+                </button>
+                <a href={`/sprava/prihlaseni?next=${encodeURIComponent(destination)}`}>
+                  Přihlásit se znovu
+                </a>
+              </>
+            ) : (
+              <>
+                <label>
+                  E-mail
+                  <input
+                    name="email"
+                    type="email"
+                    autocomplete="username"
+                    maxlength="254"
+                    required
+                  />
+                </label>
+                <label>
+                  Heslo
+                  <input
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    maxlength="1024"
+                    required
+                  />
+                </label>
+                <button class="btn primary" type="submit">
+                  Poslat kód e-mailem
+                </button>
+              </>
+            )}
+          </form>
+        ) : (
+          <p class="notice">Správa není dostupná. Kontaktujte správce webu.</p>
+        )
+      }
+    </div>
+  </section>
+</Base>
