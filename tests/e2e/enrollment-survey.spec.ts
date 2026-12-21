@@ -24,6 +24,14 @@ for (const tablet of [true, false]) {
           .locator('label')
           .nth(tablet && name === 'parents' ? 1 : 0)
           .click();
+        if (name === 'alternatives') {
+          const names = field.locator('input[type=text]:visible');
+          await expect(names).toHaveCount(0);
+          await field.getByText('Dvě', { exact: true }).click();
+          await expect(page.locator('button[type=submit]')).toBeEnabled();
+          await names.fill('Autoškola A, Autoškola B');
+          if (!tablet) await field.getByText('Žádnou', { exact: true }).click();
+        }
         if (name === 'reasons') {
           await field.locator('label').nth(1).click();
           await field.locator('label').nth(2).click();
@@ -35,6 +43,9 @@ for (const tablet of [true, false]) {
       await page.locator('button[type=submit]').click();
       await expect(page.locator('#thanks')).toBeVisible();
       expect(saved[0]).toEqual(saved[1]);
+      expect(saved[0].details).toEqual(
+        tablet ? { alternatives_2: 'Autoškola A, Autoškola B' } : {},
+      );
       expect(saved[0].channel).toBe(tablet ? 'tablet' : 'link');
       expect(saved[0].answers.parentReasons).toEqual(tablet ? [0] : undefined);
       await expect(page.locator('input:checked')).toHaveCount(0);

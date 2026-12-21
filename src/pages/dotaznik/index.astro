@@ -1,6 +1,6 @@
 ---
 import '../../styles/global.css';
-import { questions, visibleChoices, detailPrompt } from '../../lib/enrollment-survey';
+import { questions, visibleChoices, detailPrompt, schoolNames } from '../../lib/enrollment-survey';
 export const prerender = false;
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 const tablet = Astro.url.searchParams.get('tablet') === '1';
@@ -65,14 +65,24 @@ const tablet = Astro.url.searchParams.get('tablet') === '1';
                     <input
                       id={q.id + '_' + i}
                       data-choice={i}
+                      data-optional={schoolNames(q.id, i) ? 'true' : undefined}
                       type="text"
                       maxlength="160"
-                      placeholder="Napiš krátkou odpověď"
+                      placeholder={
+                        schoolNames(q.id, i)
+                          ? i === 1
+                            ? 'Název autoškoly'
+                            : 'Názvy odděl čárkou'
+                          : 'Napiš krátkou odpověď'
+                      }
                       autocomplete="off"
                       aria-describedby={q.id + '_' + i + '-help'}
                     />
                     <small id={q.id + '_' + i + '-help'}>
-                      Bez jmen a kontaktů · max. 160 znaků
+                      {schoolNames(q.id, i)
+                        ? 'Stačí názvy, které si pamatuješ.'
+                        : 'Bez jmen a kontaktů'}{' '}
+                      · max. 160 znaků
                     </small>
                   </div>
                 ))}

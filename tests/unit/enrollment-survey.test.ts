@@ -50,3 +50,22 @@ test('other responses must match the selected options and retired responses cann
   assert.ok(!validAnswers({ ...answers, research: [7] }));
   assert.ok(validAnswers({ ...answers, research: [10, 11, 12] }));
 });
+
+test('school names are optional and only accepted for the selected number of alternatives', () => {
+  const base = { id: crypto.randomUUID(), channel: 'link' };
+  for (const n of [1, 2, 3]) {
+    const data = { ...base, answers: { ...answers, alternatives: [n] } };
+    assert.ok(submission.safeParse(data).success);
+    assert.ok(
+      submission.safeParse({
+        ...data,
+        details: { ['alternatives_' + n]: 'Autoškola A, Autoškola B' },
+      }).success,
+    );
+    assert.ok(
+      !submission.safeParse({ ...data, details: { ['alternatives_' + (n === 1 ? 2 : 1)]: 'A' } })
+        .success,
+    );
+  }
+  assert.ok(!submission.safeParse({ ...base, answers, details: { alternatives_1: 'A' } }).success);
+});

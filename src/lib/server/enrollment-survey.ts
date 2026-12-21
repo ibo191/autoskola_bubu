@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { validAnswers, requiredDetails } from '../enrollment-survey';
+import { validAnswers, requiredDetails, schoolNames } from '../enrollment-survey';
 export const submission = z
   .strictObject({
     id: z.uuid(),
@@ -21,8 +21,13 @@ export const submission = z
   })
   .refine(({ answers, details }) => {
     const keys = requiredDetails(answers);
+    const count = answers.alternatives?.[0];
+    const allowed = new Set(keys);
+    if (count !== undefined && schoolNames('alternatives', count))
+      allowed.add('alternatives_' + count);
     return (
-      keys.length === Object.keys(details).length && keys.every((k) => Object.hasOwn(details, k))
+      keys.every((k) => Object.hasOwn(details, k)) &&
+      Object.keys(details).every((k) => allowed.has(k))
     );
   });
 export const report = z.object({

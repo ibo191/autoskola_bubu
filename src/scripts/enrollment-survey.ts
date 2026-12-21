@@ -91,12 +91,12 @@ function update(field: HTMLFieldSetElement, input: HTMLInputElement) {
   field.querySelectorAll<HTMLInputElement>('[data-choice]').forEach((el) => {
     const active = selected.includes(Number(el.dataset.choice));
     el.parentElement!.hidden = !active;
-    el.required = active;
+    el.required = active && el.dataset.optional !== 'true';
     if (!active) {
       el.value = '';
       delete details[el.id];
     } else if (input.value === el.dataset.choice) {
-      el.focus({ preventScroll: true });
+      if (el.required) el.focus({ preventScroll: true });
       el.parentElement!.scrollIntoView({ block: 'nearest' });
     }
   });
@@ -109,8 +109,9 @@ form.addEventListener('change', (e) => {
 });
 form.addEventListener('input', (e) => {
   const el = e.target;
-  if (!(el instanceof HTMLInputElement) || el.type !== 'text' || !el.required) return;
-  details[el.id] = el.value.trim();
+  if (!(el instanceof HTMLInputElement) || el.type !== 'text' || el.parentElement?.hidden) return;
+  if (el.value.trim()) details[el.id] = el.value.trim();
+  else delete details[el.id];
   validate(el.closest('fieldset')!);
   idle();
 });

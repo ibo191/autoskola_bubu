@@ -209,7 +209,12 @@ export function visibleChoices(q: Question) {
   if (q.id === 'decisive') return [...indices.slice(0, 8), ...indices.slice(9), 8];
   return indices;
 }
+export function schoolNames(id: string, choice: number) {
+  return id === 'alternatives' && [1, 2, 3].includes(choice);
+}
 export function detailPrompt(q: Question, i: number) {
+  if (schoolNames(q.id, i))
+    return i === 1 ? 'Kterou autoškolu? (nepovinné)' : 'Které autoškoly? (nepovinné)';
   const label = q.options[i];
   if (label === 'Jiná AI') return 'Jaký další AI nástroj?';
   if (label === 'Jinde')
@@ -232,7 +237,9 @@ export function detailPrompt(q: Question, i: number) {
 }
 export function requiredDetails(answers: Answers) {
   return questions.flatMap((q) =>
-    (answers[q.id] ?? []).filter((i) => detailPrompt(q, i)).map((i) => q.id + '_' + i),
+    (answers[q.id] ?? [])
+      .filter((i) => detailPrompt(q, i) && !schoolNames(q.id, i))
+      .map((i) => q.id + '_' + i),
   );
 }
 export type Answers = Record<string, number[]>;
