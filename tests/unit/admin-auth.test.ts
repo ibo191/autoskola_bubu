@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { APIContext } from 'astro';
 import {
+  adminAuthKey,
   adminReturnTo,
   assertAuthOrigin,
   guardAdmin,
@@ -167,4 +168,12 @@ test('legacy migration verifies the old password, revokes its session and never 
     for (const key of Object.keys(process.env)) if (!(key in savedEnv)) delete process.env[key];
     Object.assign(process.env, savedEnv);
   }
+});
+
+test('admin Auth prefers the project-specific public key over the provider integration', () => {
+  const keys = { SUPABASE_ANON_KEY: 'legacy', SUPABASE_PUBLISHABLE_KEY: 'integration' };
+  assert.equal(adminAuthKey({ ...keys, BUBU_AUTH_PUBLISHABLE_KEY: ' dedicated ' }), 'dedicated');
+  assert.equal(adminAuthKey(keys), 'integration');
+  assert.equal(adminAuthKey({ ...keys, SUPABASE_PUBLISHABLE_KEY: ' ' }), 'legacy');
+  assert.equal(adminAuthKey({ SUPABASE_SERVICE_ROLE_KEY: 'server' }), undefined);
 });

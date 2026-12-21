@@ -62,9 +62,10 @@ GENERAL_CONTACT_EMAIL=info@autoskolabubu.cz
 ## Supabase Auth a chránené trasy
 
 Existujúci projekt: `autoskola_bubu` (`dsbpmbbxbnubtaabbzcn`). V nasadení nastav
-`SUPABASE_URL=https://dsbpmbbxbnubtaabbzcn.supabase.co`, `SUPABASE_PUBLISHABLE_KEY`
+`SUPABASE_URL=https://dsbpmbbxbnubtaabbzcn.supabase.co`, `BUBU_AUTH_PUBLISHABLE_KEY`
 a existujúci serverový `SUPABASE_SERVICE_ROLE_KEY`. Publishable key nájdeš v Supabase
-Dashboard → Settings → API Keys. `SUPABASE_ANON_KEY` je podporovaný ako staršia alternatíva.
+Dashboard → Settings → API Keys. Kľúč musí patriť k rovnakému projektu ako SUPABASE_URL.
+Prihlasovanie uprednostňuje BUBU_AUTH_PUBLISHABLE_KEY pred SUPABASE_PUBLISHABLE_KEY z integrácie Vercelu. `SUPABASE_ANON_KEY` je podporovaný ako staršia alternatíva.
 Tieto premenné nepotrebujú prefix `PUBLIC_`, pretože prihlásenie beží na serveri.
 
 Najskôr aplikuj migráciu `supabase_auth_admin_sessions`, potom nasaď web.

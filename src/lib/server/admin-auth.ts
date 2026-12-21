@@ -9,8 +9,17 @@ export const adminSessionCookie = 'bubu_admin_session';
 export const adminLoginPath = '/sprava/prihlaseni';
 export const adminLogoutPath = '/sprava/odhlasit';
 
+// The Vercel integration may provision a key for a different project.
+export function adminAuthKey(env: Record<string, string | undefined> = process.env) {
+  return (
+    env.BUBU_AUTH_PUBLISHABLE_KEY?.trim() ||
+    env.SUPABASE_PUBLISHABLE_KEY?.trim() ||
+    env.SUPABASE_ANON_KEY?.trim()
+  );
+}
+
 export function authConfigured(env = process.env) {
-  return Boolean(env.SUPABASE_URL && (env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY));
+  return Boolean(env.SUPABASE_URL && adminAuthKey(env));
 }
 
 export function adminCookieOptions(context: Pick<APIContext, 'url'>) {
@@ -25,25 +34,21 @@ export function adminCookieOptions(context: Pick<APIContext, 'url'>) {
 // A new client for every request: never share a user's session between requests.
 export function createAuthClient(context: Pick<APIContext, 'request' | 'cookies' | 'url'>) {
   if (!authConfigured()) throw new Error('Supabase Auth is not configured');
-  return createServerClient(
-    process.env.SUPABASE_URL!,
-    (process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY)!,
-    {
-      cookieOptions: adminCookieOptions(context),
-      cookies: {
-        getAll: () =>
-          parseCookieHeader(context.request.headers.get('cookie') ?? '').map(({ name, value }) => ({
-            name,
-            value: value ?? '',
-          })),
-        setAll: (cookies) => {
-          for (const { name, value, options } of cookies) {
-            context.cookies.set(name, value, { ...options, ...adminCookieOptions(context) });
-          }
-        },
+  return createServerClient(process.env.SUPABASE_URL!, adminAuthKey()!, {
+    cookieOptions: adminCookieOptions(context),
+    cookies: {
+      getAll: () =>
+        parseCookieHeader(context.request.headers.get('cookie') ?? '').map(({ name, value }) => ({
+          name,
+          value: value ?? '',
+        })),
+      setAll: (cookies) => {
+        for (const { name, value, options } of cookies) {
+          context.cookies.set(name, value, { ...options, ...adminCookieOptions(context) });
+        }
       },
     },
-  );
+  });
 }
 
 export function assertAuthOrigin(request: Request) {
