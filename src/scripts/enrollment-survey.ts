@@ -11,6 +11,7 @@ const button = (id: string) => document.querySelector<HTMLButtonElement>(id)!;
 const next = button('button[type=submit]');
 const fields = Array.from(form.querySelectorAll('fieldset'));
 let answers: Answers = {};
+let details: Record<string, string> = {};
 let id = '',
   step = 0,
   saving = false,
@@ -22,8 +23,14 @@ function reset() {
   form.querySelectorAll('input').forEach((el) => {
     el.disabled = false;
     el.checked = false;
+    if (el.type === 'text') {
+      el.value = '';
+      el.required = false;
+    }
   });
   answers = {};
+  details = {};
+  form.querySelectorAll<HTMLElement>('.explain').forEach((el) => (el.hidden = true));
   id = '';
   step = 0;
   form.hidden = true;
@@ -37,6 +44,13 @@ function idle() {
     timer = window.setTimeout(reset, 180000);
   }
 }
+function validate(field: HTMLFieldSetElement) {
+  next.disabled =
+    !answers[field.dataset.id!]?.length ||
+    Array.from(field.querySelectorAll<HTMLInputElement>('[data-choice]')).some(
+      (el) => el.required && !el.value.trim(),
+    );
+}
 function draw() {
   const active = activeQuestions(answers);
   const question = active[step]!;
@@ -46,7 +60,7 @@ function draw() {
   progress.value = step + 1;
   document.querySelector('#position')!.textContent = 'Otázka ' + (step + 1) + ' z ' + active.length;
   next.textContent = step === active.length - 1 ? 'Odeslat' : 'Další';
-  next.disabled = !answers[question.id]?.length;
+  validate(field);
   alert.hidden = true;
   window.scrollTo(0, 0);
   field.querySelector('legend')!.focus({ preventScroll: true });
@@ -54,14 +68,14 @@ function draw() {
 }
 function update(field: HTMLFieldSetElement, input: HTMLInputElement) {
   const q = questions.find((item) => item.id === field.dataset.id)!;
-  const inputs = Array.from(field.querySelectorAll('input'));
+  const inputs = Array.from(field.querySelectorAll<HTMLInputElement>('.choices input'));
   const none = exclusive(q);
   if (input.checked && none >= 0) {
     if (Number(input.value) === none)
       inputs.forEach((el) => {
         el.checked = el === input;
       });
-    else inputs[none]!.checked = false;
+    else inputs.find((el) => Number(el.value) === none)!.checked = false;
   }
   const selected = inputs.filter((el) => el.checked).map((el) => Number(el.value));
   answers[q.id] = selected;
@@ -74,11 +88,31 @@ function update(field: HTMLFieldSetElement, input: HTMLInputElement) {
       el.disabled = false;
     });
   }
-  next.disabled = !selected.length;
+  field.querySelectorAll<HTMLInputElement>('[data-choice]').forEach((el) => {
+    const active = selected.includes(Number(el.dataset.choice));
+    el.parentElement!.hidden = !active;
+    el.required = active;
+    if (!active) {
+      el.value = '';
+      delete details[el.id];
+    } else if (input.value === el.dataset.choice) {
+      el.focus({ preventScroll: true });
+      el.parentElement!.scrollIntoView({ block: 'nearest' });
+    }
+  });
+  validate(field);
   idle();
 }
 form.addEventListener('change', (e) => {
-  if (e.target instanceof HTMLInputElement) update(e.target.closest('fieldset')!, e.target);
+  if (e.target instanceof HTMLInputElement && e.target.type !== 'text')
+    update(e.target.closest('fieldset')!, e.target);
+});
+form.addEventListener('input', (e) => {
+  const el = e.target;
+  if (!(el instanceof HTMLInputElement) || el.type !== 'text' || !el.required) return;
+  details[el.id] = el.value.trim();
+  validate(el.closest('fieldset')!);
+  idle();
 });
 button('#start').disabled = false;
 button('#start').onclick = () => {
@@ -117,7 +151,7 @@ form.addEventListener('submit', async (e) => {
     const response = await fetch('/api/dotaznik', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, channel: main.dataset.channel, answers }),
+      body: JSON.stringify({ id, channel: main.dataset.channel, answers, details }),
       signal: AbortSignal.timeout(15000),
     });
     if (!response.ok || !(await response.json()).ok) throw new Error(String(response.status));

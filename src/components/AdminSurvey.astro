@@ -18,7 +18,7 @@ if (from && to && from > to) error = 'Datum od musí být před datem do.';
 else
   try {
     data = report.parse(
-      await surveyRpc('bubu_survey_results', {
+      await surveyRpc('bubu_survey_results_details', {
         p_from: from || null,
         p_to: to || null,
         p_branch: branch === '' ? null : Number(branch),
@@ -38,7 +38,8 @@ const rows = questions.map((q) => {
   const options = q.options
     .map((label, i) => {
       const n = counts.find((c) => c.question === q.id && c.choice === i)?.n ?? 0;
-      return { label, n, pct: base ? Math.round((n * 100) / base) : 0 };
+      const notes = data?.details.filter((d) => d.option_key === q.id + '_' + i) ?? [];
+      return { label, n, notes, pct: base ? Math.round((n * 100) / base) : 0 };
     })
     .sort((a, b) => b.n - a.n);
   return { ...q, options, base };
@@ -163,6 +164,18 @@ const highlights = [
                     {v.n} · {v.pct} %
                   </b>
                   <progress value={v.n} max={q.base} aria-label={v.label} />
+                  {v.notes.length > 0 && (
+                    <details>
+                      <summary>Upřesnění odpovědí ({v.notes.length})</summary>
+                      <ul>
+                        {v.notes.map((d) => (
+                          <li>
+                            {d.note} {d.n > 1 && <b>({d.n}×)</b>}
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
                 </div>
               ))}
           </article>
@@ -172,6 +185,27 @@ const highlights = [
   }
 </section>
 <style>
+  .row details {
+    grid-column: 1/-1;
+    background: var(--canvas);
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+  }
+  .row summary {
+    cursor: pointer;
+    color: var(--brand-dark);
+    font-weight: 600;
+  }
+  .row ul {
+    padding-left: 1rem;
+    margin: 8px 0;
+    max-height: 18rem;
+    overflow: auto;
+  }
+  .row li + li {
+    margin-top: 6px;
+  }
   .survey,
   .charts,
   .highlights {

@@ -1,6 +1,7 @@
 // Version 1 stores option indices. Keep each option order stable when editing copy.
 export const locations = ['Praha 8 – Střížkov', 'Kladno', 'Statenice'];
 export type Question = { id: string; title: string; options: string[]; max?: number };
+const aiOptions = ['ChatGPT', 'Claude', 'Gemini', 'Jiná AI'];
 export const questions: Question[] = [
   { id: 'branch', title: 'Na které pobočce se zapisuješ?', options: locations },
   {
@@ -19,12 +20,13 @@ export const questions: Question[] = [
       'Ve škole',
       'Už si nevzpomínám',
       'Jinde',
+      ...aiOptions,
     ],
   },
   {
     id: 'research',
     title: 'Kde sis o nás hledal/a informace?',
-    max: 10,
+    max: 14,
     options: [
       'Web BuBu',
       'Google recenze',
@@ -33,9 +35,10 @@ export const questions: Question[] = [
       'Rodina',
       'Telefon nebo e-mail',
       'Osobní návštěva',
-      'ChatGPT nebo jiná AI',
+      'ChatGPT nebo jiná AI (původní společná odpověď)',
       'Jinde',
       'Další informace jsem nehledal/a',
+      ...aiOptions,
     ],
   },
   {
@@ -51,6 +54,7 @@ export const questions: Question[] = [
       'Komunikace s autoškolou',
       'Vlastní zkušenost',
       'Něco jiného',
+      ...aiOptions,
     ],
   },
   {
@@ -197,6 +201,40 @@ export const questions: Question[] = [
     ],
   },
 ];
+// Preserve stored indices and display retired options only in historical results.
+export function visibleChoices(q: Question) {
+  const indices = q.options.map((_, i) => i);
+  if (q.id === 'first') return [...indices.slice(0, 10), ...indices.slice(12), 11];
+  if (q.id === 'research') return [...indices.slice(0, 7), ...indices.slice(10), 8, 9];
+  if (q.id === 'decisive') return [...indices.slice(0, 8), ...indices.slice(9), 8];
+  return indices;
+}
+export function detailPrompt(q: Question, i: number) {
+  const label = q.options[i];
+  if (label === 'Jiná AI') return 'Jaký další AI nástroj?';
+  if (label === 'Jinde')
+    return q.id === 'first' ? 'Kde ses o nás dozvěděl/a?' : 'Kde jinde jsi hledal/a informace?';
+  if (label === 'Jiný člen rodiny' || label === 'Někdo jiný' || label === 'Výběr řešil někdo jiný')
+    return 'Kdo konkrétně? Stačí vztah nebo role, bez jména.';
+  if (label === 'Něco jiného')
+    return (
+      (
+        {
+          decisive: 'Co tě přesvědčilo?',
+          reasons: 'Co dalšího pro tebe bylo důležité?',
+          hesitation: 'Kvůli čemu jsi váhal/a?',
+          missing: 'Jaké informace ti chyběly?',
+          needed: 'Jaké další informace jsi potřeboval/a?',
+        } as Record<string, string>
+      )[q.id] ?? 'Co konkrétně?'
+    );
+  return '';
+}
+export function requiredDetails(answers: Answers) {
+  return questions.flatMap((q) =>
+    (answers[q.id] ?? []).filter((i) => detailPrompt(q, i)).map((i) => q.id + '_' + i),
+  );
+}
 export type Answers = Record<string, number[]>;
 export function activeQuestions(answers: Answers) {
   return questions.filter(
@@ -204,7 +242,7 @@ export function activeQuestions(answers: Answers) {
   );
 }
 export function exclusive(q: Question) {
-  return q.id === 'research' || q.id === 'parentReasons' ? q.options.length - 1 : -1;
+  return q.id === 'research' ? 9 : q.id === 'parentReasons' ? q.options.length - 1 : -1;
 }
 export function validAnswers(answers: Answers) {
   const active = activeQuestions(answers);
@@ -217,7 +255,7 @@ export function validAnswers(answers: Answers) {
         values.length > 0 &&
         values.length <= (q.max ?? 1) &&
         new Set(values).size === values.length &&
-        values.every((i) => Number.isInteger(i) && i >= 0 && i < q.options.length) &&
+        values.every((i) => visibleChoices(q).includes(i)) &&
         (values.length === 1 || !values.includes(exclusive(q)))
       );
     })

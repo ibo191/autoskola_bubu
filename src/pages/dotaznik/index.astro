@@ -1,6 +1,6 @@
 ---
 import '../../styles/global.css';
-import { questions } from '../../lib/enrollment-survey';
+import { questions, visibleChoices, detailPrompt } from '../../lib/enrollment-survey';
 export const prerender = false;
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 const tablet = Astro.url.searchParams.get('tablet') === '1';
@@ -17,7 +17,8 @@ const tablet = Astro.url.searchParams.get('tablet') === '1';
     <main data-channel={tablet ? 'tablet' : 'link'}>
       <header>
         <img src="/brand/logo.webp" alt="Autoškola BuBu" width="130" height="48" /><span
-          >{tablet ? 'Tablet na recepci' : 'Dotazník při zápisu'}</span>
+          >{tablet ? 'Tablet na recepci' : 'Dotazník při zápisu'}</span
+        >
       </header>
       <section id="welcome">
         <span class="eyebrow">2–3 minuty · Dobrovolné</span>
@@ -33,7 +34,8 @@ const tablet = Astro.url.searchParams.get('tablet') === '1';
       <form hidden autocomplete="off" novalidate>
         <div class="steps">
           <span id="position"></span><button type="button" class="link" id="restart"
-            >Začít znovu</button>
+            >Začít znovu</button
+          >
         </div>
         <progress max={questions.length} value="1" aria-label="Průběh dotazníku"></progress>
         {
@@ -48,13 +50,32 @@ const tablet = Astro.url.searchParams.get('tablet') === '1';
                     : 'Vyber nejvýše ' + q.max + ' možnosti.'}
               </p>
               <div class="choices">
-                {q.options.map((label, i) => (
+                {visibleChoices(q).map((i) => (
                   <label>
                     <input type={q.max ? 'checkbox' : 'radio'} name={q.id} value={i} />
-                    {label}
+                    {q.options[i]}
                   </label>
                 ))}
               </div>
+              {visibleChoices(q)
+                .filter((i) => detailPrompt(q, i))
+                .map((i) => (
+                  <div class="explain" hidden>
+                    <label for={q.id + '_' + i}>{detailPrompt(q, i)}</label>
+                    <input
+                      id={q.id + '_' + i}
+                      data-choice={i}
+                      type="text"
+                      maxlength="160"
+                      placeholder="Napiš krátkou odpověď"
+                      autocomplete="off"
+                      aria-describedby={q.id + '_' + i + '-help'}
+                    />
+                    <small id={q.id + '_' + i + '-help'}>
+                      Bez jmen a kontaktů · max. 160 znaků
+                    </small>
+                  </div>
+                ))}
             </fieldset>
           ))
         }
@@ -63,7 +84,8 @@ const tablet = Astro.url.searchParams.get('tablet') === '1';
           <button type="button" class="btn secondary" id="back">Zpět</button><button
             class="btn primary"
             type="submit"
-            disabled>Další</button>
+            disabled>Další</button
+          >
         </div>
       </form>
       <section hidden id="thanks">
@@ -93,7 +115,8 @@ const tablet = Astro.url.searchParams.get('tablet') === '1';
           <button type="button" class="btn secondary" id="keep">Pokračovat</button><button
             type="button"
             class="btn primary"
-            id="discard">Smazat</button>
+            id="discard">Smazat</button
+          >
         </div>
       </dialog>
     </main>
@@ -112,6 +135,31 @@ const tablet = Astro.url.searchParams.get('tablet') === '1';
   }
   header,
   .steps,
+  .explain {
+    margin-top: 16px;
+    scroll-margin-block: 16px 98px;
+  }
+  .explain label {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    font-weight: 650;
+  }
+  .explain input {
+    width: 100%;
+    height: 50px;
+    border: 1px solid var(--brand-dark);
+    border-radius: 10px;
+    padding: 0 12px;
+    margin: 8px 0 4px;
+    color: var(--ink);
+    font-size: 16px;
+  }
+  .explain small {
+    display: block;
+    color: var(--muted);
+  }
   .controls {
     display: flex;
     align-items: center;

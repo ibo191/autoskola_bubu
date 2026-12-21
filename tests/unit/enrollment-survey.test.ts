@@ -30,3 +30,23 @@ test('survey rejects extra fields, unavailable options, duplicate and exclusive 
   assert.ok(submission.safeParse(data).success);
   assert.ok(!submission.safeParse({ ...data, email: 'unexpected' }).success);
 });
+
+test('other responses must match the selected options and retired responses cannot be submitted', () => {
+  const data = {
+    id: crypto.randomUUID(),
+    channel: 'link',
+    answers: { ...answers, first: [11], research: [8, 13] },
+  };
+  const details = { first_11: 'Škola', research_8: 'Časopis', research_13: 'Perplexity' };
+  assert.ok(submission.safeParse({ ...data, details }).success);
+  for (const invalid of [
+    {},
+    { ...details, first_11: ' ' },
+    { ...details, extra: 'test' },
+    { ...details, research_8: 'a'.repeat(161) },
+  ])
+    assert.ok(!submission.safeParse({ ...data, details: invalid }).success);
+  assert.ok(!validAnswers({ ...answers, first: [10] }));
+  assert.ok(!validAnswers({ ...answers, research: [7] }));
+  assert.ok(validAnswers({ ...answers, research: [10, 11, 12] }));
+});

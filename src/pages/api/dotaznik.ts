@@ -17,7 +17,7 @@ export const POST: APIRoute = async ({ request, url }) => {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.length;
-      if (size > 4096) {
+      if (size > 16384) {
         await reader.cancel();
         return result(413);
       }
@@ -38,10 +38,11 @@ export const POST: APIRoute = async ({ request, url }) => {
     });
     if (rate?.allowed !== true) return result(429);
     const { id, channel, answers } = parsed.data;
-    const ok = await surveyRpc('bubu_survey_submit', {
+    const ok = await surveyRpc('bubu_survey_submit_details', {
       p_submission: id,
       p_channel: channel,
       p_answers: answers,
+      p_details: parsed.data.details,
     });
     return result(ok === true ? 200 : 409);
   } catch {
