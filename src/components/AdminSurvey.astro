@@ -1,6 +1,7 @@
 ---
 import { locations, questions } from '../lib/enrollment-survey';
 import { report, surveyRpc } from '../lib/server/enrollment-survey';
+import { competitorRanking } from '../lib/survey-competitors';
 import { isDate } from '../lib/admin-dates';
 const params = Astro.url.searchParams;
 const date = (key: string) => {
@@ -28,6 +29,7 @@ else
   } catch {
     error = 'Výsledky se nepodařilo načíst. Zkuste to prosím znovu.';
   }
+const competitors = competitorRanking(data?.details ?? []);
 const counts = data?.counts ?? [];
 const total = data?.total ?? 0;
 const parents = counts
@@ -146,6 +148,41 @@ const highlights = [
     }
   </div>
   {
+    !error && (
+      <section class="box ranking" aria-labelledby="competitor-title">
+        <h2 id="competitor-title">Nejčastěji zvažované autoškoly</h2>
+        {competitors.respondents === 0 ? (
+          <p>V tomto výběru zatím nikdo neuvedl název jiné autoškoly.</p>
+        ) : (
+          <>
+            <p class="small">
+              Počet uchazečů, kteří uvedli alespoň jednu jinou autoškolu:{' '}
+              <strong>{competitors.respondents}</strong>. Podíl počítáme z těchto odpovědí. Každou
+              školu započítáme v jednom dotazníku jen jednou.
+            </p>
+            <div class="ranking-line ranking-header">
+              <span>Pořadí</span>
+              <span>Autoškola</span>
+              <span>Počet</span>
+              <span>Podíl</span>
+            </div>
+            {competitors.rows.map((row) => (
+              <div class="ranking-line" data-school>
+                <span class="rank">{row.rank}.</span>
+                <div>
+                  <strong>{row.name}</strong>
+                  <progress value={row.count} max={competitors.respondents} aria-label={row.name} />
+                </div>
+                <strong>{row.count}</strong>
+                <span>{row.percent} %</span>
+              </div>
+            ))}
+          </>
+        )}
+      </section>
+    )
+  }
+  {
     !error && total > 0 && (
       <div class="charts">
         {rows.map((q) => (
@@ -185,6 +222,46 @@ const highlights = [
   }
 </section>
 <style>
+  .ranking-line {
+    display: grid;
+    grid-template-columns: 3.75rem minmax(0, 1fr) 4rem 4rem;
+    gap: 12px;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.94rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .ranking-line:last-child {
+    border: 0;
+    padding-bottom: 0;
+  }
+  .ranking-line > :nth-child(n + 3) {
+    text-align: right;
+  }
+  .ranking-line progress {
+    margin-top: 7px;
+  }
+  .rank {
+    color: var(--brand-dark);
+    font-weight: 750;
+  }
+  .ranking-header {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 650;
+    margin-top: 8px;
+  }
+  @media (max-width: 600px) {
+    .ranking-line {
+      grid-template-columns: 2.5rem minmax(0, 1fr) 2.6rem 3.2rem;
+      gap: 5px;
+      font-size: 0.81rem;
+    }
+    .ranking-header {
+      font-size: 0.72rem;
+    }
+  }
   .row details {
     grid-column: 1/-1;
     background: var(--canvas);
