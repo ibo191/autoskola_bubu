@@ -76,9 +76,18 @@ if (Astro.request.method === 'POST') {
 }
 ---
 
-<Base title="Přihlášení do správy" description="Interní správa Autoškoly BuBu." noindex>
-  <section class="section">
-    <div class="container content">
+<Base
+  title="Přihlášení do správy"
+  description="Interní správa Autoškoly BuBu."
+  noindex
+  hideHeader
+  hideFooter
+>
+  <section class="login-page">
+    <div class="login-card">
+      <a href="/" class="login-logo" aria-label="Autoškola BuBu – úvod">
+        <img src="/brand/logo.webp" alt="Autoškola BuBu" width="588" height="217" />
+      </a>
       <h1>Přihlášení do správy</h1>
       {
         configured ? (
@@ -151,3 +160,79 @@ if (Astro.request.method === 'POST') {
     </div>
   </section>
 </Base>
+
+<style>
+  .login-page {
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
+    padding: 2rem 1rem;
+    background: var(--canvas);
+  }
+  .login-card {
+    width: min(100%, 27rem);
+    min-width: 0;
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--paper);
+    box-shadow: var(--shadow);
+  }
+  .login-logo {
+    display: block;
+    width: 9rem;
+    margin: 0 auto 1.5rem;
+  }
+  h1 {
+    text-align: center;
+    font-size: clamp(1.35rem, 5vw, 1.75rem);
+    margin-bottom: 1.75rem;
+  }
+  .admin-login,
+  .admin-login label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .admin-login label {
+    gap: 0.4rem;
+    font-size: 0.925rem;
+    font-weight: 650;
+  }
+  .admin-login input {
+    width: 100%;
+    min-width: 0;
+    height: 3.125rem;
+    padding: 0 0.9rem;
+    border: 1px solid #aebfc8;
+    border-radius: 0.5rem;
+    background: white;
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  .admin-login input:focus {
+    border-color: var(--brand-dark);
+    outline: 3px solid var(--brand-soft);
+  }
+  input[name='otp'] {
+    letter-spacing: 0.35em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .admin-login button {
+    margin-top: 0.25rem;
+    width: 100%;
+    font-size: 1rem;
+  }
+  .admin-login a,
+  .admin-login p {
+    text-align: center;
+    font-size: 0.925rem;
+    color: var(--muted);
+    margin: 0;
+  }
+  .admin-login .error {
+    color: var(--danger);
+  }
+</style>
