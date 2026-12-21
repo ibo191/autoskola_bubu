@@ -1,6 +1,6 @@
 ---
 export const prerender = false;
-import { sendCode, checkCode, grantAccess, challengeName } from '../../lib/server/email-access';
+import { sendCode, checkCode, grantAccess, pendingCode } from '../../lib/server/email-access';
 import Base from '../../layouts/Base.astro';
 import {
   adminCookieOptions,
@@ -17,7 +17,9 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
 const configured = authConfigured() && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
 const destination = adminReturnTo(Astro.url.searchParams.get('next'));
 let failed = false;
-let verifying = false;
+const loginUrl = '/sprava/prihlaseni?next=' + encodeURIComponent(destination);
+let verifying = !Astro.url.searchParams.has('znovu') && Boolean(pendingCode(Astro, 'admin'));
+let notice = '';
 if (Astro.request.method === 'POST') {
   try {
     assertAuthOrigin(Astro.request);
@@ -28,11 +30,13 @@ if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
   const email = String(form.get('email') ?? '').trim();
   const password = String(form.get('password') ?? '');
-  const checking = form.has('otp');
+  const resend = form.get('action') === 'resend';
+  const checking = !resend && form.has('otp');
+  verifying = false;
   const auth = createAuthClient(Astro);
   try {
-    let authenticated = checking;
-    if (!checking && email.length <= 254 && password.length > 0 && password.length <= 1024) {
+    let authenticated = checking || resend;
+    if (!authenticated && email.length <= 254 && password.length > 0 && password.length <= 1024) {
       let { error } = await auth.auth.signInWithPassword({ email, password });
       if (error?.code === 'invalid_credentials' && (await migrateLegacyAdmin(email, password))) {
         ({ error } = await auth.auth.signInWithPassword({ email, password }));
@@ -46,9 +50,16 @@ if (Astro.request.method === 'POST') {
       } = await auth.auth.getUser();
       if (!error && user?.email && user.email_confirmed_at) {
         const address = user.email.toLowerCase();
+        const pending = pendingCode(Astro, 'admin', address, user.id);
         if (!checking) {
-          verifying = await sendCode(Astro, 'admin', address, user.id);
-          if (verifying) Astro.response.status = 200;
+          if (!resend || pending) {
+            if (await sendCode(Astro, 'admin', address, user.id))
+              return Astro.redirect(loginUrl, 303);
+            verifying = Boolean(pending);
+            notice = pending
+              ? 'Použijte kód z předchozího e-mailu. Nový lze poslat jednou za minutu, nejvýše pětkrát za hodinu.'
+              : 'Další kód teď nelze odeslat. Počkejte minutu a zkuste to znovu. Limit je pět žádostí za hodinu.';
+          }
         } else if (
           await checkCode(Astro, 'admin', address, String(form.get('otp')).trim(), user.id)
         ) {
@@ -64,13 +75,17 @@ if (Astro.request.method === 'POST') {
             });
             return Astro.redirect(destination, 303);
           }
-        } else verifying = Boolean(Astro.cookies.get(challengeName('admin')));
+        } else verifying = Boolean(pending);
       }
     }
   } catch {
     verifying = false;
+    notice = 'Ověření není momentálně dostupné. Zkuste to prosím později.';
   }
-  if (!verifying) await auth.auth.signOut({ scope: 'local' }).catch(() => undefined);
+  if (!verifying) {
+    Astro.cookies.delete('bubu_admin_challenge', { path: '/sprava' });
+    await auth.auth.signOut({ scope: 'local' }).catch(() => undefined);
+  }
   failed = checking || !verifying;
   if (failed) Astro.response.status = 401;
 }
@@ -96,7 +111,8 @@ if (Astro.request.method === 'POST') {
             action={`/sprava/prihlaseni?next=${encodeURIComponent(destination)}`}
             class="admin-login"
           >
-            {failed && (
+            {notice && <p role="status">{notice}</p>}
+            {failed && !notice && (
               <p class="error" role="alert">
                 {verifying
                   ? 'Kód není platný. Po pěti pokusech se přihlaste znovu.'
@@ -121,9 +137,10 @@ if (Astro.request.method === 'POST') {
                 <button class="btn primary" type="submit">
                   Ověřit a přihlásit se
                 </button>
-                <a href={`/sprava/prihlaseni?next=${encodeURIComponent(destination)}`}>
-                  Přihlásit se znovu
-                </a>
+                <button class="resend" type="submit" name="action" value="resend" formnovalidate>
+                  Poslat nový kód
+                </button>
+                <a href={loginUrl + '&znovu=1'}>Přihlásit se znovu</a>
               </>
             ) : (
               <>
@@ -230,6 +247,13 @@ if (Astro.request.method === 'POST') {
     text-align: center;
     font-size: 0.925rem;
     color: var(--muted);
+    margin: 0;
+  }
+  .admin-login .resend {
+    background: none;
+    border: 0;
+    color: var(--brand-dark);
+    font-weight: 600;
     margin: 0;
   }
   .admin-login .error {

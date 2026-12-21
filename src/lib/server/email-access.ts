@@ -40,7 +40,27 @@ function cookie(ctx: Context, name: string, value: string, maxAge: number, admin
 export function challengeName(kind: Kind) {
   return 'bubu_' + kind + '_challenge';
 }
+// Bind the pending step to the same browser and subject. This is never an access grant.
+export function pendingCode(
+  ctx: Pick<Context, 'cookies'>,
+  kind: Kind,
+  reference?: string,
+  identity = '',
+) {
+  const value = ctx.cookies.get(challengeName(kind))?.value;
+  if (!value || !/^[a-f0-9-]{36}\.\d{13}\.[a-f0-9]{64}\.[a-f0-9]{64}$/.test(value)) return null;
+  const [nonce, time, subject, mac] = value.split('.') as [string, string, string, string];
+  if (
+    mac !== sign('pending', kind, nonce, time, subject) ||
+    (reference !== undefined && subject !== sign(kind, reference, identity))
+  )
+    return null;
+  const elapsed = Date.now() - Number(time);
+  if (elapsed < 0 || elapsed >= 600000) return null;
+  return { nonce, coolingDown: elapsed < 60000 };
+}
 export async function sendCode(ctx: Context, kind: Kind, reference: string, identity = '') {
+  if (pendingCode(ctx, kind, reference, identity)?.coolingDown) return false;
   const subject = sign(kind, reference, identity);
   for (const [key, limit] of [
     [sign(kind, 'network', fingerprintRequest(ctx.request, process.env)), 20],
@@ -55,6 +75,7 @@ export async function sendCode(ctx: Context, kind: Kind, reference: string, iden
     if (rate?.allowed !== true) return false;
   }
   const nonce = randomUUID();
+  const time = String(Date.now());
   const code = randomInt(1000000).toString().padStart(6, '0');
   const recipient = await rpc('bubu_issue_code', {
     p_challenge: nonce,
@@ -76,7 +97,13 @@ export async function sendCode(ctx: Context, kind: Kind, reference: string, iden
       code +
       '. Platí 10 minut. Kód nikomu nesdělujte. Pokud jste o kód nežádali, tento e-mail ignorujte.',
   });
-  cookie(ctx, challengeName(kind), nonce, 600, kind === 'admin');
+  cookie(
+    ctx,
+    challengeName(kind),
+    [nonce, time, subject, sign('pending', kind, nonce, time, subject)].join('.'),
+    600,
+    kind === 'admin',
+  );
   return true;
 }
 export async function checkCode(
@@ -86,7 +113,11 @@ export async function checkCode(
   code: string,
   identity = '',
 ) {
-  const nonce = ctx.cookies.get(challengeName(kind))?.value;
+  const original = ctx.cookies.get(challengeName(kind))?.value;
+  // Accept unexpired codes issued immediately before this deployment.
+  const nonce =
+    pendingCode(ctx, kind, reference, identity)?.nonce ??
+    (original && /^[a-f0-9-]{36}$/.test(original) ? original : null);
   if (!nonce || !/^\d{6}$/.test(code)) return false;
   const subject = sign(kind, reference, identity);
   const ok =

@@ -1,12 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
-import { sendCode, checkCode, grantAccess } from '../lib/server/email-access';
+import { sendCode, checkCode, grantAccess, pendingCode } from '../lib/server/email-access';
 import { assertAuthOrigin } from '../lib/server/admin-auth';
 export const prerender = false;
 const code = Astro.url.searchParams.get('kod')?.trim().toUpperCase() ?? '';
 const receipt = Astro.url.searchParams.get('cil') === 'dekujeme';
 
-let verifying = false;
+let verifying =
+  Astro.url.searchParams.get('krok') === 'kod' || Boolean(pendingCode(Astro, 'order', code));
 let error = '';
 if (Astro.request.method === 'POST') {
   try {
@@ -25,8 +26,18 @@ if (Astro.request.method === 'POST') {
         );
       }
       error = 'Kód není platný. Po pěti pokusech si vyžádejte nový.';
-    } else if (/^BUBU-[A-F0-9]{8}$/.test(code)) {
-      await sendCode(Astro, 'order', code);
+    } else {
+      const sent = /^BUBU-[A-F0-9]{8}$/.test(code) && (await sendCode(Astro, 'order', code));
+      if (!sent && pendingCode(Astro, 'order', code)) {
+        error = 'Použijte kód z předchozího e-mailu. Nový kód zatím nebyl odeslán.';
+      } else {
+        const query = new URLSearchParams({
+          kod: code,
+          cil: receipt ? 'dekujeme' : 'spravovat-termin',
+          krok: 'kod',
+        });
+        return Astro.redirect('/overeni-objednavky?' + query.toString(), 303);
+      }
     }
     verifying = true;
   } catch {
@@ -81,7 +92,8 @@ if (Astro.request.method === 'POST') {
       }
       <form method="post">
         <button type="submit" class={verifying ? 'btn' : 'btn primary'}
-          >{verifying ? 'Poslat nový kód' : 'Poslat kód e-mailem'}</button>
+          >{verifying ? 'Poslat nový kód' : 'Poslat kód e-mailem'}</button
+        >
       </form>
       {
         verifying && (

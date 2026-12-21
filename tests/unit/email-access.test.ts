@@ -5,6 +5,7 @@ import {
   grantAccess,
   hasAccess,
   canReadOrder,
+  pendingCode,
   sendCode,
   checkCode,
 } from '../../src/lib/server/email-access';
@@ -79,6 +80,9 @@ test('email challenge is bound to the browser, order and purpose, with no plaint
     return Response.json({ status: 'accepted' });
   });
   assert.ok(await sendCode(ctx, 'order', 'A'));
+  assert.ok(pendingCode(ctx, 'order', 'A')?.coolingDown);
+  assert.equal(pendingCode(ctx, 'order', 'B'), null);
+  assert.equal(await sendCode(ctx, 'order', 'A'), false);
   assert.match(challenge.p_proof!, /^[a-f0-9]{64}$/);
   assert.equal(await checkCode(context().ctx, 'order', 'A', otp), false);
   assert.equal(await checkCode(ctx, 'admin', 'A', otp), false);
