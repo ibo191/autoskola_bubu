@@ -1,0 +1,292 @@
+---
+import '../../styles/global.css';
+import { questions } from '../../lib/enrollment-survey';
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+const tablet = Astro.url.searchParams.get('tablet') === '1';
+---
+
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Jak sis vybral/a BuBu? | Autoškola BuBu</title>
+  </head>
+  <body>
+    <main data-channel={tablet ? 'tablet' : 'link'}>
+      <header>
+        <img src="/brand/logo.webp" alt="Autoškola BuBu" width="130" height="48" /><span
+          >{tablet ? 'Tablet na recepci' : 'Dotazník při zápisu'}</span>
+      </header>
+      <section id="welcome">
+        <span class="eyebrow">2–3 minuty · Dobrovolné</span>
+        <h1>Proč zrovna BuBu?</h1>
+        <p>
+          Zajímá nás, kde ses o nás dozvěděl/a, co rozhodlo při výběru autoškoly a které informace
+          ti chyběly.
+        </p>
+        <p>Neptáme se na jméno ani kontakt. Odpovědi nepropojujeme s objednávkou.</p>
+        <button type="button" class="btn primary" id="start" disabled>Začít dotazník</button>
+        <noscript>Pro vyplnění zapni JavaScript.</noscript>
+      </section>
+      <form hidden autocomplete="off" novalidate>
+        <div class="steps">
+          <span id="position"></span><button type="button" class="link" id="restart"
+            >Začít znovu</button>
+        </div>
+        <progress max={questions.length} value="1" aria-label="Průběh dotazníku"></progress>
+        {
+          questions.map((q) => (
+            <fieldset hidden data-id={q.id}>
+              <legend tabindex="-1">{q.title}</legend>
+              <p class="hint">
+                {!q.max
+                  ? 'Vyber jednu možnost.'
+                  : q.max === q.options.length
+                    ? 'Můžeš vybrat více možností.'
+                    : 'Vyber nejvýše ' + q.max + ' možnosti.'}
+              </p>
+              <div class="choices">
+                {q.options.map((label, i) => (
+                  <label>
+                    <input type={q.max ? 'checkbox' : 'radio'} name={q.id} value={i} />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ))
+        }
+        <p role="alert" hidden></p>
+        <div class="controls">
+          <button type="button" class="btn secondary" id="back">Zpět</button><button
+            class="btn primary"
+            type="submit"
+            disabled>Další</button>
+        </div>
+      </form>
+      <section hidden id="thanks">
+        <span class="eyebrow">Odpovědi uloženy</span>
+        <h1 tabindex="-1">Děkujeme!</h1>
+        <p>
+          Tvoje odpovědi nám pomohou lépe vysvětlit, co zájemce o kurz zajímá. Přejeme ti příjemné
+          jízdy!
+        </p>
+        {
+          tablet ? (
+            <>
+              <>
+                <p>Za chvíli bude tablet připravený pro dalšího žáka.</p>
+                <button class="btn primary" id="again">
+                  Další žák
+                </button>
+              </>
+            </>
+          ) : (
+            <p>Tuto stránku můžeš zavřít.</p>
+          )
+        }
+      </section>
+      <dialog>
+        <h2>Začít znovu?</h2><p>Dosavadní odpovědi se smažou.</p><div class="controls">
+          <button type="button" class="btn secondary" id="keep">Pokračovat</button><button
+            type="button"
+            class="btn primary"
+            id="discard">Smazat</button>
+        </div>
+      </dialog>
+    </main>
+    <script src="../../scripts/enrollment-survey.ts"></script>
+  </body>
+</html>
+<style>
+  body {
+    background: var(--canvas);
+    min-height: 100svh;
+    padding: clamp(12px, 4vh, 52px) 12px;
+  }
+  main {
+    width: min(100%, 720px);
+    margin: auto;
+  }
+  header,
+  .steps,
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  header {
+    margin: 0 6px 20px;
+    font-size: 0.85rem;
+    font-weight: 650;
+    color: var(--muted);
+    text-align: right;
+  }
+  header img {
+    width: clamp(98px, 25vw, 130px);
+  }
+  section,
+  form,
+  dialog {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: clamp(20px, 5vw, 44px);
+    box-shadow: var(--shadow);
+    color: var(--ink);
+  }
+  section {
+    padding-block: clamp(36px, 7vw, 68px);
+    text-align: center;
+  }
+  .eyebrow {
+    color: var(--brand-dark);
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+  h1 {
+    font-size: clamp(1.85rem, 5vw, 2.7rem);
+    margin: 14px 0 20px;
+  }
+  section p {
+    max-width: 48ch;
+    margin-inline: auto;
+    text-wrap: pretty;
+  }
+  section button {
+    margin-top: 28px;
+    width: min(100%, 330px);
+  }
+  .steps,
+  .hint,
+  .link {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .link {
+    background: none;
+    border: none;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    padding: 8px 0;
+  }
+  progress {
+    display: block;
+    width: 100%;
+    height: 8px;
+    accent-color: var(--brand-dark);
+    margin: 8px 0 26px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--brand-soft);
+    overflow: hidden;
+  }
+  progress::-webkit-progress-bar {
+    background: var(--brand-soft);
+  }
+  progress::-webkit-progress-value {
+    background: var(--brand);
+  }
+  fieldset {
+    padding: 0;
+    margin: 0;
+    border: none;
+    min-width: 0;
+  }
+  legend {
+    font-size: clamp(1.3rem, 3vw, 1.8rem);
+    line-height: 1.24;
+    font-weight: 720;
+    letter-spacing: -0.03em;
+    padding: 0;
+    outline: none;
+  }
+  .hint {
+    margin: 8px 0 18px;
+  }
+  .choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  label {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    cursor: pointer;
+    font-size: 0.96rem;
+    line-height: 1.35;
+    font-weight: 550;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    min-height: 56px;
+  }
+  input {
+    margin: 0;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    accent-color: var(--brand-dark);
+  }
+  label:has(:checked) {
+    background: var(--brand-soft);
+    border-color: var(--brand-dark);
+    box-shadow: inset 0 0 0 1px var(--brand-dark);
+  }
+  label:has(:disabled) {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .controls {
+    margin-top: 24px;
+  }
+  .controls .primary {
+    min-width: 42%;
+  }
+  .btn {
+    font-size: 1rem;
+  }
+  [role='alert'] {
+    color: var(--danger);
+    margin-top: 16px;
+  }
+  dialog {
+    max-width: min(94vw, 440px);
+  }
+  dialog p {
+    margin-top: 12px;
+  }
+  dialog::backdrop {
+    background: #102f4877;
+  }
+  @media (max-width: 600px) {
+    .choices {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    label {
+      min-height: 49px;
+      padding: 10px;
+    }
+    .controls {
+      position: sticky;
+      bottom: 0;
+      background: white;
+      padding: 12px 0;
+      margin-top: 12px;
+    }
+    form {
+      padding-bottom: 8px;
+    }
+    .controls .btn {
+      padding-inline: 12px;
+    }
+    .controls .primary {
+      flex: 1;
+    }
+  }
+</style>

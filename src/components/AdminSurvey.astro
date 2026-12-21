@@ -1,161 +1,294 @@
 ---
-const questions = [
-  [
-    'Kde jsi o BuBu slyšel/a poprvé?',
-    'Kamarádi',
-    'Rodina',
-    'Google',
-    'Instagram',
-    'TikTok',
-    'Facebook',
-    'Auto v ulicích',
-    'Jinde',
-  ],
-  [
-    'Kde sis hledal/a informace?',
-    'Web',
-    'Recenze',
-    'Sociální sítě',
-    'Rodina a známí',
-    'Přímo v autoškole',
-    'Jinde',
-  ],
-  [
-    'Co tě nejvíc přesvědčilo?',
-    'Doporučení',
-    'Recenze',
-    'Web',
-    'Sociální sítě',
-    'Rozhovor s autoškolou',
-    'Jiné',
-  ],
-  ['Kolik dalších autoškol jsi zvažoval/a?', 'Žádnou', '1', '2', '3 a více'],
-  [
-    'Proč sis vybral/a BuBu?',
-    'Cena',
-    'Pověst',
-    'Lokalita',
-    'Termín',
-    'Instruktoři',
-    'Doporučení',
-    'Splátky',
-    'Jiné',
-  ],
-  ['Kvůli čemu jsi váhal/a?', 'Neváhal/a jsem', 'Cena', 'Termíny', 'Chybějící informace', 'Jiné'],
-  ['Kdo platí kurz?', 'Já', 'Rodiče', 'Společně s rodiči', 'Někdo jiný', 'Nechci uvést'],
-  [
-    'Jak se rodiče zapojili do výběru?',
-    'Nezapojili se',
-    'Poradili mi',
-    'Rozhodli jsme spolu',
-    'Rozhodli rodiče',
-    'Netýká se mě',
-  ],
-  [
-    'Co bylo pro rodiče nejdůležitější?',
-    'Bezpečnost',
-    'Pověst',
-    'Cena',
-    'Kvalita výuky',
-    'Dostupnost',
-    'Nevím',
-  ],
-  [
-    'O čem ti nejvíc chyběly informace?',
-    'Nic mi nechybělo',
-    'Cena a platby',
-    'Délka kurzu',
-    'Plánování jízd',
-    'Dokumenty',
-    'První přednáška',
-  ],
-  ['Jak snadné bylo přihlášení?', '1 · Velmi obtížné', '2', '3', '4', '5 · Velmi snadné'],
-  [
-    'Jak hodnotíš cestu od přihlášení po první přednášku?',
-    '1 · Velmi nespokojen/a',
-    '2',
-    '3',
-    '4',
-    '5 · Velmi spokojen/a',
-  ],
-  ['Kolik ti je let?', '16 a méně', '17', '18', '19–20', '21–25', '26 a více', 'Nechci uvést'],
-  ['Jak dlouho trval výběr autoškoly?', 'Do jednoho dne', 'Do týdne', 'Do měsíce', 'Déle', 'Nevím'],
+import { locations, questions } from '../lib/enrollment-survey';
+import { report, surveyRpc } from '../lib/server/enrollment-survey';
+import { isDate } from '../lib/admin-dates';
+const params = Astro.url.searchParams;
+const date = (key: string) => {
+  const s = params.get(key) ?? '';
+  return isDate(s) ? s : '';
+};
+const from = date('surveyFrom'),
+  to = date('surveyTo');
+const branch =
+  locations.map((_, i) => String(i)).find((i) => i === params.get('surveyBranch')) ?? '';
+const channel = ['link', 'tablet'].find((i) => i === params.get('channel')) ?? '';
+let data = null;
+let error = '';
+if (from && to && from > to) error = 'Datum od musí být před datem do.';
+else
+  try {
+    data = report.parse(
+      await surveyRpc('bubu_survey_results', {
+        p_from: from || null,
+        p_to: to || null,
+        p_branch: branch === '' ? null : Number(branch),
+        p_channel: channel || null,
+      }),
+    );
+  } catch {
+    error = 'Výsledky se nepodařilo načíst. Zkuste to prosím znovu.';
+  }
+const counts = data?.counts ?? [];
+const total = data?.total ?? 0;
+const parents = counts
+  .filter((c) => c.question === 'parents' && [1, 2, 3].includes(c.choice))
+  .reduce((sum, c) => sum + c.n, 0);
+const rows = questions.map((q) => {
+  const base = q.id === 'parentReasons' ? parents : total;
+  const options = q.options
+    .map((label, i) => {
+      const n = counts.find((c) => c.question === q.id && c.choice === i)?.n ?? 0;
+      return { label, n, pct: base ? Math.round((n * 100) / base) : 0 };
+    })
+    .sort((a, b) => b.n - a.n);
+  return { ...q, options, base };
+});
+const highlights = [
+  ['first', 'První kontakt'],
+  ['decisive', 'Co rozhodlo'],
+  ['needed', 'Nejžádanější informace'],
+  ['decision', 'Poslední slovo'],
 ];
 ---
 
-<section class="survey" data-admin-panel="survey">
-  <span class="eyebrow">První přednáška · Koncept</span>
-  <h2>Vstupní dotazník</h2>
-  <p>Interní náhled pro studenta. Odpovědi se neukládají ani neodesílají.</p>
-  <details>
-    <summary>Náhled pro studenta</summary>
-    <div data-survey>
-      {
-        questions.map(([question, ...options], i) => (
-          <fieldset hidden={i !== 0}>
-            <legend>{question}</legend>
-            {i === 4 && <small>Vyber nejvýše 3 možnosti.</small>}
-            {options.map((option, n) => (
-              <label>
-                <input type={i === 4 || i === 1 ? 'checkbox' : 'radio'} name={'q' + i} value={n} />
-                {option}
-              </label>
-            ))}
-          </fieldset>
-        ))
-      }
-      <p hidden data-finish>Děkujeme za vyzkoušení dotazníku.</p>
-      <button type="button" class="btn secondary" data-back hidden>Zpět</button>
-      <button type="button" class="btn primary" data-next disabled>Další</button>
+<section data-admin-panel="survey" class="survey">
+  <div class="share box">
+    <img src="/dotaznik-bubu.png" width="172" height="172" alt="QR kód pro vyplnění dotazníku" />
+    <div>
+      <h2>Dotazník při zápisu</h2>
+      <p>
+        Uchazeč naskenuje kód nebo vyplní dotazník na tabletu. Odpovědi se nepropojují s
+        objednávkou.
+      </p>
+      <div class="actions">
+        <a href="/dotaznik?tablet=1" class="btn primary" target="_blank" rel="noopener noreferrer"
+          >Spustit na tabletu ↗</a
+        >
+        <a href="/dotaznik/tisk" class="btn secondary" target="_blank" rel="noopener noreferrer"
+          >Tisk QR kódu ↗</a
+        >
+        <a href="/dotaznik-bubu.png" download>Stáhnout QR</a>
+      </div>
+      <p class="small">
+        Na recepci použijte samostatný prohlížeč bez přihlášení do správy. Adresa pro tablet je <strong
+          >www.autoskolabubu.cz/dotaznik?tablet=1</strong
+        >.
+      </p>
     </div>
-  </details>
+  </div>
+  <div class="box">
+    <h2>Výsledky dotazníku</h2>
+    <form method="get" action="/sprava">
+      <input type="hidden" name="view" value="survey" />
+      <label>Od<input type="date" name="surveyFrom" value={from} /></label>
+      <label>Do<input type="date" name="surveyTo" value={to} /></label>
+      <label
+        >Pobočka<select name="surveyBranch"
+          ><option value="">Všechny</option>{
+            locations.map((label, i) => (
+              <option value={i} selected={branch === String(i)}>
+                {label}
+              </option>
+            ))
+          }</select
+        ></label
+      >
+      <label
+        >Způsob vyplnění<select name="channel"
+          ><option value="">Všechny</option><option value="link" selected={channel === 'link'}
+            >QR / odkaz</option
+          ><option value="tablet" selected={channel === 'tablet'}>Tablet</option></select
+        ></label
+      >
+      <button class="btn primary" type="submit">Zobrazit</button><a href="/sprava?view=survey"
+        >Zrušit filtry</a
+      >
+    </form>
+    {
+      error ? (
+        <p role="alert">{error}</p>
+      ) : (
+        <>
+          <h3>Vyplněné dotazníky · {total}</h3>
+          {total === 0 ? (
+            <p>Pro tento výběr zatím nemáme žádné odpovědi.</p>
+          ) : (
+            <>
+              <div class="highlights">
+                {highlights.map(([id, label]) => {
+                  const values = rows.find((q) => q.id === id)!.options;
+                  const top = values[0]!;
+                  return (
+                    <div>
+                      <small>{label}</small>
+                      <strong>
+                        {values
+                          .filter((v) => v.n === top.n)
+                          .map((v) => v.label)
+                          .join(' / ')}
+                      </strong>
+                      <span>
+                        {top.pct} % {values[1]?.n === top.n ? 'na možnost' : ''}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+              <p class="small">
+                Procenta vycházejí z počtu lidí, kteří odpovídali na danou otázku. U více možností
+                může součet přesáhnout 100 %.
+              </p>
+            </>
+          )}
+        </>
+      )
+    }
+  </div>
+  {
+    !error && total > 0 && (
+      <div class="charts">
+        {rows.map((q) => (
+          <article class="box">
+            <h3>{q.title}</h3>
+            <p class="small">
+              Počet respondentů · {q.base}
+              {q.max ? ' · Více možností' : ''}
+            </p>
+            {q.options
+              .filter((v) => v.n > 0)
+              .map((v) => (
+                <div class="row">
+                  <span>{v.label}</span>
+                  <b>
+                    {v.n} · {v.pct} %
+                  </b>
+                  <progress value={v.n} max={q.base} aria-label={v.label} />
+                </div>
+              ))}
+          </article>
+        ))}
+      </div>
+    )
+  }
 </section>
 <style>
-  .survey {
+  .survey,
+  .charts,
+  .highlights {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+  .box {
+    padding: clamp(16px, 2vw, 28px);
     background: white;
     border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    padding: clamp(16px, 3vw, 36px);
-  }
-  h2 {
-    font-size: 1.55rem;
-    margin: 10px 0;
-  }
-  summary {
-    cursor: pointer;
-    color: var(--brand-dark);
-    font-weight: 750;
-  }
-  fieldset {
+    border-radius: 18px;
     min-width: 0;
-    margin: 20px 0;
-    border: none;
-    padding: 0;
-    max-width: 540px;
   }
-  legend {
-    font-size: 1.12rem;
-    font-weight: 700;
-    margin-bottom: 12px;
-  }
-  label {
-    cursor: pointer;
+  .share,
+  .actions,
+  form {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 12px;
-    margin: 6px 0;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .share > div {
+    flex: 1 1 300px;
+  }
+  .share img {
+    margin: auto;
+  }
+  h2 {
+    font-size: 1.45rem;
+    margin-bottom: 12px;
+  }
+  h3 {
+    font-size: 1.08rem;
+    line-height: 1.35;
+  }
+  .actions,
+  form {
+    margin: 18px 0;
+  }
+  .actions a,
+  form a {
+    font-size: 0.875rem;
+    font-weight: 650;
+  }
+  .small {
+    font-size: 0.83rem;
+    margin-top: 8px;
+  }
+  form {
+    align-items: end;
+  }
+  label {
+    display: grid;
+    gap: 4px;
+    font-size: 0.81rem;
+    font-weight: 650;
+    flex: 1 1 138px;
+    min-width: 0;
+  }
+  input,
+  select {
+    min-width: 0;
+    width: 100%;
     border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--ink);
+    height: 46px;
+    background: white;
+    padding: 8px;
+    font-size: 0.93rem;
+  }
+  form a {
+    line-height: 46px;
+  }
+  .highlights,
+  .charts {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  }
+  .highlights {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+    margin: 16px 0;
+  }
+  .highlights div {
+    display: grid;
+    align-content: start;
+    gap: 5px;
     border-radius: 12px;
+    background: var(--canvas);
+    padding: 16px;
   }
-  label:has(:checked) {
-    background: var(--brand-soft);
-    border-color: var(--brand);
+  .highlights span {
+    font-weight: 700;
+    color: var(--brand-dark);
   }
-  button[hidden] {
-    display: none;
+  .row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 5px 12px;
+    font-size: 0.88rem;
+    margin-top: 14px;
   }
-  input {
+  progress {
+    grid-column: 1/-1;
+    display: block;
+    width: 100%;
+    height: 8px;
     accent-color: var(--brand-dark);
+    border: 0;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  progress::-webkit-progress-bar {
+    background: var(--canvas);
+  }
+  progress::-webkit-progress-value {
+    background: var(--brand);
   }
 </style>
