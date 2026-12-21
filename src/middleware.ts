@@ -18,9 +18,15 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const privateOrder = /^\/(dekujeme|spravovat-termin|overeni-objednavky|api\/orders)(\/|$)/.test(
     context.url.pathname,
   );
+  // Native form POSTs need Origin for CSRF checks. Never send order paths or query strings.
+  const verificationForm = /^\/overeni-objednavky\/?$/.test(context.url.pathname);
   response.headers.set(
     'Referrer-Policy',
-    privateOrder ? 'no-referrer' : 'strict-origin-when-cross-origin',
+    verificationForm
+      ? 'strict-origin'
+      : privateOrder
+        ? 'no-referrer'
+        : 'strict-origin-when-cross-origin',
   );
   if (privateOrder) response.headers.set('Cache-Control', 'private, no-store');
   response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
