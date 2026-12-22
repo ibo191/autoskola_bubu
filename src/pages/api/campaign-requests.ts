@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { waitUntil } from '@vercel/functions';
-import { christmasCampaign } from '../../lib/campaigns/config';
+import { campaigns, christmasCampaign } from '../../lib/campaigns/config';
 import {
   CampaignRequestRepository,
   campaignRequestSchema,
@@ -41,12 +41,6 @@ async function readJson(request: Request) {
 export const POST: APIRoute = async ({ request }) => {
   try {
     assertSameOrigin(request);
-    if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-      return Response.json(
-        { ok: false, code: 'CAMPAIGN_NOT_CONFIGURED', message: 'Databáze kampaní není nastavená.' },
-        { status: 503, headers: { 'Cache-Control': 'no-store' } },
-      );
-    }
     const parsed = campaignRequestSchema.safeParse(await readJson(request));
     if (!parsed.success) {
       return Response.json(
@@ -55,6 +49,18 @@ export const POST: APIRoute = async ({ request }) => {
       );
     }
     const input = parsed.data;
+    if (!campaigns[input.campaignId].active) {
+      return Response.json(
+        { ok: false, code: 'CAMPAIGN_ENDED', message: 'Tato nabídka už skončila.' },
+        { status: 410, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+    if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      return Response.json(
+        { ok: false, code: 'CAMPAIGN_NOT_CONFIGURED', message: 'Databáze kampaní není nastavená.' },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
     const isVoucher = input.campaignId === 'vanoce';
     let voucherDetails: ReturnType<typeof voucherDetailsSchema.parse> | undefined;
     if (isVoucher) {

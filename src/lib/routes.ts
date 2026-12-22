@@ -7,7 +7,6 @@ export const publicRoutes = [
   '/o-nas',
   '/blog',
   '/black-friday',
-  '/vanoce',
   ...branches.map((b) => `/${b.id}`),
   ...courses.map((c) => `/kurzy/${c.slug}`),
 ];

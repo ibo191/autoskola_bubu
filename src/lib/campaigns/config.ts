@@ -30,7 +30,7 @@ export const blackFridayCampaign = {
 export const christmasCampaign = {
   id: 'vanoce' as const,
   slug: '/vanoce',
-  active: true,
+  active: false,
   startsAt: null,
   endsAt: null,
   depositCzk: 5000,
