@@ -1,0 +1,241 @@
+---
+const offers = [
+  {
+    label: 'Skupina B',
+    season: 'Únor 2027',
+    intro: 'Posledních',
+    highlight: '20 míst',
+    ending: 'na únor',
+    description:
+      'Zimní termíny se rychle plní. Vyberte si pobočku a přihlaste se do únorového kurzu skupiny B.',
+    action: 'Vybrat kurz skupiny B',
+    href: '/cenik?category=auto#cenik',
+  },
+  {
+    label: 'Motorky',
+    season: 'Sezona 2027',
+    intro: 'Kurzy',
+    highlight: 'AM až A',
+    ending: 'na Střížkově',
+    description:
+      'Předběžný zájem o moto kurzy je otevřený. Nechte nám kontakt. Jakmile otevřeme přihlášky, ozveme se vám jako prvním.',
+    action: 'Mám předběžný zájem',
+    href: '/motorky#zajem',
+  },
+];
+---
+
+<section class="container promos" aria-label="Aktuální nabídka kurzů">
+  <div class="switcher" hidden>
+    {
+      offers.map(({ label, season }, i) => (
+        <button type="button" aria-pressed={i === 0} aria-controls="course-promos">
+          {label}
+          <span> · {season}</span>
+        </button>
+      ))
+    }
+    <button class="rotation" type="button" aria-controls="course-promos"></button>
+  </div>
+  <div id="course-promos">
+    {
+      offers.map(({ label, season, intro, highlight, ending, description, href, action }) => (
+        <article>
+          <div class="headline">
+            <span class="eyebrow">
+              {label} · {season}
+            </span>
+            <h2>
+              {intro} <strong>{highlight}</strong> {ending}
+            </h2>
+          </div>
+          <div class="copy">
+            <p>{description}</p>
+            <a class="btn primary" href={href}>
+              {action} <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  const track = document.querySelector<HTMLElement>('#course-promos')!;
+  const switcher = document.querySelector<HTMLElement>('.promos .switcher')!;
+  const buttons = switcher.querySelectorAll('button[aria-pressed]');
+  const rotation = switcher.querySelector<HTMLButtonElement>('.rotation')!;
+  const slides = track.querySelectorAll('article');
+  let current = 0;
+  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let visible = false;
+  let timer: number | undefined;
+
+  function schedule() {
+    window.clearTimeout(timer);
+    if (!playing || !visible || document.hidden || track.matches(':focus-within')) return;
+    timer = window.setTimeout(() => {
+      track.scrollTo({ left: slides[(current + 1) % slides.length]!.offsetLeft });
+    }, 6000);
+  }
+
+  function setPlaying(enabled: boolean) {
+    playing = enabled;
+    rotation.textContent = playing ? 'Ⅱ' : '▶';
+    rotation.setAttribute(
+      'aria-label',
+      playing ? 'Pozastavit střídání nabídek' : 'Spustit střídání nabídek',
+    );
+    schedule();
+  }
+
+  setPlaying(playing);
+  rotation.addEventListener('click', () => setPlaying(!playing));
+  document.addEventListener('visibilitychange', schedule);
+  track.addEventListener('focusin', () => setPlaying(false));
+  track.addEventListener('focusout', () => requestAnimationFrame(schedule));
+  track.addEventListener('touchstart', () => window.clearTimeout(timer), { passive: true });
+  track.addEventListener('touchend', schedule);
+  track.addEventListener('touchcancel', schedule);
+  new IntersectionObserver(
+    ([entry]) => {
+      visible = entry!.intersectionRatio >= 0.3;
+      schedule();
+    },
+    { threshold: 0.3 },
+  ).observe(track);
+  switcher.hidden = false;
+  buttons.forEach((button, index) => {
+    button.addEventListener('click', () => {
+      schedule();
+      track.scrollTo({ left: slides[index]!.offsetLeft });
+    });
+  });
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio < 0.5) continue;
+        slides.forEach((slide, i) => {
+          const active = slide === entry.target;
+          if (active) current = i;
+          slide.inert = !active;
+          buttons[i]!.setAttribute('aria-pressed', String(active));
+        });
+        schedule();
+      }
+    },
+    { root: track, threshold: 0.5 },
+  );
+  slides.forEach((slide) => observer.observe(slide));
+</script>
+
+<style>
+  .promos {
+    padding-block: clamp(24px, 4vw, 52px);
+  }
+  .switcher {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+  button {
+    border: 0;
+    border-radius: 2rem;
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: clamp(0.74rem, 2vw, 0.9rem);
+    font-weight: 700;
+    padding: 8px clamp(10px, 2vw, 24px);
+    min-height: 44px;
+  }
+  button[aria-pressed='true'] {
+    background: var(--ink);
+    color: white;
+  }
+  .rotation {
+    width: 44px;
+    padding: 0;
+    font-size: 1rem;
+  }
+  @media (max-width: 480px) {
+    button span {
+      display: none;
+    }
+  }
+  #course-promos {
+    position: relative;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    border-radius: var(--radius-lg);
+  }
+  .switcher:not([hidden]) + #course-promos {
+    scrollbar-width: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #course-promos {
+      scroll-behavior: smooth;
+    }
+  }
+  article {
+    min-width: 0;
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    display: grid;
+    background: var(--ink);
+    color: white;
+    align-items: center;
+    grid-template-columns: 1fr 1fr;
+  }
+  .headline {
+    text-align: center;
+    padding: 32px 0;
+    container-type: inline-size;
+  }
+  .headline .eyebrow {
+    color: #b1eee5;
+  }
+  .headline h2 {
+    font-size: clamp(1.35rem, 6cqw, 2rem);
+  }
+  .headline strong {
+    display: block;
+    font-size: min(20cqw, 7rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: #82e8d8;
+  }
+  .copy {
+    border-left: 1px solid #ffffff40;
+    padding: 12px clamp(22px, 3.5vw, 44px);
+  }
+  p {
+    color: white;
+    font-size: clamp(1rem, 1.7vw, 1.35rem);
+    line-height: 1.5;
+    margin: 0 0 22px;
+  }
+  .btn.primary {
+    background: #82e8d8;
+  }
+  .btn.primary:hover {
+    background: #b1eee5;
+  }
+  @media (max-width: 760px) {
+    article {
+      grid-template-columns: 1fr;
+      align-content: center;
+    }
+    .copy {
+      border: 0;
+      text-align: center;
+      padding: 0 24px 32px;
+    }
+    .headline strong {
+      font-size: min(20cqw, 6rem);
+    }
+  }
+</style>
