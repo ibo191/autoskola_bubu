@@ -1,12 +1,11 @@
 import { test, expect } from '@playwright/test';
 
-test('price page centers its introduction, styles editable steps, and lists every variant', async ({
+test('price page shows the Prague banner, styles editable steps, and lists every variant', async ({
   page,
 }) => {
-  await page.goto('/cenik');
-  const hero = await page.locator('.page-hero h1').boundingBox();
-  const viewport = page.viewportSize()!;
-  expect(Math.abs(hero!.x + hero!.width / 2 - viewport.width / 2)).toBeLessThan(3);
+  await page.goto('/cenik#pruvodce');
+  await expect(page.locator('.sky h1')).toHaveText(/Kolik stojí\s*řidičák\?/);
+  expect(await page.locator('.sky .wrap').evaluate(el => getComputedStyle(el, '::before').backgroundImage)).toContain('/images/pricing.webp');
   const table = page
     .getByRole('region', { name: 'Tabulka cen kurzů podle pobočky' })
     .getByRole('table');

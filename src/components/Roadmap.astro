@@ -1,4 +1,5 @@
 ---
+import { instructorAssignment, firstDrive } from '../lib/car-training';
 interface Props {
   mobileCarousel?: boolean;
 }
@@ -7,30 +8,28 @@ const { mobileCarousel = false } = Astro.props;
 const steps = [
   {
     title: 'Online objednávka',
-    summary: 'Kurz, pobočku i termín zápisu si vyberete online.',
+    summary: 'Vyberete si kurz a pobočku.',
     detail:
-      'Kurz si vyberete na našem webu a přihlásíte se do něj online. V posledním kroku si zvolíte datum a čas, kdy se dostavíte k osobnímu zápisu do autoškoly.',
+      'Na Střížkově a ve Statenicích si rezervujete osobní zápis. V Kladně se zapíšete online bez volby termínu.',
     icon: 'pencil',
   },
   {
-    title: 'Osobní zápis',
-    summary: 'Dokumenty společně vyřídíme na vaší pobočce.',
+    title: 'Zápis a dokumenty',
+    summary: 'Podklady připravíte podle pokynů pobočky.',
     detail:
-      'Při osobním zápisu spolu vyřídíme přihlášku a potřebné dokumenty. Domluvíme se na platbě kurzu, případně ji můžete rovnou uhradit, a oznámíme vám datum začátku kurzu. Přineste žádost o přijetí k výuce a výcviku a zdravotní posudek.',
+      'Připravte si žádost o přijetí a zdravotní posudek. V Kladně dostanete pokyny k dokumentům a zahájení e-mailem. Místo výuky se řídí potvrzeným termínem.',
     icon: 'calendar',
   },
   {
     title: 'Teorie',
     summary: 'Poznáte pravidla a připravíte se na provoz.',
-    detail:
-      'Při zápisu se dozvíte, kdy váš kurz začíná a kdy přijdete na první teorii. Po absolvování všech povinných bloků proběhne na pobočce interní teoretický test, při kterém si společně ověříme vaše znalosti.',
+    detail: instructorAssignment,
     icon: 'classroom-solid',
   },
   {
     title: 'Praktické jízdy',
     summary: 'Za volant usednete se svým přiděleným instruktorem.',
-    detail:
-      'Po úspěšném absolvování našeho interního ověření znalostí pravidel silničního provozu usednete do auta a začnete praktické jízdy za volantem se svým přiděleným instruktorem.',
+    detail: firstDrive,
     icon: 'car',
   },
   {

@@ -1,3 +1,6 @@
+import { money } from '../format';
+import { courseRates, drivingBlockPrice, licenceReturnPrice } from './rates';
+export { money, drivingBlockPrice, licenceReturnPrice };
 import { z } from 'zod';
 
 export const branchId = z.enum(['strizkov', 'kladno', 'statenice']);
@@ -27,7 +30,7 @@ export const branches = z.array(branchSchema).parse([
     id: 'kladno',
     name: 'Kladno',
     locality: 'Kladno',
-    address: 'Cyrila Boudy 2954 / Havířská 1141, Kladno',
+    address: 'Kladno · místo výuky podle potvrzeného termínu',
     phone: '+420725857884',
     email: 'info@autoskolabubu.cz',
     hours: null,
@@ -148,7 +151,7 @@ export const courses = z.array(courseSchema).parse([
     category: 'auto',
     label: 'Kondiční jízdy',
     description:
-      'Pro držitele řidičského průkazu skupiny B. Manuál na všech pobočkách, automat na Střížkově. Jeden blok trvá 90 minut a stojí 1 600 Kč.',
+      `Pro držitele řidičského průkazu skupiny B. Manuál na všech pobočkách, automat na Střížkově. Jeden blok trvá 90 minut a stojí ${money(drivingBlockPrice)}.`,
   },
   {
     id: 'vraceni',
@@ -157,7 +160,7 @@ export const courses = z.array(courseSchema).parse([
     category: 'auto',
     label: 'Vrácení řidičského oprávnění',
     description:
-      'Vrácení řidičského oprávnění na Střížkově, v Kladně i ve Statenicích. Administrativní poplatek 7 000 Kč, potřebný počet kondičních jízd určuje autoškola.',
+      `Vrácení řidičského oprávnění na Střížkově, v Kladně i ve Statenicích. Administrativní poplatek ${money(licenceReturnPrice)}, potřebný počet kondičních jízd určuje autoškola.`,
   },
 ]);
 export type Course = (typeof courses)[number];
@@ -166,8 +169,8 @@ export const motoEnrollmentPaused = true;
 export const motoEnrollmentPausedMessage =
   'Řádné objednávky motocyklových kurzů otevřeme později. Předběžný zájem o sezonu 2027 můžete projevit na /motorky.';
 export const priceSource = {
-  url: 'https://www.autoskolabubu.cz/cenik-autoskolabubu',
-  checkedAt: '2026-08-28',
+  url: 'https://www.autoskolabubu.cz/cenik',
+  checkedAt: '2026-12-30',
   version: 'live-2026-08-28',
 };
 export const prices = z
@@ -178,27 +181,37 @@ export const prices = z
     b96: z.number().int(),
     be: z.number().int(),
   })
-  .parse({ motoBasic: 24900, motoConfidence: 31900, supplement: 7500, b96: 8000, be: 10500 });
+  .parse(courseRates);
 export const fees = {
   schoolOrganization: 1000,
-  schoolRepeatExam: 800,
   authorityFirstExam: 700,
 } as const;
-export const examAuthorities = [
-  { branch: 'strizkov', office: 'Magistrát hl. m. Prahy', firstExam: 700 },
-  { branch: 'statenice', office: 'Městský úřad Černošice', firstExam: 700 },
-  { branch: 'kladno', office: 'Magistrát města Kladna', firstExam: 700 },
+export const examFeeRows = [
+  {
+    label: 'Zkouška v celém rozsahu',
+    school: fees.schoolOrganization,
+    authority: fees.authorityFirstExam,
+  },
+  { label: 'Opakovaný test z předpisů', school: 400, authority: 100 },
+  { label: 'Opakovaná zkouška z ovládání a údržby vozidla', school: 400, authority: 200 },
+  { label: 'Opakovaná praktická jízda', school: 800, authority: 400 },
 ] as const;
-export { money } from '../format';
-export const drivingBlockPrice = 1600;
-export const licenceReturnPrice = 7000;
 export function availableAt(course: Course, branch: BranchId) {
   return branch === 'strizkov' || (course.category === 'auto' && course.id !== 'b-automat');
 }
+export function carVariants(course: Course, branch: BranchId) {
+  if (!availableAt(course, branch)) return [];
+  const variants = [];
+  if (course.id !== 'b-automat') variants.push('manuál');
+  if (course.id !== 'b' && branch === 'strizkov') variants.push('automat');
+  return variants;
+}
+
 export function displayPrice(course: Course, branch: BranchId): number {
   if (!availableAt(course, branch)) throw new Error('Unavailable combination');
   if (course.id === 'kondicni') return drivingBlockPrice;
   if (course.id === 'vraceni') return licenceReturnPrice;
   if (course.category === 'auto') return getBranch(branch).bPrice;
+  if (course.id === 'a1') return prices.motoConfidence;
   return course.id === 'b96' ? prices.b96 : course.id === 'be' ? prices.be : prices.motoBasic;
 }

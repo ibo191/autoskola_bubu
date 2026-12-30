@@ -3,16 +3,15 @@ title: 'Zdravotní posudek k řidičskému oprávnění od roku 2026'
 seoTitle: 'Zdravotní posudek k řidičáku v roce 2026'
 description: 'Zdravotní posudek k řidičskému oprávnění v roce 2026: kdo jej vystaví, jak funguje elektronický záznam v EZKartě a co doložit před nástupem do autoškoly.'
 slug: 'zdravotni-posudek-ridicske-opravneni-2026'
-canonical: 'https://www.autoskolabubu.cz/blog/zdravotni-posudek-ridicske-opravneni-2026'
 publishedAt: '2026-01-10T09:00:00.000Z'
-updatedAt: '2026-11-18'
+updatedAt: '2026-12-30'
 author: 'Autoškola BuBu'
 category: 'Před začátkem kurzu'
 branch: 'strizkov'
 perex: 'Před nástupem do autoškoly potřebujete lékařský posudek. Poradíme, kdo ho vystaví, kde najdete elektronickou verzi a co si připravit k zápisu v BuBu.'
 sourceUrl: 'https://www.autoskolabubu.cz/blog'
 relatedCourses: ['b']
-reviewStatus: 'approved'
+reviewStatus: 'pending'
 readingTime: 3
 ---
 
@@ -28,7 +27,7 @@ Potřebujete **posudek o zdravotní způsobilosti k řízení motorových vozide
 
 ## Co se změnilo v roce 2026?
 
-Lékař může posudek vystavit prostřednictvím elektronického systému. Pacient k němu má přístup na Národním portálu elektronického zdravotnictví a v aplikaci EZKarta. Posudek je možné stáhnout jako PDF a podle potřeby vytisknout. [Informace o elektronických posudcích od NCEZ](https://ncez.mzcr.cz/cs/node/5574).
+Od ledna 2026 lékaři vystavují elektronické posudky pro řidiče v systému ePosudky. Pacient k němu má přístup na Národním portálu elektronického zdravotnictví a v aplikaci EZKarta. Posudek je možné stáhnout jako PDF a podle potřeby vytisknout. [Informace o elektronických posudcích od NCEZ](https://ncez.mzcr.cz/cs/node/5574).
 
 Pokud potřebujete vytištěné vyhotovení, požádejte o něj ordinaci. Elektronické vystavení samo o sobě neznamená, že autoškola váš posudek automaticky obdrží.
 
@@ -43,6 +42,8 @@ Pokud posudek nenajdete nebo se nemůžete přihlásit, obraťte se na ordinaci,
 
 ## Jak posudek doložit v Autoškole BuBu?
 
+Následující postup platí pro naše pobočky. Řiďte se pokyny v potvrzení přihlášky.
+
 **Na Střížkově a ve Statenicích** přineste vytištěný posudek k osobnímu zápisu společně s přihláškou a dokladem totožnosti.
 
 **V Kladně** vyřídíte přihlášení online. Posudek nám pošlete odpovědí na e-mail s pokyny k přihlášení. Vytištěné vyhotovení a originál podepsané přihlášky si připravte na první teoretickou výuku podle domluvy s pobočkou.
@@ -51,7 +52,7 @@ Před přihlášením si můžete projít celý postup a další potřebné doku
 
 ## Jak starý může být posudek při přihlášení?
 
-Při podání žádosti o přijetí k výuce a výcviku **nesmí být posudek starší než tři měsíce**. Vyřiďte si ho proto s ohledem na plánovaný nástup do kurzu.
+Při podání žádosti o přijetí k výuce a výcviku **nesmí být posudek starší než tři měsíce**. Lhůtu stanoví [§ 13 odst. 4 zákona č. 247/2000 Sb.](https://www.zakonyprolidi.cz/cs/2000-247#p13-4). Na všech třech pobočkách počítáme stáří posudku ke dni podání žádosti, i když výuka začne později.
 
 Tato lhůta se vztahuje k přijetí do autoškoly. Konkrétní závěr posudku a případné omezení jeho platnosti určuje lékař.
 

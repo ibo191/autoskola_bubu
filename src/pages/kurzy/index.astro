@@ -91,7 +91,7 @@ const courseIcons = {
         Chcete znát místo výcviku? Prohlédněte si <a href="/strizkov"
           >autoškolu na Praze 8 – Střížkově</a
         >
-        nebo <a href="/kladno">kurzy autoškoly v Kladně</a>.
+        <a href="/kladno">kurzy v Kladně</a> nebo <a href="/statenice">výcvik ve Statenicích</a>.
       </p>
       <div class="tabs course-filter" role="group" aria-label="Filtrovat kurzy podle typu">
         <button type="button" data-course-category="all" aria-pressed="true">Všechny typy</button>
@@ -269,7 +269,11 @@ const courseIcons = {
         }
         const order = tile.querySelector<HTMLButtonElement>('[data-order]');
         if (order) order.dataset.branch = selectedBranch;
+        tile.querySelectorAll<HTMLAnchorElement>('a[href^="/kurzy/"]').forEach(link => {
+          link.search = '?branch=' + selectedBranch;
+        });
       });
+      document.querySelectorAll<HTMLAnchorElement>('main a[href^="/cenik"]').forEach(link => { link.search = '?branch=' + selectedBranch; });
       if (motoNotice)
         motoNotice.hidden =
           selectedBranch !== 'strizkov' || !['all', 'moto'].includes(selectedCategory);

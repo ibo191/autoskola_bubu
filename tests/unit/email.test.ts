@@ -200,7 +200,7 @@ test('admin enrollment actions produce distinct customer emails without duplicat
   assert.match(welcome.text, /28 vyučovacích hodin/);
   assert.match(
     welcome.text,
-    /Pokud má instruktor volnou kapacitu, můžete se domluvit i na více jízdách týdně/,
+    /Obvykle jezdíte 1–2× týdně. Když má instruktor volno, můžete v rámci kurzu jezdit častěji bez příplatku za vyšší frekvenci/,
   );
   assert.match(welcome.text, /před zkouškou ještě něco procvičit, můžete si dokoupit další jízdy/);
   assert.match(welcome.text, /zdravovědu/);
@@ -466,10 +466,10 @@ test('order confirmation includes the customer note', () => {
   const email = orderConfirmationEmail(orderInput);
   assert.match(email.text, /Poznámka k objednávce/);
   assert.match(email.text, /Prosím o zápis po 16\. hodině\./);
-  assert.match(email.text, /Posudek nesmí být ke dni zápisu do autoškoly starší než 3 měsíce/);
-  assert.match(email.text, /který ho zapíše do EZKarty/);
+  assert.match(email.text, /Posudek nesmí být ke dni podání žádosti o přijetí k výuce a výcviku starší než 3 měsíce/);
+  assert.match(email.text, /Elektronický posudek najdete v aplikaci EZKarta/);
   assert.match(email.text, /Jako autoškola k němu nemáme přístup/);
-  assert.match(email.html ?? '', /který ho zapíše do EZKarty/);
+  assert.match(email.html ?? '', /Elektronický posudek najdete v aplikaci EZKarta/);
   assert.match(email.text, /první splátka 8 700 Kč, druhá splátka 8 600 Kč/);
   assert.doesNotMatch(email.text, /pošlete odpovědí na tento e-mail/);
   assert.doesNotMatch(email.text, /PDF z EZKarty zaslaným e-mailem/);
@@ -492,6 +492,8 @@ test('Kladno confirmation asks for documents by email and replies to the branch'
     assert.match(content, /ve třech splátkách/);
     assert.match(content, /Zahájení výuky/);
     assert.match(content, /není možné zahájit výuku a výcvik/);
+    assert.match(content, /Posudek nesmí být ke dni podání žádosti o přijetí k výuce a výcviku starší než 3 měsíce/);
+    assert.match(content, /uhradit před ukončením výuky a výcviku/);
     assert.doesNotMatch(content, /zápis/i);
   }
 });

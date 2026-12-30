@@ -16,7 +16,7 @@ test('price configurator events follow analytics consent and do not duplicate co
     route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }),
   );
   await page.context().addCookies([cookie(false)]);
-  await page.goto('/cenik');
+  await page.goto('/cenik#pruvodce');
   test.skip(
     !(await page.locator('body').getAttribute('data-google-tag-id')),
     'Requires PUBLIC_GOOGLE_TAG_ID at build time',
@@ -26,6 +26,8 @@ test('price configurator events follow analytics consent and do not duplicate co
 
   await page.context().addCookies([cookie(true)]);
   await page.reload();
+  await expect(page.locator('#branch-question')).toBeVisible();
+  await page.locator('#wizard-back').click();
   await page.locator('[data-category="auto"]').click();
   await page.locator('#branch-question [data-branch="strizkov"]').click();
   await page.locator('#transmission-question [data-transmission="manual"]').click();

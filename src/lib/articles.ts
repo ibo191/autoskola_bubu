@@ -6,7 +6,7 @@ type ArticleFrontmatter = {
   seoTitle?: string;
   description: string;
   slug?: string;
-  canonical: string;
+
   publishedAt: string | Date;
   updatedAt: string | Date;
   author: string;
@@ -15,7 +15,7 @@ type ArticleFrontmatter = {
   perex: string;
   sourceUrl: string;
   relatedCourses: string[];
-  reviewStatus: 'imported' | 'approved';
+  reviewStatus: 'imported' | 'approved' | 'pending';
   readingTime?: number;
   image?: string;
   imageAlt?: string;
@@ -29,6 +29,7 @@ type ArticleModule = MarkdownInstance<ArticleFrontmatter> & {
 export type ArticleEntry = {
   id: string;
   data: Omit<ArticleFrontmatter, 'publishedAt' | 'updatedAt'> & {
+    canonical: string;
     publishedAt: Date;
     updatedAt: Date;
   };
@@ -49,6 +50,7 @@ export function getArticles() {
         id: frontmatter.slug || idFromPath(path),
         data: {
           ...frontmatter,
+          canonical: new URL('/blog/' + (frontmatter.slug || idFromPath(path)), 'https://www.autoskolabubu.cz').href,
           publishedAt: new Date(frontmatter.publishedAt),
           updatedAt: new Date(frontmatter.updatedAt),
         },

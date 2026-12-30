@@ -1,57 +1,32 @@
 ---
-title: 'Co komisař sleduje u zkoušky v autoškole? Checklist pro studenty v Praze'
-seoTitle: 'Co sleduje komisař u zkoušky v autoškole?'
-description: 'Zjistěte, co komisař sleduje při závěrečné zkoušce v autoškole: bezpečnou jízdu, pozorování provozu, přednosti i samostatné rozhodování za volantem.'
+title: "Co komisař sleduje při praktické zkoušce skupiny B?"
+seoTitle: "Praktická zkouška skupiny B očima komisaře"
+description: "Co vyžaduje zákon při praktické zkoušce a jak trénovat rozhodování před rozjezdem od chodníku."
 slug: 'co-komisar-sleduje-u-zkousky'
-canonical: 'https://www.autoskolabubu.cz/blog/co-komisar-sleduje-u-zkousky'
 publishedAt: '2026-01-25T09:00:00.000Z'
-updatedAt: '2026-09-17T09:00:00.000Z'
+updatedAt: "2026-12-30"
 author: 'Autoškola BuBu'
 category: 'Závěrečná zkouška'
 branch: 'strizkov'
-perex: 'Komisař není protivník. Ověřuje, zda dokážete řídit bezpečně, samostatně a předvídatelně.'
+perex: "Při praktické zkoušce předvedete, jak ovládáte auto a jak se rozhodujete v provozu. Při rozjezdu od chodníku záleží i na tom, zda jste včas zaznamenali ostatní."
 sourceUrl: 'https://www.autoskolabubu.cz/blog'
 relatedCourses: ['b']
-reviewStatus: 'imported'
-readingTime: 2
+reviewStatus: 'pending'
+readingTime: 1
 ---
 
-Závěrečná jízda v autoškole je pro mnoho studentů nejděsivějším momentem celého kurzu. Koluje mýtus, že zkušební komisař jen číhá na chybu, aby vás mohl vyhodit. Realita je ale jiná: komisař není váš nepřítel. Jeho úkolem je ověřit, zda jste bezpečný a předvídatelný řidič, který zvládne specifika dopravy v hlavním městě. Pokud víte, na co se zaměřuje, vaše šance na získání řidičáku napoprvé prudce rostou. Připravili jsme pro vás praktický checklist, podle kterého komisaři hodnotí závěrečné jízdy v Praze.
+## Co stanoví předpis
 
-## 1. Mentální nastavení a předvídavost
+Rozsah praktické zkoušky popisuje [§ 42 zákona č. 247/2000 Sb.](https://www.zakonyprolidi.cz/cs/2000-247#p42). Kromě přípravy a ovládání auta se ověřuje jízda v různých situacích, včetně křižovatek a míst s pohybem chodců. Bezpečné ovládání vozidla a závažné chyby řeší [§ 43](https://www.zakonyprolidi.cz/cs/2000-247#p43).
 
-Komisař nesleduje jen vaše ruce na volantu, ale především to, jak u řízení přemýšlíte. V hustém pražském provozu je klíčová schopnost reagovat na nečekané situace.
+## Modelová situace před rozjezdem
 
-- Logická rozhodnutí: Nejde o matematickou přesnost, ale o rozvahu.
-- Žádná zbrklost: Pokud váháte na složité křižovatce, raději vteřinu počkejte, než tam vjede riskantně.
-- Sebevědomý projev: I když máte trému, snažte se působit, že máte auto pod kontrolou. Tip z praxe: Klid v hlavě je 50 % úspěchu u zkoušky v autoškole.
+Stojíte u pravého okraje vozovky. Dostanete pokyn vyjet a zezadu se přibližuje cyklista. Máte dost místa a času na rozjezd, aniž byste ho ohrozili?
 
-## 2. Práce očima:
+Při vyjíždění od okraje vozovky musíte dát znamení o změně směru a nesmíte ohrozit ostatní. Viz [§ 25 odst. 6 zákona o silničním provozu](https://www.zakonyprolidi.cz/cs/2000-361#p25-6). Pokud byste cyklistovi vjeli do cesty, počkejte a před rozjezdem znovu zkontrolujte okolí.
 
-Klíč k bezpečné jízdě Toto je bod, kde studenti chybují nejčastěji. Instruktor s vámi najezdil desítky hodin a ví, že vidíte. Komisař vás ale vidí poprvé a musí vaši pozornost vidět fyzicky.
+## Jak rozjezd trénovat
 
-- Zřetelné rozhlížení: Na stopce nebo přednosti v jízdě pohněte celou hlavou, nejen očima.
-- Sledování zrcátek: Kontrolujte je pravidelně, nejen při odbočování.
-- Mrtvý úhel: Při přejíždění z pruhu do pruhu (typicky na pražské magistrále) se vždy ohlédněte přes rameno.
+Při cvičné jízdě požádejte instruktora, aby s vámi po zastavení rozebral, kdy jste cyklistu poprvé viděli. Z pohledu hodnocení je podstatné, zda jste na něj dokázali bezpečně reagovat. Výsledek konkrétní zkoušky z této ukázky předpovědět nelze.
 
-## 3. Plynulost a ovládání vozidla
-
-Komisař nehledá závodníka, ale řidiče, se kterým se nebude bát v autě sedět. Plynulost jízdy je nejlepším indikátorem toho, že auto ovládáte vy, nikoliv ono vás.
-
-- Citlivé brzdy: Vyhněte se prudkému "zašlápnutí" těsně před semaforem.
-- Včasné řazení: Motor by neměl zbytečně řvát ani se dusit.
-- Jistota v kopcích: Rozjezd do kopce (třeba v kopcích kolem Vyšehradu nebo na Letné) musí být bez couvnutí.
-
-## 4. Striktní dodržování předpisů v
-
-Praze Praha je plná pastí – vyhrazené pruhy pro BUS, zóny 30, tramvajové pásy a specifické značení. Komisař hlídá zejména:
-
-- Přednost zprava: V uličkách rezidenčních čtvrtí je toto nejčastější důvod k ukončení zkoušky.
-
-- Rychlostní limity: Sledujte začátky a konce obcí a zón.
-
-- Chodci na přechodech: V Praze je jich hodně a komisaři jsou na jejich ohrožení velmi hákliví.
-
-## 5. Technické manévry a parkování
-
-Součástí zkoušky jsou i statické úkoly. Pamatujte na jednu zásadní věc: Korekce při parkování není chyba. Pokud se netrefíte napoprvé, klidně si popojeďte. Komisař ocení, že situaci řešíte bezpečně, místo abyste riskovali odření sousedního auta. Nejčastější důvody neúspěchu u zkoušky v autoškole Proč většina studentů v Praze neuspěje? Paradoxně to není kvůli neznalosti pravidel, ale kvůli: 1. Stresu, který zablokuje racionální uvažování. 2. Zanedbání sledování provozu (přehlédnutí značky nebo chodce). 3. Nerespektování přednosti v jízdě. Chcete získat řidičák v klidu a napoprvé? Pokud hledáte lidský přístup a kvalitní přípravu na pražský provoz, jsme tu pro vás. Zarezervujte si termín v Autoškole Bubu v Praze – uděláme z vás sebevědomého řidiče.
+Pro další lekci si vyberte jedno ze [čtyř cvičení před zkouškou](/blog/4-nejcastejsi-chyby-kvuli-kterym-lide-neudelaji-zkousku-v-autoskole).

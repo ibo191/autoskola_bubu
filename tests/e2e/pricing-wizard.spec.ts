@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('licence return prices the admin fee and prepaid rides and reaches the enrollment calendar', async ({
   page,
 }) => {
-  await page.goto('/cenik');
+  await page.goto('/cenik#pruvodce');
   await page.locator('[data-category="vraceni"]').click();
   await expect(page.locator('#branch-question [data-branch="kladno"]')).toBeEnabled();
   await page.locator('#branch-question [data-branch="statenice"]').click();
@@ -40,7 +40,7 @@ test('licence return prices the admin fee and prepaid rides and reaches the enro
 test('licence return is available in Kladno with the admin fee and school-determined driving requirement', async ({
   page,
 }) => {
-  await page.goto('/cenik');
+  await page.goto('/cenik#pruvodce');
   await page.locator('[data-category="vraceni"]').click();
   await page.locator('#branch-question [data-branch="kladno"]').click();
   await page.locator('#transmission-question [data-transmission="manual"]').click();
@@ -64,12 +64,12 @@ test('car variants retain course, transmission, branch and price in the order di
 }) => {
   for (const transmission of ['manual', 'automatic'] as const) {
     for (const mode of ['standard', 'l17'] as const) {
-      await page.goto('/cenik');
+      await page.goto('/cenik#pruvodce');
       await page.locator('[data-category="auto"]').click();
       await expect(page.locator('#branch-question')).toBeVisible();
       await expect(page.locator('#transmission-question')).toBeHidden();
       await page.locator('#branch-question [data-branch="strizkov"]').click();
-      await page.locator(`[data-transmission="${transmission}"]`).click();
+      await page.locator(`#transmission-question [data-transmission="${transmission}"]`).click();
       await expect(page.locator(`#mode-question [data-mode="${mode}"] strong`)).toHaveText(
         mode === 'l17'
           ? transmission === 'automatic'
@@ -100,7 +100,7 @@ test('car variants retain course, transmission, branch and price in the order di
 test('changing transmission resets mode, and unavailable automatic is disabled', async ({
   page,
 }) => {
-  await page.goto('/cenik');
+  await page.goto('/cenik#pruvodce');
   await page.locator('[data-category="auto"]').click();
   await page.locator('#branch-question [data-branch="strizkov"]').click();
   await page.locator('#transmission-question [data-transmission="automatic"]').click();
@@ -120,7 +120,7 @@ test('changing transmission resets mode, and unavailable automatic is disabled',
 test('moto shows price and only preliminary interest; trailer and refresher remain available', async ({
   page,
 }) => {
-  await page.goto('/cenik');
+  await page.goto('/cenik#pruvodce');
   await page.locator('[data-category="moto"]').click();
   await expect(page.locator('#branch-question [data-branch="kladno"]')).toBeDisabled();
   await page.locator('#branch-question [data-branch="strizkov"]').click();
@@ -151,7 +151,7 @@ test('moto shows price and only preliminary interest; trailer and refresher rema
 
 test('mobile keeps one question visible and no horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/cenik');
+  await page.goto('/cenik#pruvodce');
   await page.locator('[data-category="auto"]').click();
   await expect(page.locator('#pricing-wizard fieldset:visible')).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -162,7 +162,7 @@ test('result panel stays visible while the server calculates the quote', async (
     await new Promise((resolve) => setTimeout(resolve, 900));
     await route.continue();
   });
-  await page.goto('/cenik');
+  await page.goto('/cenik#pruvodce');
   await page.locator('[data-category="auto"]').click();
   await page.locator('#branch-question [data-branch="strizkov"]').click();
   await page.locator('#transmission-question [data-transmission="manual"]').click();

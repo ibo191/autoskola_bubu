@@ -37,6 +37,9 @@ for (const form of forms) {
       });
       const result = await response.json().catch(() => ({ ok: false }));
       if (response.ok && result.ok) {
+        window.dispatchEvent(new CustomEvent('bubu:tracking', {
+          detail: { name: 'contact_submit', branch: form.dataset.branch },
+        }));
         form.reset();
         status.textContent = 'Děkujeme, dotaz jsme přijali. Ozveme se vám z pobočky.';
       } else {

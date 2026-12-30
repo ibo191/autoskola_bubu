@@ -1,3 +1,4 @@
+import { courseRates, drivingBlockPrice } from '../lib/catalog/rates';
 import { money } from '../lib/format';
 import type { Quote, Selection } from '../lib/pricing/quote';
 import { getRecaptchaToken } from './recaptcha';
@@ -78,7 +79,7 @@ const motoPackageCopy: Record<
   single: { title: 'Jednotná cena', price: '', benefits: [] },
   'moto-basic': {
     title: 'MOTO ZÁKLAD',
-    price: '24 900 Kč',
+    price: money(courseRates.motoBasic),
     benefits: [
       'Zákonný rozsah výcviku 13 hodin jízd.',
       'Vhodné pro ty, kteří už mají zkušenosti na motorce.',
@@ -87,7 +88,7 @@ const motoPackageCopy: Record<
   },
   'moto-confidence': {
     title: 'MOTO JISTOTA',
-    price: '31 900 Kč',
+    price: money(courseRates.motoConfidence),
     recommended: true,
     benefits: [
       'Rozsah nad rámec zákona 20 hodin jízd.',
@@ -97,7 +98,7 @@ const motoPackageCopy: Record<
   },
   supplement: {
     title: 'DOPLŇOVACÍ ZKOUŠKA',
-    price: '7 500 Kč',
+    price: money(courseRates.supplement),
     benefits: [
       'Pro zákonné rozšíření po dostatečné době držení nižší skupiny.',
       'Obsahuje 4 hodiny jízd.',
@@ -107,7 +108,7 @@ const motoPackageCopy: Record<
 };
 const firstLicenceCopy = {
   title: 'MOTO JISTOTA prvořidičák',
-  price: '31 900 Kč',
+  price: money(courseRates.motoConfidence),
   recommended: true,
   benefits: [
     'Pro ty, kteří si dělají svůj první řidičák právě na skupinu A1.',
@@ -196,18 +197,24 @@ function updateOrderStepCopy() {
   const steps = document.querySelectorAll<HTMLLIElement>('.wizard-steps li');
   const intro = document.querySelector<HTMLElement>('#order-intro')!;
   const privacyPurpose = document.querySelector<HTMLElement>('#privacy-purpose')!;
+  const chosen = field('branch').value;
+  const label = !chosen ? 'Dokončení' : requiresAppointment() ? 'Osobní zápis' : 'Potvrzení online';
+  document.querySelector('#order-final-legend')!.textContent = label;
+  if (steps[2]) steps[2].textContent = '3. ' + label;
+  if (!chosen) {
+    intro.textContent = 'Vyberte kurz a pobočku. Další postup závisí na pobočce.';
+    return;
+  }
   if (requiresAppointment()) {
     intro.textContent = 'Nejprve kurz, potom kontakt a osobní zápis na pobočce.';
     privacyPurpose.textContent =
       'Vaše údaje zpracováváme zejména za účelem vyřízení objednávky, rezervace zápisu a uzavření a plnění smlouvy.';
-    if (steps[2]) steps[2].textContent = '3. Osobní zápis';
     return;
   }
   intro.textContent =
-    'Vyberete kurz a vyplníte kontakt. Přihlášení v Kladně dokončíte online; další pokyny obdržíte e-mailem.';
+    'Vyberete kurz a vyplníte kontakt. Přihlášení v Kladně dokončíte online bez výběru termínu. Pokyny k dokumentům a zahájení obdržíte e-mailem.';
   privacyPurpose.textContent =
     'Vaše údaje zpracováváme zejména za účelem vyřízení online přihlášky a uzavření a plnění smlouvy.';
-  if (steps[2]) steps[2].textContent = '3. Potvrzení';
 }
 
 function setStep(value: number) {
@@ -224,7 +231,10 @@ function setStep(value: number) {
   error.textContent = '';
   updateOrderStepCopy();
   if (step === 2) {
-    const course = (field('course') as HTMLSelectElement).selectedOptions[0]?.textContent;
+    const courseLabel = (field('course') as HTMLSelectElement).selectedOptions[0]?.textContent;
+    const course = ['b','b-automat','l17','kondicni','vraceni'].includes(field('course').value)
+      ? courseLabel + (selectionWithAddons().transmission === 'automatic' ? ' · automat' : ' · manuál')
+      : courseLabel;
     const branch = (field('branch') as HTMLSelectElement).selectedOptions[0]?.textContent;
     const addons = validQuote?.addons.length
       ? ` · Doplňky: ${validQuote.addons.map((item) => `${item.title} × ${item.quantity}`).join(', ')}`
@@ -233,6 +243,7 @@ function setStep(value: number) {
       `${course} · ${branch} · ${validQuote ? money(validQuote.amount) : ''}${addons}`;
     const calendar = document.querySelector<HTMLElement>('#booking-calendar')!;
     if (!requiresAppointment()) {
+      slotSequence++;
       calendar.hidden = true;
       slotField.value = '';
       selectedSlotId = '';
@@ -299,7 +310,14 @@ function openOrder(button?: HTMLElement) {
       ? button?.dataset.schoolCourseType
       : undefined;
   field('course').value = button?.dataset.course ?? '';
-  field('branch').value = button?.dataset.branch ?? '';
+  const source = document.referrer && new URL(document.referrer);
+  const requested = new URLSearchParams(location.search).get('branch') ??
+    (source && source.origin === location.origin ? source.pathname.slice(1) : '');
+  const currentBranch = location.pathname.slice(1);
+  const courseLocation = location.pathname.startsWith('/kurzy/') && document.getElementById('cena-' + requested);
+  const preset = location.pathname === '/cenik' || courseLocation ? requested : currentBranch;
+  field('branch').value = button?.dataset.branch ??
+    (preset && ['strizkov', 'kladno', 'statenice'].includes(preset) ? preset : '');
   if (groupToken) {
     for (const name of ['firstName', 'lastName', 'email']) {
       field(name).value = button?.dataset[name] ?? '';
@@ -511,7 +529,7 @@ async function updateQuote(retry = false) {
     const addonsNote = result.addonsAmount ? ` Doplňky: ${money(result.addonsAmount)}.` : '';
     note.textContent =
       course === 'kondicni'
-        ? `${selection.drivingBlocks} × 90 minut (${(selection.drivingBlocks ?? 1) * 2} vyučovacích hodin). 800 Kč / 45 minut. Termíny jízd domluvíme při zápisu.`
+        ? `${selection.drivingBlocks} × 90 minut (${(selection.drivingBlocks ?? 1) * 2} vyučovacích hodin). ${money(drivingBlockPrice / 2)} / 45 minut. Termíny jízd domluvíme zvlášť.`
         : licenceReturn
           ? `Administrativní poplatek: ${money(result.baseAmount)} za zpracování a přijetí žádosti a zařazení do pořadníku zkouškového seznamu.${addonsNote} Autoškola si vyhrazuje právo požadovat kondiční jízdy a určuje jejich potřebný počet. Jízdy se hradí samostatně.`
           : `Kurz: ${money(result.baseAmount)}.${addonsNote} Samostatně: organizace zkoušky ${money(result.schoolFee)}, úřední poplatek za první zkoušku ${money(result.authorityFee)}.${result.extraTheoryHours ? ' Součástí jsou také 2 hodiny teorie navíc.' : ''}`;
@@ -670,6 +688,7 @@ async function submitOrder() {
     }
   }
   const submit = document.querySelector<HTMLButtonElement>('#order-submit')!;
+  if (submit.disabled) return;
   submit.disabled = true;
   submit.textContent = 'Odesíláme…';
   error.textContent = '';

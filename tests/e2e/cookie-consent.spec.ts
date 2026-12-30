@@ -214,37 +214,24 @@ test('lead tracking waits for consent and emits one deduplicated payload after c
   );
 
   const applicationId = '11111111-2222-4333-8444-555555555555';
-  await page.evaluate((id) => {
-    sessionStorage.setItem(
-      'bubu:pending-lead',
-      JSON.stringify({
-        publicCode: 'BUBU-TEST1234',
-        applicationId: id,
-        branch: 'kladno',
-        course: 'b',
-      }),
-    );
-    const summary = document.createElement('div');
-    summary.className = 'conversion-summary';
-    summary.dataset.publicCode = 'BUBU-TEST1234';
-    summary.dataset.branch = 'kladno';
-    summary.dataset.course = 'b';
-    document.body.append(summary);
+  const emit = () => page.evaluate((id) => {
+    window.dispatchEvent(new CustomEvent('bubu:tracking', { detail: {
+      name: 'generate_lead', applicationId: id, branch: 'kladno', course: 'b',
+    }}));
   }, applicationId);
-
-  const leads = () =>
-    page.evaluate(() =>
-      (window.dataLayer ?? []).filter(
-        (entry): entry is Record<string, string | number> =>
-          'event' in entry && entry.event === 'generate_lead',
-      ),
-    );
+  const leads = () => page.evaluate(() => (window.dataLayer ?? [])
+    .filter((entry): entry is IArguments => 'length' in entry && (entry as IArguments)[0] === 'event' && (entry as IArguments)[1] === 'generate_lead')
+    .map(entry => entry[2]));
+  await emit();
   expect(await leads()).toHaveLength(0);
   await page.getByRole('button', { name: 'Souhlasím se vším' }).click();
+  expect(await leads()).toHaveLength(0);
+  await emit();
+  await emit();
   await expect.poll(async () => (await leads()).length).toBe(1);
+  expect(await page.evaluate(() => window.dataLayer?.some(e => 'event' in e && e.event === 'generate_lead'))).toBe(false);
   expect(await leads()).toEqual([
     {
-      event: 'generate_lead',
       branch: 'kladno',
       course: 'B',
       application_id: applicationId,
@@ -277,7 +264,7 @@ test('failed Kladno submission never emits generate_lead', async ({ page }) => {
     }),
   );
   await page
-    .getByRole('button', { name: /Přihlásit se do autoškoly/ })
+    .getByRole('button', { name: /Vyplnit přihlášku v Kladně/ })
     .first()
     .click();
   const applicationEvents = await page.evaluate(() =>
@@ -301,7 +288,7 @@ test('failed Kladno submission never emits generate_lead', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Odeslat objednávku' }).click();
   await expect(dialog.locator('#order-error')).toContainText('Objednávku se nepodařilo uložit');
   const leads = await page.evaluate(() =>
-    (window.dataLayer ?? []).filter((entry) => 'event' in entry && entry.event === 'generate_lead'),
+    (window.dataLayer ?? []).filter((entry) => ('event' in entry && entry.event === 'generate_lead') || ('length' in entry && (entry as IArguments)[1] === 'generate_lead')),
   );
   expect(leads).toHaveLength(0);
   expect(await page.evaluate(() => sessionStorage.getItem('bubu:pending-lead'))).toBeNull();

@@ -1,10 +1,13 @@
 ---
 export const prerender = true;
+import PricingGuide from '../components/PricingGuide.astro';
 import Base from '../layouts/Base.astro';
 import {
   branches,
   money,
   fees,
+  examFeeRows,
+  priceSource,
   prices,
   drivingBlockPrice,
   licenceReturnPrice,
@@ -31,339 +34,325 @@ const locations = branches.map(
     <div class="wrap">
       <h1>
         Kolik stojí
-        <br /> <span>řidičák?</span>
+        <br />
+        <span>řidičák?</span>
       </h1>
     </div>
   </header>
   <div class="wrap" id="cenik">
     <div class="filters">
       <div role="group" aria-label="Pobočka">
-        {locations.map(([id, label]) => (
-          <button data-place={id} aria-pressed={id === 'strizkov'}>
-            {label}
-          </button>
-        ))}
+        {
+          locations.map(([id, label]) => (
+            <button data-place={id} aria-pressed={id === 'strizkov'}>
+              {label}
+            </button>
+          ))
+        }
       </div>
       <div role="group" aria-label="Kategorie kurzu">
-        {categories.map(([id, label, icon]) => (
-          <button data-kind={id} aria-pressed={id === 'auto'}>
-            <img alt="" width="34" height="34" src={'/icons/ui/' + icon} />
-            {label}
-          </button>
-        ))}
+        {
+          categories.map(([id, label, icon]) => (
+            <button data-kind={id} aria-pressed={id === 'auto'}>
+              <img alt="" width="34" height="34" src={'/icons/ui/' + icon} />
+              {label}
+            </button>
+          ))
+        }
       </div>
       <select aria-label="Pobočka" id="place">
-        {locations.map(([id, label]) => (
-          <option value={id}>{label}</option>
-        ))}
+        {locations.map(([id, label]) => <option value={id}>{label}</option>)}
       </select>
       <select aria-label="Kategorie kurzu" id="kind">
-        {categories.map(([id, label]) => (
-          <option value={id}>{label}</option>
-        ))}
+        {categories.map(([id, label]) => <option value={id}>{label}</option>)}
       </select>
     </div>
     <div aria-live="polite">
-      {branches.map((b) =>
-        categories
-          .filter(
-            ([id]) => b.id === 'strizkov' || !['prives', 'moto'].includes(id),
-          )
-          .map(([id, label]) => {
-            const auto = id === 'auto';
-            const trailer = id === 'prives';
-            const back = id === 'vraceni';
-            const moto = id === 'moto';
-            const cards = moto
-              ? ['basic', 'confidence']
-              : trailer
-                ? ['b96', 'be']
-                : b.id === 'strizkov' && !back
-                  ? ['manual', 'automatic']
-                  : ['manual'];
-            return (
-              <section
-                data-panel={b.id + '-' + id}
-                aria-label={b.name + ' – ' + label}
-                hidden={b.id !== 'strizkov' || !auto}
-              >
-                <h2 class="fallback">
-                  {b.name} · {label}
-                </h2>
-                {moto && (
-                  <p>
-                    Orientační ceny pro sezonu 2026.{' '}
-                    {motoEnrollmentPaused &&
-                      'Pro sezonu 2027 zatím přijímáme jen předběžný zájem. Ceny ještě nejsou potvrzené.'}
-                  </p>
-                )}
-                {moto && (
-                  <form id="moto-picker" hidden>
-                    <div class="moto-title">
-                      <h2>Jaký kurz potřebujete?</h2>
-                      <button type="reset">Začít znovu</button>
-                    </div>
-                    <fieldset>
-                      <legend>Jakou skupinu chcete získat?</legend>
-                      {['AM', 'A1', 'A2', 'A'].map((group) => (
-                        <label>
-                          <input type="radio" name="target" value={group} />
-                          {group}
-                        </label>
-                      ))}
-                    </fieldset>
-                    <fieldset id="held" hidden>
-                      <legend>Která oprávnění už máte?</legend>
-                      <small>Označte všechny skupiny, které držíte.</small>
-                      {['none', 'B', 'AM', 'A1', 'A2', 'A', 'other'].map(
-                        (group) => (
-                          <label>
-                            <input
-                              type="checkbox"
-                              name="licence"
-                              value={group}
-                            />
-                            {group === 'none'
-                              ? 'Žádné'
-                              : group === 'other'
-                                ? 'Jiné'
-                                : group}
-                          </label>
-                        ),
-                      )}
-                    </fieldset>
-                    <fieldset id="period" hidden>
-                      <legend>
-                        Jak dlouho držíte skupinu <span id="previous"></span>?
-                      </legend>
-                      {Object.entries({
-                        'less-than-two': 'Méně než 2 roky',
-                        'exactly-two': 'Přesně 2 roky',
-                        'more-than-two': 'Déle než 2 roky',
-                        unknown: 'Nevím',
-                      }).map(([key, label]) => (
-                        <label>
-                          <input type="radio" name="period" value={key} />
-                          {label}
-                        </label>
-                      ))}
-                    </fieldset>
-                    <div role="status" id="moto-result"></div>
-                    <a id="moto-contact" hidden href="/strizkov">
-                      Kontaktovat Střížkov →
-                    </a>
-                  </form>
-                )}
-                <div class="cards">
-                  {cards.map((key) => {
-                    const automatic = key === 'automatic';
-                    const basic = key === 'basic';
-                    const name = moto
-                      ? basic
-                        ? 'Moto Základ'
-                        : 'Moto Jistota'
-                      : trailer
-                        ? key === 'be'
-                          ? 'Skupina B+E'
-                          : 'Rozšíření B96'
-                        : back
-                          ? 'Vrácení řidičského oprávnění'
-                          : automatic
-                            ? 'Automat'
-                            : 'Manuál';
-                    const price = auto
-                      ? b.bPrice
-                      : trailer
-                        ? key === 'be'
-                          ? prices.be
-                          : prices.b96
-                        : moto
-                          ? basic
-                            ? prices.motoBasic
-                            : prices.motoConfidence
-                          : back
-                            ? licenceReturnPrice
-                            : drivingBlockPrice;
-                    const course = auto
-                      ? automatic
-                        ? 'b-automat'
-                        : 'b'
-                      : trailer
-                        ? key
-                        : id;
-                    return (
-                      <article
-                        data-moto-package={
-                          moto
-                            ? basic
-                              ? 'moto-basic'
-                              : 'moto-confidence'
-                            : undefined
-                        }
-                      >
-                        <div class="body">
-                          {(auto || id === 'kondicni') && (
-                            <div class:list={['gear', { automatic }]}></div>
-                          )}
-                          <div>
-                            <h2>{name}</h2>
-                            <strong>{money(price)}</strong>
-                            {(auto || trailer) && (
-                              <small>
-                                Poplatky za zkoušku se hradí zvlášť.
-                              </small>
-                            )}
-                            {auto && (
-                              <ul>
-                                <li>Výuka a praktické jízdy</li>
-                                <li>L17 za stejnou cenu</li>
-                                <li>Možnost 3 splátek</li>
-                              </ul>
-                            )}
-                            {trailer && (
-                              <a
-                                href={key === 'be' ? '/kurzy/be' : '/kurzy/b96'}
-                              >
-                                Podrobnosti o kurzu
-                              </a>
-                            )}
-                            {moto && (
-                              <p>
-                                {basic
-                                  ? 'AM, A2, A · 13 hodin jízd'
-                                  : 'AM, A1, A2, A · 20 hodin jízd'}
-                                <br />
-                                Bez poplatků za zkoušku.
-                              </p>
-                            )}
-                            {back && (
-                              <p>
-                                Administrativní poplatek za zpracování žádosti a
-                                zařazení do pořadníku zkoušek. Potřebné jízdy
-                                určí autoškola a platí se zvlášť (
-                                {money(drivingBlockPrice)} za 90 minut).
-                              </p>
-                            )}
-                            {id === 'kondicni' && (
-                              <p>Za 90 minut jízdy (2 × 45 minut)</p>
-                            )}
-                          </div>
-                        </div>
-                        {moto ? (
-                          <a class="btn primary action" href="/motorky#predbezny-zajem">
-                            {motoEnrollmentPaused
-                              ? 'Mám předběžný zájem'
-                              : 'Vybrat motorku'}{' '}
-                            →
-                          </a>
-                        ) : (
-                          <button
-                            class="btn primary action"
-                            disabled
-                            data-order
-                            data-branch={b.id}
-                            data-course={course}
-                            data-transmission={
-                              trailer || back ? undefined : key
-                            }
-                            data-driving-blocks={
-                              id === 'kondicni' ? '1' : undefined
-                            }
-                          >
-                            Přihlásit se →
-                          </button>
-                        )}
-                        {auto && (
-                          <button
-                            class="minor"
-                            disabled
-                            data-order
-                            data-branch={b.id}
-                            data-course="l17"
-                            data-transmission={key}
-                          >
-                            Přihlásit se na L17
-                          </button>
-                        )}
-                      </article>
-                    );
-                  })}
+      {
+        branches.map((b) =>
+          categories
+            .filter(([id]) => b.id === 'strizkov' || !['prives', 'moto'].includes(id))
+            .map(([id, label]) => {
+              const auto = id === 'auto';
+              const trailer = id === 'prives';
+              const back = id === 'vraceni';
+              const moto = id === 'moto';
+              const cards = moto
+                ? ['basic', 'confidence']
+                : trailer
+                  ? ['b96', 'be']
+                  : b.id === 'strizkov' && !back
+                    ? ['manual', 'automatic']
+                    : ['manual'];
+              return (
+                <section
+                  data-panel={b.id + '-' + id}
+                  aria-label={b.name + ' – ' + label}
+                  data-initial={b.id === 'strizkov' && auto ? 'true' : undefined}
+                >
+                  <h2 class="fallback">
+                    {b.name} · {label}
+                  </h2>
                   {moto && (
-                    <article data-moto-package="supplement" hidden>
-                      <h2>Doplňovací zkouška</h2>
-                      <strong>{money(prices.supplement)}</strong>
-                      <p>Bez poplatků za zkoušku.</p>
-                      <a class="btn primary action" href="/motorky#predbezny-zajem">
-                        {motoEnrollmentPaused
-                          ? 'Mám předběžný zájem'
-                          : 'Vybrat motorku'}{' '}
-                        →
-                      </a>
-                    </article>
+                    <p>
+                      Orientační ceny pro sezonu 2026.{' '}
+                      {motoEnrollmentPaused &&
+                        'Pro sezonu 2027 zatím přijímáme jen předběžný zájem. Ceny ještě nejsou potvrzené.'}
+                    </p>
                   )}
-                </div>
-                {moto && (
-                  <p>
-                    <span id="supplement-note">
-                      Rozšíření na A2 nebo A doplňovací zkouškou při splnění
-                      podmínek · {money(prices.supplement)}.
-                    </span>{' '}
-                    <a href="/motorky#skupiny">Jak vybrat skupinu?</a>
-                  </p>
-                )}
-                {b.id !== 'strizkov' && (
-                  <a href={'/cenik?branch=strizkov&category=' + id}>
-                    Automat, motorky a přívěsy nabízíme na Střížkově →
-                  </a>
-                )}
-              </section>
-            );
-          }),
-      )}
+                  {moto && (
+                    <form id="moto-picker" hidden>
+                      <div class="moto-title">
+                        <h2>Jaký kurz potřebujete?</h2>
+                        <button type="reset">Začít znovu</button>
+                      </div>
+                      <fieldset>
+                        <legend>Jakou skupinu chcete získat?</legend>
+                        {['AM', 'A1', 'A2', 'A'].map((group) => (
+                          <label>
+                            <input type="radio" name="target" value={group} />
+                            {group}
+                          </label>
+                        ))}
+                      </fieldset>
+                      <fieldset id="held" hidden>
+                        <legend>Která oprávnění už máte?</legend>
+                        <small>Označte všechny skupiny, které držíte.</small>
+                        {['none', 'B', 'AM', 'A1', 'A2', 'A', 'other'].map((group) => (
+                          <label>
+                            <input type="checkbox" name="licence" value={group} />
+                            {group === 'none' ? 'Žádné' : group === 'other' ? 'Jiné' : group}
+                          </label>
+                        ))}
+                      </fieldset>
+                      <fieldset id="period" hidden>
+                        <legend>
+                          Jak dlouho držíte skupinu <span id="previous" />?
+                        </legend>
+                        {Object.entries({
+                          'less-than-two': 'Méně než 2 roky',
+                          'exactly-two': 'Přesně 2 roky',
+                          'more-than-two': 'Déle než 2 roky',
+                          unknown: 'Nevím',
+                        }).map(([key, label]) => (
+                          <label>
+                            <input type="radio" name="period" value={key} />
+                            {label}
+                          </label>
+                        ))}
+                      </fieldset>
+                      <div role="status" id="moto-result" />
+                      <a id="moto-contact" hidden href="/strizkov">
+                        Kontaktovat Střížkov →
+                      </a>
+                    </form>
+                  )}
+                  <div class="cards">
+                    {cards.map((key) => {
+                      const automatic = key === 'automatic';
+                      const basic = key === 'basic';
+                      const name = moto
+                        ? basic
+                          ? 'Moto Základ'
+                          : 'Moto Jistota'
+                        : trailer
+                          ? key === 'be'
+                            ? 'Skupina B+E'
+                            : 'Rozšíření B96'
+                          : back
+                            ? 'Vrácení řidičského oprávnění'
+                            : automatic
+                              ? 'Automat'
+                              : 'Manuál';
+                      const price = auto
+                        ? b.bPrice
+                        : trailer
+                          ? key === 'be'
+                            ? prices.be
+                            : prices.b96
+                          : moto
+                            ? basic
+                              ? prices.motoBasic
+                              : prices.motoConfidence
+                            : back
+                              ? licenceReturnPrice
+                              : drivingBlockPrice;
+                      const course = auto ? (automatic ? 'b-automat' : 'b') : trailer ? key : id;
+                      return (
+                        <article
+                          data-moto-package={
+                            moto ? (basic ? 'moto-basic' : 'moto-confidence') : undefined
+                          }
+                        >
+                          <div class="body">
+                            {(auto || id === 'kondicni') && (
+                              <div class:list={['gear', { automatic }]} />
+                            )}
+                            <div>
+                              <h2>{name}</h2>
+                              <strong>{money(price)}</strong>
+                              {(auto || trailer) && (
+                                <small>Poplatky za zkoušku se hradí zvlášť.</small>
+                              )}
+                              {auto && (
+                                <ul>
+                                  <li>Výuka a praktické jízdy</li>
+                                  <li>L17 za stejnou cenu</li>
+                                  <li>Splátky po individuální dohodě</li>
+                                </ul>
+                              )}
+                              {trailer && (
+                                <a href={key === 'be' ? '/kurzy/be' : '/kurzy/b96'}>
+                                  Podrobnosti o kurzu
+                                </a>
+                              )}
+                              {moto && (
+                                <p>
+                                  {basic
+                                    ? 'AM, A2, A · 13 hodin jízd'
+                                    : 'AM, A1, A2, A · 20 hodin jízd'}
+                                  <br />
+                                  Bez poplatků za zkoušku.
+                                </p>
+                              )}
+                              {back && (
+                                <p>
+                                  Administrativní poplatek za zpracování žádosti a zařazení do
+                                  pořadníku zkoušek. Potřebné jízdy určí autoškola a platí se zvlášť
+                                  ({money(drivingBlockPrice)} za 90 minut).
+                                </p>
+                              )}
+                              {id === 'kondicni' && <p>Za 90 minut jízdy (2 × 45 minut)</p>}
+                            </div>
+                          </div>
+                          {moto ? (
+                            <a class="btn primary action" href="/motorky#predbezny-zajem">
+                              {motoEnrollmentPaused ? 'Mám předběžný zájem' : 'Vybrat motorku'} →
+                            </a>
+                          ) : (
+                            <button
+                              class="btn primary action"
+                              disabled
+                              data-order
+                              data-branch={b.id}
+                              data-course={course}
+                              data-transmission={trailer || back ? undefined : key}
+                              data-driving-blocks={id === 'kondicni' ? '1' : undefined}
+                            >
+                              Přihlásit se →
+                            </button>
+                          )}
+                          {auto && (
+                            <button
+                              class="minor"
+                              disabled
+                              data-order
+                              data-branch={b.id}
+                              data-course="l17"
+                              data-transmission={key}
+                            >
+                              Přihlásit se na L17
+                            </button>
+                          )}
+                        </article>
+                      );
+                    })}
+                    {moto && (
+                      <article data-moto-package="supplement" hidden>
+                        <h2>Doplňovací zkouška</h2>
+                        <strong>{money(prices.supplement)}</strong>
+                        <p>Bez poplatků za zkoušku.</p>
+                        <a class="btn primary action" href="/motorky#predbezny-zajem">
+                          {motoEnrollmentPaused ? 'Mám předběžný zájem' : 'Vybrat motorku'} →
+                        </a>
+                      </article>
+                    )}
+                  </div>
+                  {moto && (
+                    <p>
+                      <span id="supplement-note">
+                        Rozšíření na A2 nebo A doplňovací zkouškou při splnění podmínek ·{' '}
+                        {money(prices.supplement)}.
+                      </span>{' '}
+                      <a href="/motorky#skupiny">Jak vybrat skupinu?</a>
+                    </p>
+                  )}
+                  {b.id !== 'strizkov' && (
+                    <a href={'/cenik?branch=strizkov&category=' + id}>
+                      Automat, motorky a přívěsy nabízíme na Střížkově →
+                    </a>
+                  )}
+                </section>
+              );
+            }),
+        )
+      }
     </div>
     <noscript>
-      <style is:inline>
-        #cenik [data-panel][hidden] {
-          display: block !important;
-        }
-        #cenik .filters,
-        #cenik button {
-          display: none;
-        }
-        #cenik .fallback {
-          display: block;
-          margin-top: 24px;
-        }
-      </style>Pro přihlášení <a href="/kontakt">kontaktujte pobočku</a>.
+      Pro přihlášení <a href="/kontakt">kontaktujte pobočku</a>.
     </noscript>
-    <details id="zkousky">
+    <div id="poplatky-za-zkousky"></div>
+    <details id="zkousky" open>
       <summary>Kolik stojí první a opravná zkouška?</summary>
       <p>
-        Za první zkoušku zaplatíte autoškole {money(fees.schoolOrganization)} za
-        organizaci a úřadu {money(fees.authorityFirstExam)}. Lékařský posudek
-        hradíte zvlášť.
+        Za první zkoušku zaplatíte autoškole {money(fees.schoolOrganization)} za organizaci a úřadu {
+          money(fees.authorityFirstExam)
+        }. Lékařský posudek hradíte zvlášť.
       </p>
       <p>
-        Každý opravný termín stojí u autoškoly {money(fees.schoolRepeatExam)}.
-        Úřadu navíc platíte podle opakované části za test 100 Kč, ovládání a
-        údržbu 200 Kč nebo praktickou jízdu 400 Kč.
+        Doplňkové jízdy a vydání průkazu se platí zvlášť. U opravy záleží na opakované části
+        zkoušky.
+      </p>
+      <table>
+        <thead
+          ><tr
+            ><th scope="col">Rozsah</th><th scope="col">Autoškole</th><th scope="col">Úřadu</th></tr
+          ></thead
+        >
+        <tbody
+          >{
+            examFeeRows.map((row) => (
+              <tr>
+                <>
+                  <th scope="row">{row.label}</th>
+                  <td>{money(row.school)}</td>
+                  <td>{money(row.authority)}</td>
+                </>
+              </tr>
+            ))
+          }</tbody
+        >
+      </table>
+      <p>
+        Zdroj úředních poplatků – <a
+          href="https://portal.gov.cz/sluzby-vs/zkouska-k-ziskani-ridicskeho-opravneni-S47728"
+          >Portál veřejné správy</a
+        >. Kurzovné B a L17 a poplatky školy ověřeny k {
+          new Date(priceSource.checkedAt).toLocaleDateString('cs-CZ')
+        }.
       </p>
     </details>
     <details>
       <summary>Jak fungují splátky?</summary>
       <p>
-        Kurzovné můžete uhradit hotově při zápisu nebo převodem do 5 dnů. Při
-        rozložení na tři přibližně stejné splátky zaplatíte první při zápisu
-        nebo do 5 dnů, druhou během kurzu a poslední nejpozději při poslední
-        jízdě nebo před přihlášením ke zkoušce.
+        Splátky jsou možné jen po individuální dohodě, kterou škola písemně zaznamená. Domluvit lze
+        například tři splátky. Výcvik čerpáte v poměru k předem uhrazené části. Kurzovné doplatíte
+        před ukončením výuky a výcviku.
+      </p>
+      <p>
+        Kurzovné se určuje podle ceníku při podání žádosti. Při jednorázové platbě můžete zaplatit v
+        hotovosti při zápisu nebo převodem do 5 dnů od zápisu. V Kladně dostanete pokyny e-mailem.
+        Podmínky případného doplatku po šesti měsících najdete ve <a href="/obchodni-podminky"
+          >VOP</a
+        >.
       </p>
     </details>
     <details id="storno">
       <summary>Storno výuky, jízd a zkoušek</summary>
       <h3>Výuka a jízdy</h3>
       <p>
-        Omluvte se alespoň 24 hodin předem. Pokud hodina neproběhne vaší vinou,
-        můžeme účtovat následující částky.
+        Omluvte se alespoň 24 hodin předem. Pokud hodina neproběhne vaší vinou, můžeme účtovat
+        následující částky.
       </p>
       <table>
         <thead>
@@ -374,51 +363,49 @@ const locations = branches.map(
           </tr>
         </thead>
         <tbody>
-          {[
-            ['Alespoň 24 h předem', 0],
-            ['Méně než 24 h předem', 400],
-            ['Bez omluvy', 700],
-          ].map(([label, rate]) => (
-            <tr>
-              <th scope="row">{label}</th>
-              <td>{money(Number(rate))}</td>
-              <td>{money(Number(rate) * 2)}</td>
-            </tr>
-          ))}
+          {
+            [
+              ['Alespoň 24 h předem', 0],
+              ['Méně než 24 h předem', 400],
+              ['Bez omluvy', 700],
+            ].map(([label, rate]) => (
+              <tr>
+                <th scope="row">{label}</th>
+                <td>{money(Number(rate))}</td>
+                <td>{money(Number(rate) * 2)}</td>
+              </tr>
+            ))
+          }
         </tbody>
       </table>
       <p>Hodinu nahradíme. Zrušený termín se do výcviku nezapočítá.</p>
       <h3>První a opravná zkouška</h3>
       <p>
-        Omluvte se nejpozději 3 dny před zkouškou instruktorovi nebo vedení
-        autoškoly telefonicky, SMS či e-mailem.
+        Omluvte se nejpozději 3 dny před zkouškou instruktorovi nebo vedení autoškoly telefonicky,
+        SMS či e-mailem.
       </p>
       <p>
-        Při pozdější omluvě činí storno plný poplatek autoškole za daný termín.
-        Při neúčasti bez omluvy nebo při chybějících či neplatných dokladech
-        platí smluvní pokuta ve stejné výši.
+        Při pozdější omluvě činí storno plný poplatek autoškole za daný termín. Při neúčasti bez
+        omluvy nebo při chybějících či neplatných dokladech platí smluvní pokuta ve stejné výši.
       </p>
       <p>
         <b>
-          První termín {money(fees.schoolOrganization)} · Opravný termín{' '}
-          {money(fees.schoolRepeatExam)}
+          První termín {money(fees.schoolOrganization)} · Opravný termín podle opakované části v tabulce
+          poplatků výše.
         </b>
       </p>
       <p>
-        Při nepředvídatelných okolnostech můžeme storno individuálně snížit nebo
-        prominout. <a href="/obchodni-podminky">Úplné obchodní podmínky</a>
+        Při nepředvídatelných okolnostech můžeme storno individuálně snížit nebo prominout. <a
+          href="/obchodni-podminky">Úplné obchodní podmínky</a
+        >
       </p>
     </details>
+    <PricingGuide />
   </div>
 </Base>
 <script>
   const place = document.querySelector<HTMLSelectElement>('#place')!;
   const kind = document.querySelector<HTMLSelectElement>('#kind')!;
-  const query = new URLSearchParams(location.search);
-  place.value = query.get('branch') || 'strizkov';
-  kind.value = query.get('category') || 'auto';
-  if (!place.value) place.value = 'strizkov';
-  if (!kind.value) kind.value = 'auto';
   const places = document.querySelectorAll<HTMLButtonElement>('[data-place]');
   const kinds = document.querySelectorAll<HTMLButtonElement>('[data-kind]');
   function render(update = false) {
@@ -426,28 +413,24 @@ const locations = branches.map(
       place.value !== 'strizkov' && (key === 'moto' || key === 'prives');
     if (unavailable(kind.value)) kind.value = 'auto';
     places.forEach((button) =>
-      button.setAttribute(
-        'aria-pressed',
-        String(button.dataset.place === place.value),
-      ),
+      button.setAttribute('aria-pressed', String(button.dataset.place === place.value)),
     );
     kinds.forEach((button) => {
       button.hidden = unavailable(button.dataset.kind);
-      button.setAttribute(
-        'aria-pressed',
-        String(button.dataset.kind === kind.value),
-      );
+      button.setAttribute('aria-pressed', String(button.dataset.kind === kind.value));
     });
     for (const option of Array.from(kind.options))
       option.hidden = option.disabled = unavailable(option.value);
     document.querySelectorAll<HTMLElement>('[data-panel]').forEach((panel) => {
       panel.hidden = panel.dataset.panel !== place.value + '-' + kind.value;
     });
+    document.getElementById('cenik')!.dataset.ready = 'true';
     if (update) {
       const url = new URL(location.href);
       url.searchParams.set('branch', place.value);
       url.searchParams.set('category', kind.value);
-      history.replaceState(history.state, '', url);
+      if (url.href !== location.href) history.pushState(null, '', url);
+      window.dispatchEvent(new Event('pricing:filters'));
     }
   }
   places.forEach(
@@ -465,7 +448,17 @@ const locations = branches.map(
       }),
   );
   place.onchange = kind.onchange = () => render(true);
-  render();
+  function restoreCards() {
+    const query = new URLSearchParams(location.search);
+    place.value = query.get('branch') || 'strizkov';
+    kind.value = query.get('category') || 'auto';
+    if (!place.value) place.value = 'strizkov';
+    if (!kind.value) kind.value = 'auto';
+    render();
+  }
+  window.addEventListener('popstate', restoreCards);
+  window.addEventListener('pricing:guide', restoreCards);
+  restoreCards();
   if (location.hash === '#storno' || location.hash === '#zkousky') {
     document.querySelector<HTMLDetailsElement>(location.hash)!.open = true;
   }
@@ -479,9 +472,7 @@ const locations = branches.map(
   const offers = document.querySelectorAll<HTMLElement>('[data-moto-package]');
   let revision = 0;
   function showPackages(keys: string[]) {
-    offers.forEach(
-      (card) => (card.hidden = !keys.includes(card.dataset.motoPackage!)),
-    );
+    offers.forEach((card) => (card.hidden = !keys.includes(card.dataset.motoPackage!)));
   }
   async function configureMoto() {
     const current = ++revision;
@@ -489,12 +480,8 @@ const locations = branches.map(
     const target = String(data.get('target') || '');
     const selected = data.getAll('licence').map(String);
     const heldLicences = selected.filter((key) => key !== 'none');
-    const previous = ['A', 'A2', 'A1', 'AM'].find((key) =>
-      heldLicences.includes(key),
-    );
-    const direct =
-      (target === 'A' && previous === 'A2') ||
-      (target === 'A2' && previous === 'A1');
+    const previous = ['A', 'A2', 'A1', 'AM'].find((key) => heldLicences.includes(key));
+    const direct = (target === 'A' && previous === 'A2') || (target === 'A2' && previous === 'A1');
     held.hidden = !target;
     period.hidden = !direct || selected.includes('other');
     picker.querySelector('#previous')!.textContent = previous || '';
@@ -502,8 +489,7 @@ const locations = branches.map(
     contact.hidden = true;
     result.textContent = '';
     showPackages(target ? [] : ['moto-basic', 'moto-confidence']);
-    if (!target || !selected.length || (!period.hidden && !data.has('period')))
-      return;
+    if (!target || !selected.length || (!period.hidden && !data.has('period'))) return;
     result.textContent = 'Ověřujeme možnosti výcviku…';
     try {
       const { quoteForDisplay } = await import('../lib/pricing/quote');
@@ -526,13 +512,10 @@ const locations = branches.map(
       result.textContent =
         'Skupina ' +
         target +
-        (packages.length > 1
-          ? ' · Vyberte si rozsah jízd'
-          : ' · Dostupná varianta');
+        (packages.length > 1 ? ' · Vyberte si rozsah jízd' : ' · Dostupná varianta');
     } catch {
       if (current !== revision) return;
-      result.textContent =
-        'Výběr se nepodařilo ověřit. S výběrem vám pomůže pobočka.';
+      result.textContent = 'Výběr se nepodařilo ověřit. S výběrem vám pomůže pobočka.';
       contact.hidden = false;
     }
   }
@@ -540,8 +523,7 @@ const locations = branches.map(
     const input = event.target as HTMLInputElement;
     if (input.name === 'licence' && input.checked) {
       held.querySelectorAll('input').forEach((box) => {
-        if ((box.value === 'none') !== (input.value === 'none'))
-          box.checked = false;
+        if ((box.value === 'none') !== (input.value === 'none')) box.checked = false;
       });
     }
     if (input.name !== 'period')
@@ -549,13 +531,25 @@ const locations = branches.map(
     void configureMoto();
   };
   picker.onreset = () => {
-    picker.querySelectorAll('input').forEach(box => box.checked = false);
+    picker.querySelectorAll('input').forEach((box) => (box.checked = false));
     void configureMoto();
   };
   picker.hidden = false;
   void configureMoto();
 </script>
 <style>
+  :global(html.js) #cenik:not([data-ready]) [data-panel]:not([data-initial]),
+  :global(html:not(.js)) #cenik .filters,
+  :global(html:not(.js)) #cenik button {
+    display: none;
+  }
+  :global(html:not(.js)) #cenik .fallback {
+    display: block;
+    margin-top: 24px;
+  }
+  #poplatky-za-zkousky {
+    scroll-margin-top: 100px;
+  }
   #moto-picker {
     margin: 16px 0;
     padding: clamp(14px, 3vw, 26px);
@@ -648,13 +642,7 @@ const locations = branches.map(
     inset: 0 -3% 0 22%;
     background: url(/images/pricing.webp) center top/100% 200% no-repeat;
     filter: hue-rotate(-18deg) saturate(0.82);
-    mask-image: linear-gradient(
-      90deg,
-      transparent,
-      #000 38%,
-      #000 85%,
-      transparent
-    );
+    mask-image: linear-gradient(90deg, transparent, #000 38%, #000 85%, transparent);
   }
   h1 span,
   strong {

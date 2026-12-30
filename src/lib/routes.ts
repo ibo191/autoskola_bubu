@@ -6,7 +6,9 @@ export const publicRoutes = [
   '/kontakt',
   '/o-nas',
   '/blog',
-  '/black-friday',
+  '/kurzy',
+  '/motorky',
+  '/zimni-kurzy-praha-8',
   ...branches.map((b) => `/${b.id}`),
   ...courses.map((c) => `/kurzy/${c.slug}`),
 ];

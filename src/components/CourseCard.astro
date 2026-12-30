@@ -4,7 +4,7 @@ import manualCar from '../assets/courses/b-manual-fabia.png';
 import automaticCar from '../assets/courses/b-automatic-scala.png';
 import moto from '../assets/moto.jpeg';
 import trailer from '../assets/trailer.jpeg';
-import { displayPrice, money, type Course, type BranchId } from '../lib/catalog';
+import { branches, availableAt, carVariants, displayPrice, money, type Course, type BranchId } from '../lib/catalog';
 import { motoInterestAnnouncement } from '../lib/moto-interest-copy';
 import { motoPriceNote } from '../lib/moto-landing';
 interface Props {
@@ -12,7 +12,9 @@ interface Props {
   branch?: BranchId;
   photo?: boolean;
 }
-const { course, branch = 'strizkov', photo = false } = Astro.props;
+const { course, branch, photo = false } = Astro.props;
+const car = ['b', 'b-automat', 'l17'].includes(course.id);
+const locations = branches.filter(b => (!branch || b.id === branch) && availableAt(course, b.id));
 const asset =
   course.id === 'b-automat'
     ? automaticCar
@@ -26,7 +28,7 @@ const asset =
 <article class:list={['course-card', { photographic: photo }]} data-category={course.category}>
   <a
     class="course-card-overlay"
-    href={`/kurzy/${course.slug}`}
+    href={`/kurzy/${course.slug}${branch ? '?branch=' + branch : ''}`}
     aria-label={`Otevřít kurz ${course.label}`}></a>
   {
     photo && (
@@ -52,12 +54,17 @@ const asset =
     <span class="eyebrow">{course.label}</span><h3>{course.name}</h3><p>{course.description}</p><div
       class="price"
     >
-      {course.category === 'moto' && <small>od </small>}{money(displayPrice(course, branch))}
+      {car ? locations.map(b => (
+        <div class="location-price">
+          <span>{b.name}<small>{carVariants(course,b.id).join(' / ')}</small></span>
+          <strong>{money(displayPrice(course,b.id))}</strong>
+        </div>
+      )) : locations[0] && <>{course.category === 'moto' && <small>od </small>}{money(displayPrice(course,locations[0].id))}</>}
     </div><p class="small">
       {
         course.category === 'moto'
           ? `${motoPriceNote} ${motoInterestAnnouncement}`
-          : 'Jedna cena kurzu. Bez volby balíčku.'
+          : 'Poplatky za zkoušku se hradí zvlášť.'
       }
     </p><div class="card-actions">
       {
@@ -73,7 +80,7 @@ const asset =
             data-course={course.id}
             data-branch={branch}
           >
-            Vybrat kurz ↗
+            {branch ? 'Vybrat kurz ↗' : 'Vybrat pobočku ↗'}
           </button>
         )
       }
@@ -139,6 +146,17 @@ const asset =
     padding-top: 25px;
     font-size: 1.9rem;
   }
+  .location-price {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding-block: 8px;
+    border-top: 1px solid var(--line);
+    font-size: 0.94rem;
+  }
+  .location-price small { display: block; font-size: 0.78rem; font-weight: 500; }
   .card-actions {
     display: flex;
     align-items: center;

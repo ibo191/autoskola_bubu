@@ -1,0 +1,1037 @@
+---
+import { motoPriceNote } from '../lib/moto-landing';
+import { licenceReturnFeeDescription, licenceReturnDrivingConditions } from '../lib/licence-return';
+import {
+  branches,
+  availableAt,
+  getCourse,
+  courses,
+  money,
+  prices,
+  drivingBlockPrice,
+  licenceReturnPrice,
+} from '../lib/catalog';
+
+const manual = branches.map((b) => b.bPrice);
+const automatic = branches.map((b) =>
+  availableAt(getCourse('b-automat'), b.id) ? b.bPrice : null,
+);
+const priceRows = [
+  { name: 'Skupina B', variant: 'manuál', price: manual, slug: 'ridicak-skupina-b' },
+  {
+    name: 'Skupina BA',
+    variant: 'automat · kód 78',
+    price: automatic,
+    slug: 'ridicak-skupina-b-automat',
+  },
+  { name: 'L17', variant: 'manuál', price: manual, slug: 'l17' },
+  { name: 'BA-L17', variant: 'automat · kód 78', price: automatic, slug: 'l17' },
+  {
+    name: 'Vrácení řidičského oprávnění',
+    variant: `administrativní poplatek · kondiční jízdy zvlášť ${money(drivingBlockPrice)} / 90 min`,
+    price: [licenceReturnPrice, licenceReturnPrice, licenceReturnPrice],
+    slug: 'vraceni-ridicskeho-opravneni',
+  },
+  ...(['AM', 'A2', 'A'] as const).flatMap((group) => [
+    {
+      name: `Skupina ${group}`,
+      variant: 'Moto Základ',
+      price: [prices.motoBasic, null, null],
+      slug: `ridicak-skupina-${group.toLowerCase()}`,
+    },
+    {
+      name: `Skupina ${group}`,
+      variant: 'Moto Jistota',
+      price: [prices.motoConfidence, null, null],
+      slug: `ridicak-skupina-${group.toLowerCase()}`,
+    },
+  ]),
+  {
+    name: 'Skupina A1',
+    variant: 'Moto Jistota',
+    price: [prices.motoConfidence, null, null],
+    slug: 'ridicak-skupina-a1',
+  },
+  {
+    name: 'Rozšíření A2 / A',
+    variant: 'doplňovací zkouška při splnění podmínek',
+    price: [prices.supplement, null, null],
+    slug: 'ridicak-skupina-a2',
+  },
+  { name: 'Rozšíření B96', variant: 'přívěs', price: [prices.b96, null, null], slug: 'b96' },
+  { name: 'Skupina B+E', variant: 'přívěs', price: [prices.be, null, null], slug: 'be' },
+  {
+    name: 'Kondiční jízdy',
+    variant: 'manuál · 90 minut',
+    price: branches.map(() => drivingBlockPrice),
+    slug: 'kondicni-jizdy',
+  },
+  {
+    name: 'Kondiční jízdy',
+    variant: 'automat · 90 minut',
+    price: [drivingBlockPrice, null, null],
+    slug: 'kondicni-jizdy',
+  },
+] as const;
+---
+
+<details id="pruvodce">
+  <summary>Pomoci s výběrem kurzu a výpočtem ceny</summary>
+  <p id="selected-branch" aria-live="polite"></p>
+  <div class="decision-header">
+    <span class="eyebrow">Průvodce ceníkem</span><h2>Pojďme najít správný kurz.</h2><p>
+      Odpovězte na pár otázek a hned uvidíte cenu kurzu pro vás.
+    </p>
+  </div>
+
+  <div class="decision-card" id="pricing-wizard">
+    <div class="wizard-progress">
+      <div>
+        <span id="wizard-step-label">Krok 1</span><button
+          type="button"
+          id="wizard-restart"
+          class="text-link">Začít znovu</button
+        >
+      </div><div
+        class="progress-track"
+        role="progressbar"
+        aria-label="Postup výběru kurzu"
+        aria-valuemin="1"
+        aria-valuemax="5"
+        aria-valuenow="1"
+      >
+        <span id="wizard-progress-fill"></span>
+      </div><nav id="wizard-path" aria-label="Upravit výběr"></nav>
+    </div>
+    <fieldset class="question">
+      <legend><span>01</span> Co chcete řídit?</legend><div class="choice-grid category-choices">
+        <button type="button" data-category="auto" aria-pressed="false"
+          ><img src="/icons/ui/blue-car.webp" alt="" width="192" height="192" /><span
+            ><strong>Auto / L17</strong><small>Řidičák skupiny B, včetně možnosti od 17 let.</small
+            ></span
+          ></button
+        >
+        <button type="button" data-category="moto" aria-pressed="false"
+          ><img src="/icons/ui/blue-motorcycle.webp" alt="" width="192" height="192" /><span
+            ><strong>Motorku</strong><small>Vyberte skupinu podle věku a oprávnění.</small></span
+          ></button
+        >
+        <button type="button" data-category="prives" aria-pressed="false"
+          ><img
+            src="/icons/ui/trailer-blue.jpeg"
+            alt=""
+            width="192"
+            height="192"
+            class="trailer-blue"
+          /><img
+            src="/icons/ui/trailer-mint.jpeg"
+            alt=""
+            width="192"
+            height="192"
+            class="trailer-mint"
+          />Auto s přívěsem <small>B96 nebo B+E podle toho, co potřebujete táhnout.</small></button
+        >
+        <button type="button" data-category="kondicni" aria-pressed="false">
+          <img src="/icons/ui/blue-hands-wheel.webp" alt="" width="192" height="192" />
+          <span
+            ><strong>Kondiční jízdy</strong><small
+              >Řidičák už máte. Teď zpátky za volant s jistotou.</small
+            ></span
+          >
+        </button>
+        <button type="button" data-category="vraceni" aria-pressed="false">
+          <img src="/icons/ui/blue-classroom-outline.webp" alt="" width="192" height="192" />
+          <span
+            ><strong>Vrácení řidičského oprávnění</strong><small
+              >Administrativní poplatek {money(licenceReturnPrice)}. Potřebný počet kondičních jízd
+              určuje autoškola.</small
+            ></span
+          >
+        </button>
+      </div>
+    </fieldset>
+
+    <fieldset class="question next-question" id="branch-question" hidden>
+      <legend><span>02</span> Kde chcete kurz absolvovat?</legend><div class="choice-grid compact">
+        {
+          branches.map((item) => (
+            <button
+              type="button"
+              data-name={item.name}
+              data-branch={item.id}
+              data-b-price={item.bPrice}
+              aria-pressed="false"
+            >
+              {item.name}
+              <small>{item.locality}</small>
+            </button>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <fieldset class="question next-question" id="transmission-question" hidden>
+      <legend><span>03</span> Jak chcete jezdit?</legend><div class="choice-grid compact">
+        <button type="button" data-transmission="manual" aria-pressed="false">Manuál</button>
+        <button type="button" data-transmission="automatic" aria-pressed="false"
+          >Automat<small>pouze Střížkov</small></button
+        >
+      </div><p class="question-note">Vyberte převodovku, se kterou chcete absolvovat výcvik.</p><p
+        class="question-note"
+        id="transmission-note"
+      >
+      </p>
+    </fieldset>
+
+    <fieldset class="question next-question" id="driving-blocks-question" hidden>
+      <legend><span>04</span> Kolik času chcete za volantem?</legend>
+      <p class="question-note">
+        Dopřejte si čas na návrat do provozu. Jeden 90minutový blok stojí {money(drivingBlockPrice)} (2
+        × 45 minut za {money(drivingBlockPrice / 2)}).
+      </p>
+      <p class="question-note" id="pricing-return-ride-note" hidden>
+        {licenceReturnFeeDescription}
+        {licenceReturnDrivingConditions}
+      </p>
+      <label
+        >Počet 90minutových bloků
+        <select id="pricing-driving-blocks">
+          <option value="">Vyberte počet jízd</option>
+          <option value="0" hidden disabled
+            >Počet jízd určí autoškola – zatím bez úhrady jízd</option
+          >
+          {
+            Array.from({ length: 20 }, (_, i) => i + 1).map((n) => (
+              <option value={n}>
+                {n} × 90 minut · {money(n * drivingBlockPrice)}
+              </option>
+            ))
+          }
+        </select>
+      </label>
+    </fieldset>
+    <fieldset class="question next-question offer-picker" id="mode-question" hidden>
+      <legend>Chcete začít už v 17 letech?</legend><p class="picker-intro">
+        S L17 můžete získat řidičák skupiny B už v 17 letech a do osmnácti jezdit se zapsaným
+        mentorem.
+      </p><div class="choice-grid compact marketing-choices">
+        <button type="button" data-mode="standard" aria-pressed="false">
+          <span class="choice-kicker">Klasická cesta</span><strong>Kurz skupiny B</strong><span
+            class="choice-copy">Kompletní výuka a výcvik pro získání řidičáku na auto.</span
+          ><span class="choice-price" data-auto-card-price></span><small
+            >* bez poplatků za zkoušku</small
+          >
+        </button>
+        <button type="button" data-mode="l17" aria-pressed="false">
+          <span class="choice-kicker">Řidičák od 17 let</span><strong>Kurz L17</strong><span
+            class="choice-copy">Po zkoušce jezdíte do 18 let bezpečně s mentorem.</span
+          ><span class="choice-price" data-auto-card-price></span><small
+            >* bez poplatků za zkoušku</small
+          >
+        </button>
+      </div>
+    </fieldset>
+
+    <fieldset class="question next-question" id="moto-target-question" hidden>
+      <legend><span>03</span> Jakou skupinu chcete?</legend><div class="choice-grid four">
+        {
+          (['am', 'a1', 'a2', 'a'] as const).map((id) => (
+            <button type="button" data-moto-target={id} aria-pressed="false">
+              {id.toUpperCase()}
+            </button>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <fieldset class="question next-question" id="licence-status-question" hidden>
+      <legend><span>04</span> Máte už nějaký řidičák?</legend><p class="question-note">
+        Podle vašeho současného oprávnění vám ukážeme správnou variantu kurzu a cenu.
+      </p><div class="choice-grid compact">
+        <button type="button" data-licence-status="none" aria-pressed="false">Nemám žádné</button>
+        <button type="button" data-licence-status="yes" aria-pressed="false">Ano, mám</button>
+      </div>
+    </fieldset>
+
+    <fieldset class="question next-question" id="licences-question" hidden>
+      <legend><span>05</span> Označte všechny skupiny, které držíte</legend><div class="check-grid">
+        {
+          ['B', 'AM', 'A1', 'A2', 'A'].map((licence) => (
+            <label>
+              <>
+                <input type="checkbox" name="held-licence" value={licence} />
+                <span>{licence}</span>
+              </>
+            </label>
+          ))
+        }
+        <label
+          ><input type="checkbox" name="held-licence" value="other" /><span>Jiná skupina</span
+          ></label
+        >
+      </div><p class="question-note">Můžete označit více oprávnění současně.</p>
+    </fieldset>
+
+    <fieldset class="question next-question" id="period-question" hidden>
+      <legend><span>06</span> Jak dlouho držíte rozhodující moto skupinu?</legend><div
+        class="choice-grid compact"
+      >
+        <button type="button" data-period="less-than-two" aria-pressed="false"
+          >2 roky nebo méně</button
+        >
+        <button type="button" data-period="more-than-two" aria-pressed="false"
+          >Déle než 2 roky</button
+        >
+      </div>
+    </fieldset>
+
+    <fieldset class="question next-question offer-picker" id="package-question" hidden>
+      <legend>Vyberte si moto balíček</legend><p class="picker-intro">
+        Obě varianty vás připraví na zkoušku. Jistota přidává více času pro klidnější výcvik.
+      </p><div class="choice-grid compact marketing-choices package-choices">
+        <button
+          type="button"
+          class="recommended-choice"
+          data-package="moto-confidence"
+          aria-pressed="false"
+        >
+          <span class="recommendation">Doporučujeme</span><span class="choice-kicker"
+            >Více prostoru na jistotu</span
+          ><strong>Moto Jistota</strong><span class="choice-copy"
+            >20 hodin jízd pro důkladnější nácvik a větší klid před zkouškou.</span
+          ><span class="choice-price">{money(prices.motoConfidence)}*</span><small
+            >* bez poplatků za zkoušku</small
+          >
+        </button>
+        <button type="button" data-package="moto-basic" aria-pressed="false">
+          <span class="choice-kicker">Úspornější rozsah</span><strong>Moto Základ</strong><span
+            class="choice-copy">13 hodin jízd pro žadatele, kteří potřebují kratší výcvik.</span
+          ><span class="choice-price">{money(prices.motoBasic)}*</span><small
+            >* bez poplatků za zkoušku</small
+          >
+        </button>
+      </div>
+    </fieldset>
+
+    <fieldset class="question next-question" id="trailer-question" hidden>
+      <legend><span>03</span> Jaké oprávnění potřebujete?</legend><div class="choice-grid compact">
+        <button type="button" data-trailer="b96" aria-pressed="false"
+          ><img
+            src="/icons/ui/trailer-blue.jpeg"
+            alt=""
+            width="192"
+            height="192"
+            class="trailer-blue"
+          /><img
+            src="/icons/ui/trailer-mint.jpeg"
+            alt=""
+            width="192"
+            height="192"
+            class="trailer-mint"
+          />Rozšíření B96</button
+        >
+        <button type="button" data-trailer="be" aria-pressed="false"
+          ><img
+            src="/icons/ui/trailer-blue.jpeg"
+            alt=""
+            width="192"
+            height="192"
+            class="trailer-blue"
+          /><img
+            src="/icons/ui/trailer-mint.jpeg"
+            alt=""
+            width="192"
+            height="192"
+            class="trailer-mint"
+          />Skupina B+E</button
+        >
+      </div>
+    </fieldset>
+    <div class="wizard-navigation">
+      <button type="button" id="wizard-back" class="text-link" hidden>← Zpět</button><button
+        type="button"
+        id="wizard-licences-next"
+        class="btn secondary"
+        hidden>Potvrdit oprávnění →</button
+      >
+    </div>
+    <section
+      id="pricing-results"
+      class="pricing-results"
+      hidden
+      aria-labelledby="result-title"
+      aria-live="polite"
+    >
+      <div id="result-loading" class="result-loading" role="status" aria-live="polite" hidden>
+        <span class="eyebrow">Váš kurz</span>
+        <h2>Načítáme vaši cenu…</h2>
+        <p>Vybranou variantu právě ověřujeme v aktuálním ceníku.</p>
+      </div>
+      <div class="result-heading" hidden>
+        <div>
+          <span class="eyebrow">Váš kurz</span><h2 id="result-title">Tohle je varianta pro vás.</h2>
+        </div><button type="button" class="text-link reset-selection">Začít znovu</button>
+      </div>
+      <article class="offer-card" hidden>
+        <div>
+          <span class="eyebrow" id="offer-label"></span><h3 id="offer-title"></h3><p
+            id="offer-description"
+          >
+          </p><p id="offer-summary"></p><p>Podle vašeho výběru vám doporučujeme:</p><p
+            class="offer-variant"
+            id="offer-variant"
+          >
+          </p>
+        </div>
+        <div class="offer-price">
+          <strong id="offer-price"></strong><span id="offer-price-asterisk">*</span><small
+            id="offer-price-note"
+            data-moto-price-note={motoPriceNote}
+            >Cena odpovídá zvolené pobočce a variantě kurzu. * Nezahrnuje poplatky za zkoušku.</small
+          >
+        </div>
+        <div class="offer-actions">
+          <button class="btn primary" data-order disabled>Chci se přihlásit ↗</button><a
+            id="moto-interest-link"
+            class="btn primary"
+            href="/motorky"
+            hidden>Mám předběžný zájem ↗</a
+          ><a id="offer-detail" class="text-link" href="/cenik">Podrobnosti o kurzu</a>
+        </div>
+      </article>
+    </section>
+
+    <section id="contact-result" class="contact-result notice" hidden aria-live="polite">
+      <h2>Výběr potřebujeme ověřit osobně.</h2><p id="contact-message"></p><a
+        class="btn secondary"
+        href="/kontakt">Kontaktovat Střížkov</a
+      >
+    </section>
+  </div>
+</details>
+<section class="price-list" aria-labelledby="price-list-title">
+  <div class="price-list-heading">
+    <span class="eyebrow">Všechny ceny pohromadě</span>
+    <h2 id="price-list-title">Přehledný ceník kurzů</h2>
+    <p>Chcete ceny raději porovnat najednou? Tady jsou aktuální varianty podle pobočky.</p>
+  </div>
+  <div
+    class="price-table-wrap"
+    tabindex="0"
+    role="region"
+    aria-label="Tabulka cen kurzů podle pobočky"
+  >
+    <table>
+      <thead
+        ><tr
+          ><th scope="col">Kurz</th><th scope="col"><a href="/strizkov">Střížkov</a></th><th
+            scope="col"><a href="/kladno">Kladno</a></th
+          ><th scope="col">Statenice</th></tr
+        ></thead
+      >
+      <tbody>
+        {
+          priceRows.map((row) => (
+            <tr>
+              <th scope="row">
+                <>
+                  <a href={`/kurzy/${row.slug}`}>{row.name}</a>
+                  <small>{row.variant}</small>
+                </>
+              </th>
+              {row.price.map((amount) => (
+                <td>
+                  {amount === null ? (
+                    <span class="unavailable" aria-label="Není dostupné">
+                      —
+                    </span>
+                  ) : (
+                    money(amount)
+                  )}
+                </td>
+              ))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="price-table-note">
+    Motocyklové kurzy: nyní sbíráme pouze předběžný zájem na sezonu 2027. Cena varianty závisí na
+    vašem dosavadním oprávnění. {motoPriceNote} Částky nezahrnují samostatné poplatky za zkoušku.
+    <a href="/motorky">Motocyklové kurzy v Praze 8: skupiny a průběh výcviku</a>.
+  </p>
+</section>
+<script
+  is:inline
+  type="application/json"
+  id="course-catalog"
+  set:html={JSON.stringify(courses).replace(/</g, '\\u003c')}
+/>
+<script>
+  import '../scripts/pricing-wizard';
+</script>
+
+<style>
+  :global(html:not(.js)) #pruvodce {
+    display: none;
+  }
+  #selected-branch:not(:empty) {
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  #pruvodce {
+    margin: 14px 0;
+    border: 1px solid var(--line);
+    padding: 14px;
+    background: white;
+    border-radius: 12px;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .decision-header {
+    max-width: 760px;
+    margin: 0 auto 30px;
+    text-align: center;
+  }
+  .decision-header p {
+    margin-top: 14px;
+  }
+  .decision-card {
+    display: grid;
+    gap: 18px;
+    max-width: 900px;
+    margin-inline: auto;
+    padding: clamp(16px, 3vw, 30px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: #fff;
+    box-shadow: var(--shadow);
+  }
+  .wizard-progress > div:first-child {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .progress-track {
+    height: 7px;
+    margin: 12px 0;
+    overflow: hidden;
+    border-radius: 99px;
+    background: #e4eef3;
+  }
+  .progress-track span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--brand);
+    transition: width 180ms ease;
+  }
+  #wizard-path {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  :global(#wizard-path button) {
+    padding: 8px 13px;
+    border: 1px solid #bad9d5;
+    border-radius: 99px;
+    background: #eff8f6;
+    color: var(--blue);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 650;
+    line-height: 1.2;
+  }
+  :global(#wizard-path button:hover),
+  :global(#wizard-path button:focus-visible) {
+    border-color: var(--brand);
+    background: #e1f4f0;
+    outline-color: var(--blue);
+  }
+  .price-list {
+    margin-top: 72px;
+  }
+  .price-list-heading {
+    max-width: 760px;
+    margin-bottom: 24px;
+  }
+  .price-list-heading p {
+    margin-top: 10px;
+  }
+  .price-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: #fff;
+    box-shadow: var(--shadow);
+  }
+  .price-table-wrap:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+  }
+  .price-table-wrap table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  .price-table-wrap thead {
+    background: #eaf6f4;
+    color: var(--ink);
+  }
+  .price-table-wrap th,
+  .price-table-wrap td {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .price-table-wrap tbody tr:last-child th,
+  .price-table-wrap tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .price-table-wrap tbody tr:nth-child(even) {
+    background: #f8fbfa;
+  }
+  .price-table-wrap tbody tr:hover {
+    background: #edf8f6;
+  }
+  .price-table-wrap tbody th {
+    font-weight: 700;
+  }
+  .price-table-wrap tbody th a {
+    color: var(--blue);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .price-table-wrap tbody th small {
+    display: block;
+    margin-top: 3px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .price-table-wrap td {
+    white-space: nowrap;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .price-table-wrap .unavailable {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  @media (max-width: 760px) {
+    .price-table-wrap {
+      padding-inline-end: 2px;
+    }
+    .price-table-wrap table {
+      table-layout: fixed;
+      width: 540px;
+      min-width: 540px;
+    }
+    .price-table-wrap th,
+    .price-table-wrap td {
+      padding: 12px 10px;
+      font-size: 0.85rem;
+    }
+    .price-table-wrap th:first-child {
+      width: 140px;
+      position: sticky;
+      left: 0;
+      background: #fff;
+      box-shadow: 1px 0 var(--line);
+    }
+    .price-table-wrap thead th:first-child {
+      background: #eaf6f4;
+    }
+  }
+  .price-table-note {
+    max-width: 850px;
+    margin-top: 16px;
+    font-size: 0.82rem;
+  }
+  .wizard-navigation {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .wizard-navigation .text-link,
+  #wizard-restart {
+    cursor: pointer;
+    border: 0;
+    background: none;
+    color: var(--blue);
+  }
+  .decision-card .question {
+    border: 0;
+    border-radius: 0;
+    padding: 16px 0;
+  }
+  .decision-card .pricing-results,
+  .decision-card .contact-result {
+    margin-top: 0;
+  }
+  .result-loading {
+    min-height: 250px;
+    padding: 34px;
+    border: 1px solid #a5d9d1;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, #effaf8, #fff 66%);
+  }
+  .result-loading h2 {
+    margin-top: 12px;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+  }
+  .result-loading p {
+    margin-top: 12px;
+  }
+  .result-loading[hidden],
+  .result-heading[hidden],
+  .offer-card[hidden] {
+    display: none;
+  }
+  .decision-card .offer-card {
+    box-shadow: none;
+  }
+  .trailer-mint {
+    display: none;
+  }
+  button[aria-pressed='true'] .trailer-blue {
+    display: none;
+  }
+  button[aria-pressed='true'] .trailer-mint {
+    display: block;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .question.revealed,
+    .next-question.revealed {
+      animation: none;
+    }
+    .progress-track span {
+      transition: none;
+    }
+  }
+  .question {
+    min-width: 0;
+    margin: 0;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: #fff;
+  }
+  .question.revealed,
+  .next-question.revealed {
+    animation: question-enter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .question legend {
+    padding: 0 10px 0 0;
+    color: var(--ink);
+    font-weight: 750;
+  }
+  .question legend > span {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-right: 9px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: #102f48;
+    font-size: 0.7rem;
+  }
+  .choice-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .choice-grid.compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .choice-grid.category-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .choice-grid.four {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .choice-grid button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 58px;
+    padding: 13px 18px;
+    border: 1px solid #aebfc9;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    font-weight: 650;
+    transition:
+      transform var(--ease),
+      border-color var(--ease),
+      background var(--ease);
+  }
+  .choice-grid button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: var(--brand);
+    background: #eefaf8;
+    box-shadow: 0 8px 22px #4ab9ab1f;
+  }
+  .choice-grid button[aria-pressed='true'] {
+    border-color: var(--blue);
+    background: #e8f2fb;
+    color: var(--ink);
+    box-shadow:
+      inset 0 0 0 1px var(--blue),
+      0 8px 20px #2f5aa61f;
+  }
+  .choice-grid button:disabled {
+    background: #f0f2f3;
+    color: var(--muted);
+  }
+  .choice-grid button img {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+  }
+  .choice-grid button strong,
+  .choice-grid button small {
+    display: block;
+  }
+  .choice-grid button small {
+    font-size: 0.68rem;
+    font-weight: 500;
+  }
+  .offer-picker {
+    padding: 32px;
+    border-color: #b8d8d3;
+    background: linear-gradient(145deg, #f5fcfb, #fff 58%);
+  }
+  .offer-picker legend {
+    font-size: clamp(1.25rem, 2vw, 1.55rem);
+  }
+  .picker-intro {
+    max-width: 690px;
+    margin: 7px 0 0;
+  }
+  .marketing-choices {
+    gap: 18px;
+    margin-top: 22px;
+  }
+  .marketing-choices button {
+    position: relative;
+    align-items: flex-start;
+    justify-content: flex-start;
+    min-height: 250px;
+    padding: 28px;
+    flex-direction: column;
+    text-align: left;
+    border-color: #b8c9d3;
+    overflow: hidden;
+  }
+  .marketing-choices button strong {
+    font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+    line-height: 1.1;
+  }
+  .marketing-choices .choice-kicker {
+    color: var(--blue);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .marketing-choices .choice-copy {
+    min-height: 3.7em;
+    color: var(--muted);
+    font-size: 0.88rem;
+    font-weight: 500;
+    line-height: 1.55;
+  }
+  .marketing-choices .choice-price {
+    margin-top: auto;
+    color: var(--ink);
+    font-size: clamp(1.55rem, 3vw, 2.15rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
+  .marketing-choices button small {
+    color: var(--muted);
+  }
+  .marketing-choices .recommended-choice {
+    border-color: var(--brand);
+    background: #edf9f7;
+    box-shadow: 0 16px 34px #174b5521;
+  }
+  .marketing-choices .recommendation {
+    position: absolute;
+    top: 18px;
+    right: -35px;
+    width: 145px;
+    padding: 7px 0;
+    transform: rotate(34deg);
+    background: var(--brand);
+    color: #102f48;
+    font-size: 0.62rem;
+    font-weight: 850;
+    letter-spacing: 0.04em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .question-note {
+    margin: 12px 0 0;
+    font-size: 0.78rem;
+  }
+  .check-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .check-grid label {
+    cursor: pointer;
+  }
+  .check-grid input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .check-grid input:focus-visible + span {
+    outline: 3px solid var(--brand);
+    outline-offset: 3px;
+  }
+  .check-grid span {
+    display: grid;
+    place-items: center;
+    min-height: 52px;
+    padding: 10px;
+    border: 1px solid #aebfc9;
+    border-radius: 10px;
+    background: #fff;
+    font-weight: 650;
+  }
+  .check-grid input:checked + span {
+    border-color: var(--blue);
+    background: #e8f2fb;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--blue);
+  }
+  .check-grid input:focus-visible + span {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+  }
+  .availability-message {
+    margin-top: 4px;
+  }
+  .pricing-results,
+  .contact-result {
+    margin-top: 42px;
+  }
+  .result-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 22px;
+  }
+  .result-heading h2 {
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+  }
+  .reset-selection {
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .offer-card {
+    display: grid;
+    grid-template-columns: 1.4fr 0.7fr;
+    gap: 28px;
+    align-items: center;
+    padding: 34px;
+    border: 1px solid #a5d9d1;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, #effaf8, #fff 66%);
+    box-shadow: var(--shadow);
+  }
+  .offer-card h3 {
+    font-size: 1.65rem;
+  }
+  .offer-card p {
+    margin-top: 12px;
+  }
+  .offer-variant {
+    font-weight: 700;
+    color: var(--blue);
+  }
+  .offer-price strong {
+    font-size: clamp(2rem, 4vw, 3rem);
+    letter-spacing: -0.05em;
+  }
+  .offer-price > span {
+    font-size: 1.4rem;
+  }
+  .offer-price small {
+    display: block;
+    margin-top: 7px;
+    color: var(--muted);
+  }
+  .offer-actions {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .contact-result h2 {
+    font-size: 1.35rem;
+  }
+  .contact-result p {
+    margin: 10px 0 18px;
+  }
+  @keyframes question-enter {
+    from {
+      transform: translateY(12px);
+      clip-path: inset(0 0 12px 0);
+    }
+    to {
+      transform: translateY(0);
+      clip-path: inset(0);
+    }
+  }
+  @media (max-width: 760px) {
+    .choice-grid,
+    .choice-grid.compact,
+    .choice-grid.category-choices {
+      grid-template-columns: 1fr;
+    }
+    .choice-grid.four {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .question {
+      padding: 22px;
+    }
+    .check-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .offer-card {
+      grid-template-columns: 1fr;
+      padding: 25px;
+    }
+    .offer-actions {
+      grid-column: auto;
+    }
+    .result-heading {
+      display: block;
+    }
+    .reset-selection {
+      margin-top: 12px;
+    }
+
+    .category-choices button {
+      justify-content: flex-start;
+    }
+  }
+</style>

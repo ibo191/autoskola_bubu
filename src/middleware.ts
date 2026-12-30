@@ -1,4 +1,5 @@
 import { defineMiddleware } from 'astro:middleware';
+import { productionSite } from './lib/indexing';
 import { readConfig } from './lib/config';
 import { guardAdmin } from './lib/server/admin-auth';
 import { isInternalAdminPath } from './lib/admin-route';
@@ -31,9 +32,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (privateOrder) response.headers.set('Cache-Control', 'private, no-store');
   response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   response.headers.set('X-Frame-Options', 'DENY');
-  const isProduction =
-    process.env.VERCEL_ENV === 'production' || process.env.APP_ENV === 'production';
-  if (!isProduction || context.url.pathname.startsWith('/api/')) {
+  const isProduction = productionSite(process.env);
+  if (!isProduction || privateOrder || context.url.pathname.startsWith('/api/')) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   }
   if (isProduction) {

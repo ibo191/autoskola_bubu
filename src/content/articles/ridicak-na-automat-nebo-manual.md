@@ -3,24 +3,22 @@ title: 'Automat, nebo manuál? Jak si vybrat řidičák skupiny B'
 seoTitle: 'Řidičák na automat, nebo manuál? Rozdíly a kód 78'
 description: 'Zjisti, co můžeš řídit po zkoušce na automatu nebo manuálu, co znamená kód 78 a jak ho odstranit. Porovnej možnosti výcviku skupiny B v Autoškole BuBu.'
 slug: 'ridicak-na-automat-nebo-manual'
-canonical: 'https://www.autoskolabubu.cz/blog/ridicak-na-automat-nebo-manual'
 publishedAt: '2026-11-17'
-updatedAt: '2026-11-17'
+updatedAt: '2026-12-30'
 author: 'Autoškola BuBu'
 category: 'Začínáme v autoškole'
 branch: 'strizkov'
 perex: 'Rozhodni se podle toho, jaká auta budeš po zkoušce řídit. Zjisti, kdy využiješ manuál, kdy se ti vyplatí automat a jak později zrušit omezení na automatickou převodovku.'
 sourceUrl: 'https://www.autoskolabubu.cz/blog/ridicak-na-automat-nebo-manual'
 relatedCourses: ['b', 'b-automat']
-reviewStatus: 'approved'
+reviewStatus: 'pending'
 readingTime: 5
 ---
 
 **Pokud chceš mít možnost řídit manuál i automat, udělej si autoškolu na manuálu. Jestli víš, že budeš jezdit pouze automatem, může pro tebe být výcvik na automatické převodovce praktičtější.** Ani jedna volba není automaticky lepší pro všechny.
 
-Při výběru autoškoly se většinou řeší cena, instruktor a místo, kde budeš jezdit. Jenže stejně důležité je rozhodnout se, s jakou převodovkou chceš získat řidičák.
-
-A ne, není to rozhodnutí o tom, jestli jsi dobrý, nebo špatný řidič.
+- **Doma je automat, ale v práci budeš střídat dodávky s manuálem.** Pro auta skupiny B ti obě možnosti nechá [výcvik a zkouška na manuálu](/kurzy/ridicak-skupina-b).
+- **Budeš jezdit jen rodinným automatem.** Pokud ti omezení vyhovuje, podívej se na [výcvik na automatu na Střížkově](/kurzy/ridicak-skupina-b-automat). V Kladně a ve Statenicích nabízíme manuál.
 
 ## Jaký je rozdíl mezi automatem a manuálem?
 

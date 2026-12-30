@@ -13,7 +13,12 @@ const googleTagManagerId = 'GTM-PGNDXXCL';
 
 // Basic Consent Mode: no Google script or request exists until the visitor
 // expressly grants analytics or marketing consent.
-if (!isInternalAdminPath(window.location.pathname) && /^AW-\d+$/i.test(googleTagId)) {
+if (
+  !isInternalAdminPath(window.location.pathname) &&
+  /^AW-\d+$/i.test(googleTagId) &&
+  !document.body.hasAttribute('data-google-initialized')
+) {
+  document.body.setAttribute('data-google-initialized', '');
   const disabledKey = `ga-disable-${googleTagId}`;
   const googleWindow = window as unknown as Window & Record<string, boolean | unknown>;
   let initialized = false;
@@ -29,7 +34,9 @@ if (!isInternalAdminPath(window.location.pathname) && /^AW-\d+$/i.test(googleTag
       const parsed = JSON.parse(decodeURIComponent(row.slice(cookieName.length + 1))) as Consent & {
         version?: number;
       };
-      return parsed.version === 1 ? parsed : null;
+      return parsed.version === 1
+        ? { analytics: parsed.analytics === true, marketing: parsed.marketing === true }
+        : null;
     } catch {
       return null;
     }
@@ -73,7 +80,11 @@ if (!isInternalAdminPath(window.location.pathname) && /^AW-\d+$/i.test(googleTag
     updateConsent(consent);
     // AW is the one global Google tag. The linked GA4 destination receives its
     // page view through the Google tag configuration in Google Analytics.
-    gtag('config', googleTagId, { send_page_view: false });
+    gtag('config', googleTagId, {
+      send_page_view: false,
+      page_location: location.origin + location.pathname,
+      page_referrer: document.referrer ? new URL(document.referrer).origin : '',
+    });
     tagConfigured = true;
     if (consent.analytics) {
       pageViewSent = true;
@@ -110,7 +121,26 @@ if (!isInternalAdminPath(window.location.pathname) && /^AW-\d+$/i.test(googleTag
       'school_booking_complete',
       'moto_interest_submit',
     ];
-    if (configuratorEvents.includes(name) && !readConsent()?.analytics) return false;
+    const consent = readConsent();
+    if (!consent?.analytics && !(consent?.marketing && name === 'generate_lead')) return false;
+    if (name === 'generate_lead') {
+      const id = String(parameters.application_id ?? '');
+      if (
+        !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id) ||
+        !parameters.branch ||
+        !parameters.course ||
+        sentLeads.has(id)
+      )
+        return false;
+      const key = 'bubu:lead-sent:' + id;
+      try {
+        if (sessionStorage.getItem(key)) return false;
+        sessionStorage.setItem(key, '1');
+      } catch {
+        // The in-memory guard still applies if storage is unavailable.
+      }
+      sentLeads.add(id);
+    }
     // The object supports a future GTM Custom Event trigger; the gtag command
     // continues to feed the one existing Google tag and its GA4 destination.
     // generate_lead is sent through the Google tag once; mirroring it as a GTM
@@ -121,62 +151,16 @@ if (!isInternalAdminPath(window.location.pathname) && /^AW-\d+$/i.test(googleTag
     return true;
   }
 
-  function flushPendingLead() {
-    const confirmation = document.querySelector<HTMLElement>(
-      '.conversion-summary[data-public-code]',
-    );
-    if (!confirmation || !initialized || googleWindow[disabledKey]) return;
-    try {
-      const pending = JSON.parse(sessionStorage.getItem('bubu:pending-lead') ?? 'null') as {
-        publicCode?: string;
-        applicationId?: string;
-        branch?: string;
-        course?: string;
-        campaign?: string;
-        partnerSchool?: string;
-      } | null;
-      if (
-        !pending ||
-        pending.publicCode !== confirmation.dataset.publicCode ||
-        pending.branch !== confirmation.dataset.branch ||
-        pending.course !== confirmation.dataset.course ||
-        !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(pending.applicationId ?? '')
-      )
-        return;
-      const sentKey = `bubu:lead-sent:${pending.applicationId}`;
-      const sent =
-        sessionStorage.getItem(sentKey) === '1' ||
-        track('generate_lead', {
-          branch: pending.branch!,
-          course: pending.course!.toUpperCase(),
-          application_id: pending.applicationId!,
-          ...(pending.campaign === 'zimni-kampan' ? { campaign: pending.campaign } : {}),
-        });
-      if (sent) {
-        sessionStorage.setItem(sentKey, '1');
-        if (pending.partnerSchool === 'gymnazium_manna')
-          track('school_booking_complete', {
-            partner_school: 'gymnazium_manna',
-            branch: pending.branch!,
-            course: pending.course!,
-          });
-        sessionStorage.removeItem('bubu:pending-lead');
-      }
-    } catch {
-      // Storage can be unavailable; tracking must never affect an order.
-    }
-  }
+  const sentLeads = new Set<string>();
 
   function updateFromCookie(consent: Consent | null) {
     if (consent?.analytics || consent?.marketing) loadGoogleTag(consent);
     else updateConsent(null);
-    flushPendingLead();
   }
 
   updateFromCookie(readConsent());
-  document.addEventListener('bubu:cookie-consent-updated', (event) => {
-    const consent = event instanceof CustomEvent ? event.detail : null;
-    updateFromCookie(consent);
+  document.addEventListener('bubu:cookie-consent-updated', () => {
+    updateFromCookie(readConsent());
   });
   window.addEventListener('bubu:tracking', (event) => {
     const detail = event instanceof CustomEvent ? event.detail : null;

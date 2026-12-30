@@ -1,4 +1,5 @@
-import { type Course } from './catalog';
+import { drivingFrequency, instructorAssignment, firstDrive } from './car-training';
+import { drivingBlockPrice, money, type Course } from './catalog';
 
 export type CourseFaq = readonly [question: string, answer: string];
 
@@ -11,7 +12,7 @@ export function courseFaqs(course: Course): CourseFaq[] {
       ],
       [
         'Kolik trvá jedna jízda a kolik stojí?',
-        'Jedna vyučovací hodina trvá 45 minut a stojí 800 Kč. Jezdíme vždy v 90minutových blocích za 1 600 Kč. Dva bloky znamenají 180 minut, tedy čtyři vyučovací hodiny.',
+        `Jeden blok trvá 90 minut (2 × 45 minut) a stojí ${money(drivingBlockPrice)}. Dva bloky znamenají 180 minut.`,
       ],
       [
         'Mohu si vybrat manuál nebo automat?',
@@ -25,6 +26,8 @@ export function courseFaqs(course: Course): CourseFaq[] {
   }
   if (course.id === 'b') {
     return [
+      ['Kdy začnou jízdy?', instructorAssignment + ' ' + firstDrive],
+      ['Jak často budu jezdit?', drivingFrequency + ' Jízdy nad sjednaný rozsah se platí zvlášť.'],
       [
         'Jak se přihlásím do kurzu skupiny B?',
         'Online vyplníte objednávku. Na Střížkově a ve Statenicích si zvolíte termín osobního zápisu; v Kladně přihlášení dokončíte online bez výběru termínu a další pokyny dostanete e-mailem.',
@@ -45,6 +48,8 @@ export function courseFaqs(course: Course): CourseFaq[] {
   }
   if (course.id === 'b-automat') {
     return [
+      ['Kdy začnou jízdy?', instructorAssignment + ' ' + firstDrive],
+      ['Jak často budu jezdit?', drivingFrequency + ' Jízdy nad sjednaný rozsah se platí zvlášť.'],
       [
         'Můžu po kurzu na automat řídit manuál?',
         'Ne. Oprávnění bude platit pro vozidla s automatickou převodovkou. Pokud chcete řídit i manuál, zvolte klasickou skupinu B.',
@@ -61,6 +66,8 @@ export function courseFaqs(course: Course): CourseFaq[] {
   }
   if (course.id === 'l17') {
     return [
+      ['Kdy začnou jízdy?', instructorAssignment + ' ' + firstDrive],
+      ['Jak často budu jezdit?', drivingFrequency + ' Jízdy nad sjednaný rozsah se platí zvlášť.'],
       [
         'Co znamená režim L17?',
         'Po úspěšné zkoušce můžete řídit od 17 let s předepsaným mentorem až do dovršení 18 let.',

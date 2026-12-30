@@ -12,7 +12,7 @@ const branchIds = branches.map((branch) => branch.id) as BranchId[];
 export const blackFridayCampaign = {
   id: 'black-friday' as const,
   slug: '/black-friday',
-  active: true,
+  active: false,
   startsAt: null,
   endsAt: null,
   orderLimit: 20,

@@ -1,0 +1,39 @@
+---
+import { displayPrice, examFeeRows, getCourse, money, priceSource } from '../lib/catalog';
+const course = displayPrice(getCourse('b'), 'strizkov');
+const [first, , , repeat] = examFeeRows;
+const subtotal = course + first.school + first.authority;
+---
+
+<h2>Manuál na Střížkově do první zkoušky</h2>
+<p>
+  Stav k <time datetime={priceSource.checkedAt}
+    >{new Date(priceSource.checkedAt).toLocaleDateString('cs-CZ')}</time
+  >. Příklad počítá s první zkouškou v celém rozsahu.
+</p>
+<ul>
+  <li>
+    <a href="/kurzy/ridicak-skupina-b#cena-strizkov">Výuka a výcvik B na Střížkově</a> stojí {
+      money(course)
+    }.
+  </li>
+  <li>
+    Za <a href="/cenik#poplatky-za-zkousky">organizaci zkoušky</a> zaplatíte škole {
+      money(first.school)
+    }.
+  </li>
+  <li>
+    <a href="https://portal.gov.cz/sluzby-vs/zkouska-k-ziskani-ridicskeho-opravneni-S47728"
+      >Úřední poplatek</a
+    > je {money(first.authority)}.
+  </li>
+</ul>
+<p>Mezisoučet je <strong>{money(subtotal)} bez posudku a dalších výdajů</strong>.</p>
+<h2>Kolik přidá jedna oprava praktické jízdy?</h2>
+<p>
+  Pokud zvládnete test napoprvé a jednou opakujete jen praktickou jízdu, připočtěte {
+    money(repeat.school)
+  } škole a {money(repeat.authority)} úřadu. Mezisoučet tak vzroste o {
+    money(repeat.school + repeat.authority)
+  } na <strong>{money(subtotal + repeat.school + repeat.authority)}</strong>.
+</p>

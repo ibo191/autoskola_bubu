@@ -7,7 +7,7 @@ import FinalCta from '../components/FinalCta.astro';
 import GoogleReviewsBanner from '../components/GoogleReviewsBanner.astro';
 import KladnoBranch from '../components/KladnoBranch.astro';
 import StateniceBranch from '../components/StateniceBranch.astro';
-import { branches, money, type Branch } from '../lib/catalog';
+import { branches, examFeeRows, fees, money, type Branch } from '../lib/catalog';
 import manualCar from '../assets/courses/b-manual-fabia.png';
 export const prerender = true;
 export function getStaticPaths() {
@@ -55,7 +55,7 @@ const strizkovFaq = [
   },
   {
     q: 'Kolik stojí řidičák skupiny B na Střížkově?',
-    a: 'Cena kurzu skupiny B je 25 900 Kč za výuku a výcvik v autoškole. Před první zkouškou se zvlášť hradí poplatek autoškole za organizaci zkoušky 1 000 Kč a úřední poplatek podle aktuálního ceníku příslušného úřadu. Za každý opakovaný termín zkoušky se autoškole hradí 800 Kč; případný úřední poplatek se řídí opakovanou částí zkoušky.',
+    a: `Cena kurzu skupiny B je ${money(branch.bPrice)} za výuku a výcvik v autoškole. Za první zkoušku se zvlášť hradí ${money(fees.schoolOrganization)} autoškole a ${money(fees.authorityFirstExam)} úřadu. Při opakování se poplatky liší podle části zkoušky. ${examFeeRows.slice(1).map(({ label, school, authority }) => `${label}: ${money(school)} autoškole a ${money(authority)} úřadu.`).join(' ')}`,
   },
   {
     q: 'Pro koho je pobočka Střížkov vhodná?',
@@ -68,14 +68,29 @@ const strizkovFaq = [
 ];
 const branchSchema = {
   '@context': 'https://schema.org',
-  '@type': 'LocalBusiness',
+  '@type': isKladno ? 'Organization' : 'LocalBusiness',
   '@id': `https://www.autoskolabubu.cz/${branch.id}#localbusiness`,
   name: `Autoškola BuBu ${branch.name}`,
   url: `https://www.autoskolabubu.cz/${branch.id}`,
   telephone: branch.phone,
   email: branch.email,
-  address: branch.address,
+  areaServed: branch.name,
+  ...(!isKladno && {
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: branch.address.split(',')[0],
+      addressLocality: isStatenice ? 'Statenice' : 'Praha 8 – Střížkov',
+      addressCountry: 'CZ',
+    },
+    openingHoursSpecification: {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: isStatenice ? ['Wednesday'] : ['Monday', 'Thursday'],
+      opens: isStatenice ? '15:45' : '15:00',
+      closes: isStatenice ? '18:30' : '18:00',
+    },
+  }),
   parentOrganization: {
+    '@id': 'https://www.autoskolabubu.cz/#organization',
     '@type': 'Organization',
     name: 'Autoškola BuBu',
     url: 'https://www.autoskolabubu.cz',
@@ -237,7 +252,7 @@ const breadcrumbSchema = {
         <div>
           <span class="eyebrow">Za volantem v Praze 8</span>
           <h2 id="strizkov-intro-title">Nejdřív jistota. Potom skutečná Praha.</h2>
-          <p class="lead">První rozjezdy si vyzkoušíte na cvičišti v Čakovicích. Do provozu vyjedete postupně a s instruktorem, který vám vše srozumitelně vysvětlí.</p>
+          <p class="lead">U B a L17 vám přidělíme instruktora až po úspěšném interním testu ve III. bloku. S ním si domluvíte sraz a první jízdu na cvičišti v Čakovicích. Do provozu vyjedete postupně a s instruktorem, který vám vše srozumitelně vysvětlí.</p>
           <button class="btn primary" data-order disabled data-branch="strizkov" data-course="b">Vybrat termín zápisu ↗</button>
         </div>
         <div class="strizkov-intro-points">
@@ -309,7 +324,7 @@ const breadcrumbSchema = {
                   <p class="lead">{branch.address}</p>
                   <dl>
                     <>
-                      <dt>Kdy nás zastihnete</dt>
+                      <dt>Běžná otevírací doba kanceláře</dt>
                       <dd>{branch.hours}</dd>
                       <dt>Telefon</dt>
                       <dd>
@@ -433,9 +448,6 @@ const breadcrumbSchema = {
                     </dd>
                   </>
                 </dl>
-                {branch.id === 'kladno' && (
-                  <p class="small">Přesné místo osobního zápisu vám potvrdí pobočka.</p>
-                )}
               </div>
               <div class="location-panel">
                 <>

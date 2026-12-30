@@ -66,7 +66,7 @@ Standardní výcvik skupiny B v Autoškole BuBu obvykle trvá přibližně **6 a
 
 Skutečná délka závisí především na dostupnosti instruktora, vašich časových možnostech a pravidelnosti jízd.
 
-Snažíme se, aby každý student absolvoval alespoň jednu praktickou jízdu týdně, ideálně však více.
+Obvykle jezdíte 1–2× týdně. Když má instruktor volno, můžete v rámci kurzu jezdit častěji bez příplatku za vyšší frekvenci.
 
 Do celkové doby získání řidičského oprávnění je potřeba započítat také termín závěrečné zkoušky. Ten neurčuje autoškola, ale příslušný úřad.
 
@@ -118,9 +118,7 @@ Přesný rozsah najdete vždy u daného produktu.
 
 ## Lze autoškolu platit na splátky?
 
-Ano, u vybraných kurzů je možné cenu rozdělit do několika plateb.
-
-Aktuální splátkový režim najdete u konkrétního kurzu.
+Po individuální písemně zaznamenané dohodě lze kurzovné rozdělit například na tři splátky. Celou částku je třeba doplatit před ukončením výuky a výcviku.
 
 ---
 
@@ -255,7 +253,9 @@ Studenti mají podle konkrétního kurzu k dispozici studijní materiály Autoš
 
 Studenti Autoškoly BuBu mají k dispozici systém **eTesty integrovaný přímo do našeho interního systému autoškoly**.
 
-eTesty mají také vlastní mobilní aplikaci.
+**Skupina B a L17**
+
+Když vám během kurzu dojdou kredity na cvičné eTesty, na požádání vám je zdarma doplníme.
 
 Systém čerpá z **oficiálních zkušebních otázek Ministerstva dopravy**, takže se připravujete na otázky odpovídající závěrečným testům.
 
@@ -277,11 +277,11 @@ V Autoškole BuBu se praktické hodiny běžně spojují po dvou.
 
 Jedno standardní setkání s instruktorem tedy trvá přibližně **90 minut a odpovídá dvěma vyučovacím hodinám praktického výcviku**.
 
-## Jak často budu jezdit?
+## Jak často budu jezdit u B a L17?
 
 Frekvence jízd závisí především na dostupnosti vašeho instruktora a vašich časových možnostech.
 
-Snažíme se, aby student absolvoval **minimálně jedno setkání s praktickou jízdou týdně**, ideálně však více.
+Obvykle jezdíte 1–2× týdně. Když má instruktor volno, můžete v rámci kurzu jezdit častěji bez příplatku za vyšší frekvenci.
 
 Pravidelnější jízdy jsou pro výcvik efektivnější. Při dlouhých pauzách je často potřeba část již získaných dovedností znovu opakovat.
 
@@ -303,7 +303,7 @@ Pokud můžete jezdit výhradně o víkendech, doporučujeme tuto informaci uvé
 
 ## Můžu si vybrat instruktora?
 
-Přidělení instruktora závisí na organizaci pobočky a dostupné kapacitě.
+U B a L17 vám na Střížkově přidělíme instruktora až po úspěšném interním testu ve III. bloku. V Kladně a ve Statenicích ho dostanete po I. bloku bez interního testu. Na všech třech pobočkách vás první jízda čeká na cvičišti až s přiděleným instruktorem. Termín a místo srazu si s ním domluvíte zvlášť.
 
 Konkrétní požadavek nám můžete sdělit, jeho splnění ale není vždy možné garantovat.
 

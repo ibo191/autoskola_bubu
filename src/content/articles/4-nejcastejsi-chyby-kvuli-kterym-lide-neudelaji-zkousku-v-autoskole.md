@@ -1,58 +1,34 @@
 ---
-title: '4 nejčastější chyby, kvůli kterým lidé neudělají zkoušku v autoškole'
-seoTitle: '4 chyby u zkoušky v autoškole'
-description: 'Proč lidé neudělají zkoušku v autoškole? Podívejte se na 4 nejčastější chyby u praktické jízdy. Tipy z praxe od Autoškoly z Prahy 8, Kladna a Statenic.'
+title: "Čtyři chyby, které procvičujeme před zkouškou"
+seoTitle: "Čtyři chyby u praktické zkoušky a jak je procvičit"
+description: "Podle čeho poznat pozdní kontrolu okolí, špatný odhad rozhledu nebo nejistotu při pokynu a co s instruktorem zopakovat."
 slug: '4-nejcastejsi-chyby-kvuli-kterym-lide-neudelaji-zkousku-v-autoskole'
-canonical: 'https://www.autoskolabubu.cz/blog/4-nejcastejsi-chyby-kvuli-kterym-lide-neudelaji-zkousku-v-autoskole'
 publishedAt: '2026-01-02T07:00:33.740Z'
-updatedAt: '2026-01-08T20:52:47.663Z'
+updatedAt: "2026-12-30"
 author: 'Jakub Abrahám'
 category: 'Začínáme v autoškole'
 branch: 'strizkov'
-perex: '(Praha 8, Kladno, Statenice)'
+perex: "Pro příští jízdu si vyberte jednu situaci, ve které potřebujete pomoc. U každé najdete signál, podle kterého ji poznáte, a návrh, jak ji procvičit."
 sourceUrl: 'https://www.autoskolabubu.cz/post/4-nejčastější-chyby-kvůli-kterým-lidé-neudělají-zkoušku-v-autoškole'
 relatedCourses: ['b']
-reviewStatus: 'imported'
+reviewStatus: 'pending'
 readingTime: 2
 ---
 
-## (Praha 8, Kladno, Statenice)
+## 1. Přehlédnutý cyklista při rozjezdu
 
-Zkoušky v autoškole patří mezi nejstresovější situace, které budoucí řidiče čekají. Ať už děláš řidičský průkaz na Praze 8, v Kladně nebo ve Statenicích, důvody neúspěchu jsou velmi podobné. Zkušenosti autoškol i komisařů ukazují, že většina žáků opakuje stále stejné chyby – a často úplně zbytečně. Podívej se na 4 nejčastější chyby u praktické zkoušky z jízdy, se kterými se setkáváme u zkoušek v Praze 8, Kladně i okolí.
+**Signál.** O cyklistovi za autem víte až z upozornění instruktora. **Nácvik.** Ve stojícím autě společně zjistěte, kde cyklista mizí ze zrcátek. Před vyjetím ověřte i prostor, který v nich nevidíte. Projděte si [rozjezd od chodníku a pravidla zkoušky](/blog/co-komisar-sleduje-u-zkousky).
 
-## 1. Nedostatečné sledování provozu a okolí
+## 2. Pozdní reakce na zakrytý výhled
 
-Nejčastějším důvodem, proč žáci neudělají zkoušku z jízdy, je špatné sledování okolního provozu.Typicky se to stává na frekventovaných místech, jako jsou:
+**Signál.** Začínáte brzdit až vedle vysoké dodávky, která zakrývá výhled. **Nácvik.** Vraťte se s instruktorem k místu, odkud už bylo omezení rozhledu vidět. Pomůže [rozbor modelové ulice na Střížkově](/blog/bezpecne-rizeni-praha-8).
 
-- křižovatky na Praze 8,
-- centrum Kladna,
-- nebo klidnější, ale záludné ulice ve Statenicích. Žáci často:
-- zapomenou se podívat při odbočování,
-- přehlédnou chodce na přechodu,
-- nebo nedají jasně najevo, že situaci kontrolují. Tip pro zkoušku: Komisař musí vidět pohyb hlavy. Nestačí „vědět“, že je volno.
+## 3. Zbrklá reakce na nejasný pokyn
 
-## 2. Špatné používání zpětných zrcátek
+**Signál.** Nevíte, kterou odbočku má instruktor na mysli, a začnete manévr na poslední chvíli. **Nácvik.** Domluvte si předem krátkou otázku pro upřesnění pokynu. Proberte, kudy bezpečně pokračovat, když už zamýšlený manévr nelze provést.
 
-Další velmi častá chyba u zkoušek v autoškole je nepoužívání zrcátek nebo jejich používání jen formálně. Problémy vznikají hlavně:
+## 4. Opakování parkování bez zpětné vazby
 
-- při změně jízdního pruhu,
-- při odbočování,
-- při rozjezdu od krajnice. V hustém provozu na Praze 8 nebo v ranní špičce v Kladně je kontrola zrcátek naprosto klíčová. Pravidlo komisaře: Když se nepodíváš, jako bys to neudělal.
+**Signál.** Po zastavení nedokážete říct, proč auto zůstalo šikmo. **Nácvik.** Po bezpečném zaparkování s instruktorem porovnejte svůj odhad se skutečnou polohou auta vůči čarám. Určete jeden okamžik, ve kterém příště upravíte postup.
 
-## 3. Špatné vyhodnocení přednosti v jízdě
-
-Křižovatky jsou místem, kde mnoho žáků zbytečně ztratí šanci na úspěch. Velmi často jde o:
-
-- špatné pochopení přednosti zprava,
-
-- chybu na značce STOP,
-
-- nejistotu na neoznačené křižovatce. To platí zejména ve Statenicích a okolních obcích, kde nejsou vždy jasné dopravní značky. Tip: Když si nejsi jistý, zpomal, zastav a situaci si ověř. Bezpečnost je vždy víc než plynulost.
-
-## 4. Nervozita a špatná reakce na chybu
-
-Velké procento žáků neudělá zkoušku ne proto, že by neuměli řídit, ale kvůli stresu. Jedna drobná chyba často vede k panice – a ta způsobí další chyby. Důležité je vědět, že:
-
-- jedna chyba ≠ automaticky neúspěch,
-
-- komisař hodnotí i to, jak na chybu zareaguješ. Tip: Zachovej klid, pokračuj v jízdě a soustřeď se. To často rozhodne. Autoškola Praha 8, Kladno a Statenice – připravíme tě na reálnou zkoušku V Autoškole Bubu připravujeme žáky na reálné situace, se kterými se setkají u zkoušek na Praze 8, v Kladně i ve Statenicích.Nejde nám jen o to „odjezdit hodiny“, ale o to, aby ses u zkoušky cítil jistě a bez zbytečného stresu. Řidičák bez stresu není jen slogan. Je to způsob výuky.
+Na konci lekce se zeptejte, co už zvládáte bez nápovědy. Pokud vás obava z další chyby brzdí, zkuste [modelový rozhovor s instruktorem](/blog/proc-se-v-autoskole-bojim-delat-chyby-a-je-to-normalni).

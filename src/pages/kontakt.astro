@@ -51,7 +51,7 @@ const phoneLabel = (phone: string) => phone.replace('+420', '+420 ');
               </h3>
               <dl>
                 <div>
-                  <dt>Adresa</dt>
+                  <dt>{branch.id === 'kladno' ? 'Výuka' : 'Adresa kanceláře'}</dt>
                   <dd>{branch.address}</dd>
                 </div>
                 <div>
@@ -67,8 +67,8 @@ const phoneLabel = (phone: string) => phone.replace('+420', '+420 ');
                   </dd>
                 </div>
                 <div>
-                  <dt>Otevírací hodiny</dt>
-                  <dd>{branch.hours ?? 'Otevírací dobu si prosím ověřte telefonicky.'}</dd>
+                  <dt>{branch.id === 'kladno' ? 'Zápis' : 'Otevírací hodiny kanceláře'}</dt>
+                  <dd>{branch.hours ?? 'Zápis online bez volby termínu. Pokyny k dokumentům a zahájení dostanete e-mailem.'}</dd>
                 </div>
               </dl>
               <div class="card-actions">
@@ -97,7 +97,7 @@ const phoneLabel = (phone: string) => phone.replace('+420', '+420 ');
         </p>
         <div class="notice contact-note">
           <strong>Chcete se rovnou přihlásit?</strong><br />Nejrychlejší cesta je přes tlačítko
-          „Přihlásit se“, kde si vyberete kurz i termín osobního zápisu.
+          „Přihlásit se“, kde si vyberete kurz a pobočku.
         </div>
         <p class="contact-note"><strong>Marketing a spolupráce:</strong><br /><a href="mailto:business@autoskolabubu.cz">business@autoskolabubu.cz</a></p>
       </div>

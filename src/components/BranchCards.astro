@@ -33,11 +33,11 @@ import { branches, money } from '../lib/catalog';
                 <a href={`/${b.id}`}>{b.id === 'strizkov' ? 'Praha 8 – Střížkov' : b.id === 'kladno' ? 'Autoškola Kladno' : b.name}</a>
               </h3>
               <p>{b.address}</p>
-              <p>{b.hours ?? 'Čas návštěvy si ověřte na pobočce.'}</p>
+              <p>{b.hours ?? 'Zápis online, pokyny e-mailem.'}</p>
               <div class="branch-bottom">
                 <>
                   <span>
-                    Skupina B <strong>{money(b.bPrice)}</strong>
+                    B · manuál <strong>{money(b.bPrice)}</strong>
                   </span>
                   <a class="text-link" href={`/${b.id}`}>
                     O pobočce →

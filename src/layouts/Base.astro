@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { robotsMeta, productionSite } from '../lib/indexing';
 import OrderDialog from '../components/OrderDialog.astro';
 import CookieConsent from '../components/CookieConsent.astro';
 import GoogleTag from '../components/GoogleTag.astro';
@@ -13,6 +14,8 @@ interface Props {
   schema?: Record<string, unknown> | Record<string, unknown>[];
   ogType?: 'website' | 'article';
   article?: {
+    image: string;
+    imageAlt: string;
     publishedTime: string;
     modifiedTime: string;
     author: string;
@@ -35,12 +38,13 @@ const {
 const path = Astro.url.pathname;
 const isInternalAdmin = isInternalAdminPath(path);
 const canonical = new URL(path, 'https://www.autoskolabubu.cz').href;
+const shareImage = article?.image ?? 'https://www.autoskolabubu.cz/brand/bubak.png';
+const shareAlt = article?.imageAlt ?? 'Autoškola BuBu';
 const pageTitle =
   title.includes('Autoškola BuBu') || title.endsWith(' | BuBu')
     ? title
     : `${title} | Autoškola BuBu`;
-const isProduction =
-  process.env.VERCEL_ENV === 'production' || process.env.APP_ENV === 'production';
+const isProduction = productionSite(process.env);
 const recaptchaSiteKey = import.meta.env.PUBLIC_RECAPTCHA_SITE_KEY ?? '';
 const googleTagId = import.meta.env.PUBLIC_GOOGLE_TAG_ID ?? '';
 const organizationId = 'https://www.autoskolabubu.cz/#organization';
@@ -106,7 +110,7 @@ const nav = [
       href={canonical}
     /><link rel="sitemap" href="/sitemap-index.xml" /><meta
       name="robots"
-      content={noindex || !isProduction ? 'noindex, nofollow' : 'index, follow'}
+      content={robotsMeta(process.env, noindex || isInternalAdmin)}
     /><meta property="og:title" content={pageTitle} /><meta
       property="og:description"
       content={description}
@@ -116,10 +120,10 @@ const nav = [
     /><meta property="og:locale" content="cs_CZ" /><meta
       property="og:site_name"
       content="Autoškola BuBu"
-    /><meta property="og:image" content="https://www.autoskolabubu.cz/brand/bubak.png" /><meta
+    /><meta property="og:image" content={shareImage} /><meta
       property="og:image:alt"
-      content="Autoškola BuBu"
-    /><meta name="twitter:card" content="summary_large_image" /><meta
+      content={shareAlt}
+    /><meta name="twitter:image" content={shareImage} /><meta name="twitter:image:alt" content={shareAlt} /><meta name="twitter:card" content="summary_large_image" /><meta
       name="twitter:title"
       content={pageTitle}
     /><meta name="twitter:description" content={description} />{
@@ -206,7 +210,7 @@ const nav = [
     <main id="main">
       <noscript
         ><div class="container notice">
-          Výběr kurzu vyžaduje JavaScript. Ceník můžete procházet i bez něj; s přihlášením vám
+          Výběr kurzu vyžaduje JavaScript. <a href="/cenik">Ceník</a> můžete procházet i bez něj. S přihlášením vám
           pomůže <a href="/kontakt">vaše pobočka</a>.
         </div></noscript
       ><slot />

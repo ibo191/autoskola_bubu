@@ -1,3 +1,5 @@
+import { examFeeRows, money } from './catalog';
+
 export type ExamFaqItem = { id: string; question: string; answer: string; keywords: string[] };
 
 export const examFaq: ExamFaqItem[] = [
@@ -150,9 +152,14 @@ export const examFaq: ExamFaqItem[] = [
   {
     id: 'exam-22',
     question: 'Kolik stojí opravná zkouška?',
-    answer:
-      'Za opakovanou zkoušku se hradí správní poplatek úřadu a poplatek Autoškole BuBu.\n\nSprávní poplatek úřadu podle typu opakované části:\n- opakovaný test: 100 Kč,\n- zkouška z ovládání a údržby vozidla: 200 Kč,\n- opakovaná praktická jízda: 400 Kč.\n\nPoplatek Autoškole BuBu za opravnou zkoušku je 800 Kč.',
-    keywords: ['cena', 'poplatek', 'opravná zkouška', '800 Kč', '400 Kč', '100 Kč'],
+    answer: [
+      'Poplatek autoškole a správní poplatek úřadu se hradí samostatně.',
+      ...examFeeRows.map(
+        ({ label, school, authority }) =>
+          `${label}: ${money(school)} autoškole a ${money(authority)} úřadu.`,
+      ),
+    ].join('\n\n'),
+    keywords: ['cena', 'poplatek', 'opravná zkouška', '800 Kč', '400 Kč', '200 Kč', '100 Kč'],
   },
   {
     id: 'exam-23',

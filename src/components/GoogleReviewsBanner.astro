@@ -60,7 +60,7 @@ const stars = '★★★★★';
             <button type="button" data-reviews-next aria-label="Další recenze">→</button>
           </div>
         </div>
-        <div class="reviews-list" data-reviews-list>
+        <div class="reviews-list" data-reviews-list role="region" aria-label="Recenze žáků" tabindex="0">
           {
             fallbackReviews.length ? (
               fallbackReviews.map((review) => (

@@ -1,3 +1,5 @@
+import { drivingBlockPrice } from '../lib/catalog/rates';
+import { money } from '../lib/format';
 import type { Quote } from '../lib/pricing/quote';
 
 type Course = { id: string; label: string; name: string; description: string; slug: string };
@@ -41,27 +43,20 @@ const state: Selection = {
   trailer: '',
   drivingBlocks: 0,
 };
-const initialBranch = new URLSearchParams(location.search).get('branch');
-if (initialBranch && ['strizkov', 'kladno', 'statenice'].includes(initialBranch))
-  state.branch = initialBranch;
+const emptySelection = { ...state };
 let active: Step = 'category';
 let quoteSequence = 0;
 let funnelStarted = false;
 let packageNeeded = false;
 let completedSignature = '';
+const guide = document.querySelector<HTMLDetailsElement>('#pruvodce')!;
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) =>
-  document.querySelector<T>(selector)!;
+  guide.querySelector<T>(selector)!;
 const show = (selector: string, visible: boolean) => {
   $(selector).hidden = !visible;
 };
-const money = (amount: number) =>
-  new Intl.NumberFormat('cs-CZ', {
-    style: 'currency',
-    currency: 'CZK',
-    maximumFractionDigits: 0,
-  }).format(amount);
 const heldLicences = () =>
-  [...document.querySelectorAll<HTMLInputElement>('input[name="held-licence"]:checked')].map(
+  [...guide.querySelectorAll<HTMLInputElement>('input[name="held-licence"]:checked')].map(
     (input) => input.value,
   );
 const hasDrivingBlocks = () => ['kondicni', 'vraceni'].includes(state.category);
@@ -207,7 +202,7 @@ function resetAfter(step: Step) {
   for (const key of clears[step] ?? [])
     (state as unknown as Record<string, string | number>)[key] = key === 'drivingBlocks' ? 0 : '';
   if (['category', 'branch', 'motoTarget', 'licenceStatus'].includes(step))
-    document.querySelectorAll<HTMLInputElement>('input[name="held-licence"]').forEach((input) => {
+    guide.querySelectorAll<HTMLInputElement>('input[name="held-licence"]').forEach((input) => {
       input.checked = false;
     });
   if (['category', 'branch', 'transmission'].includes(step))
@@ -219,7 +214,16 @@ function render() {
   if (!route.includes(active)) active = route.at(-1)!;
   for (const selector of Object.values(panels)) show(selector, selector === panels[active]);
   show('#contact-result', false);
-  show('.fees', !hasDrivingBlocks());
+  const branch = document.querySelector<HTMLButtonElement>(
+    `#branch-question [data-branch="${state.branch}"]`,
+  );
+  $('#selected-branch').textContent = branch
+    ? (branch.dataset.name || state.branch) +
+      (state.category === 'auto' || !state.category
+        ? ' · B a L17 · ' + money(Number(branch.dataset.bPrice))
+        : '') +
+      (state.branch === 'kladno' ? ' · Zápis online' : ' · Osobní zápis po rezervaci')
+    : '';
   show('#pricing-return-ride-note', state.category === 'vraceni');
   const drivingBlocks = $<HTMLSelectElement>('#pricing-driving-blocks');
   const noRides = drivingBlocks.querySelector<HTMLOptionElement>('option[value="0"]')!;
@@ -237,14 +241,14 @@ function render() {
     'package',
     'trailer',
   ] as const)
-    document
+    guide
       .querySelectorAll<HTMLButtonElement>(
         `.question button[data-${key.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())}]`,
       )
       .forEach((button) =>
         button.setAttribute('aria-pressed', String(button.dataset[key] === state[key])),
       );
-  document
+  guide
     .querySelectorAll<HTMLButtonElement>('#branch-question [data-branch]')
     .forEach((button) => {
       button.disabled =
@@ -266,7 +270,7 @@ function render() {
   const autoPrice = Number(
     $<HTMLButtonElement>(`[data-branch="${state.branch}"]`)?.dataset.bPrice ?? 0,
   );
-  document
+  guide
     .querySelectorAll<HTMLElement>('[data-auto-card-price]')
     .forEach((el) => (el.textContent = autoPrice ? `${money(autoPrice)}*` : ''));
   $<HTMLElement>('[data-mode="standard"] strong').textContent =
@@ -383,7 +387,7 @@ function showOffer(selection: Record<string, unknown>, result: Extract<Quote, { 
     licenceReturn = state.category === 'vraceni',
     moto = state.category === 'moto';
   $('#offer-price-note').textContent = refresher
-    ? 'Celková cena vybraných kondičních jízd. 800 Kč / 45 minut; jezdíme v 90minutových blocích.'
+    ? `Celková cena vybraných kondičních jízd. ${money(drivingBlockPrice / 2)} / 45 minut. Jezdíme v 90minutových blocích.`
     : licenceReturn
       ? `Administrativní poplatek ${money(result.baseAmount)} za zpracování a přijetí žádosti a zařazení do pořadníku zkouškového seznamu${result.addonsAmount ? ` + předem vybrané kondiční jízdy ${money(result.addonsAmount)}` : ''}. Autoškola si vyhrazuje právo požadovat kondiční jízdy a určuje jejich potřebný počet. Jízdy se hradí samostatně.`
       : moto
@@ -431,7 +435,7 @@ function showOffer(selection: Record<string, unknown>, result: Extract<Quote, { 
     link.href = `/motorky?${params}#zajem`;
   }
   show('#moto-interest-link', moto);
-  $<HTMLAnchorElement>('#offer-detail').href = `/kurzy/${course.slug}`;
+  $<HTMLAnchorElement>('#offer-detail').href = `/kurzy/${course.slug}?branch=${state.branch}`;
   const signature = JSON.stringify(selection);
   if (completedSignature !== signature) {
     completedSignature = signature;
@@ -440,8 +444,11 @@ function showOffer(selection: Record<string, unknown>, result: Extract<Quote, { 
 }
 function choose(step: Step, key: keyof Selection, value: string) {
   if (active !== step) return;
+  const preferred = state.branch;
   resetAfter(step);
   (state as unknown as Record<string, string | number>)[key] = value;
+  if (step === 'category' && compatible(value, preferred)) state.branch = preferred;
+  if (step === 'category' || step === 'branch') saveFilters();
   if (!funnelStarted) {
     funnelStarted = true;
     track('course_config_start');
@@ -449,7 +456,8 @@ function choose(step: Step, key: keyof Selection, value: string) {
   if (step === 'category') track('course_type_selected');
   if (step === 'branch') track('course_location_selected');
   if (step === 'transmission') track('course_transmission_selected');
-  advance();
+  if (step === 'category' && state.branch) goto(steps()[2]!);
+  else advance();
 }
 for (const [selector, step, key] of [
   ['[data-category]', 'category', 'category'],
@@ -462,7 +470,7 @@ for (const [selector, step, key] of [
   ['[data-package]', 'package', 'package'],
   ['[data-trailer]', 'trailer', 'trailer'],
 ] as const)
-  document
+  guide
     .querySelectorAll<HTMLButtonElement>(selector)
     .forEach((button) =>
       button.addEventListener('click', () => choose(step, key, button.dataset[key]!)),
@@ -476,7 +484,7 @@ $<HTMLSelectElement>('#pricing-driving-blocks').addEventListener('change', (even
     advance();
   }
 });
-document.querySelectorAll<HTMLInputElement>('input[name="held-licence"]').forEach((input) =>
+guide.querySelectorAll<HTMLInputElement>('input[name="held-licence"]').forEach((input) =>
   input.addEventListener('change', () => {
     state.period = '';
     state.package = '';
@@ -490,34 +498,56 @@ $('#wizard-back').addEventListener('click', () => {
   const route = steps();
   goto(route[Math.max(0, route.indexOf(active) - 1)]!);
 });
-function restart() {
-  Object.assign(state, {
-    category: '',
-    branch:
-      initialBranch && ['strizkov', 'kladno', 'statenice'].includes(initialBranch)
-        ? initialBranch
-        : '',
-    transmission: '',
-    mode: '',
-    motoTarget: '',
-    licenceStatus: '',
-    period: '',
-    package: '',
-    trailer: '',
-    drivingBlocks: 0,
-  });
-  document
+function compatible(category: string, branch: string) {
+  return (
+    ['kladno', 'statenice', 'strizkov'].includes(branch) &&
+    (branch === 'strizkov' || !['moto', 'prives'].includes(category))
+  );
+}
+
+function saveFilters() {
+  const url = new URL(location.href);
+  for (const key of ['category', 'branch'] as const) {
+    if (state[key]) url.searchParams.set(key, state[key]);
+    else url.searchParams.delete(key);
+  }
+  if (url.href !== location.href) history.pushState(null, '', url);
+  window.dispatchEvent(new Event('pricing:guide'));
+}
+
+function resetSelection() {
+  Object.assign(state, emptySelection);
+  guide
     .querySelectorAll<HTMLInputElement>('input[name="held-licence"]')
     .forEach((input) => (input.checked = false));
   $<HTMLSelectElement>('#pricing-driving-blocks').value = '0';
   funnelStarted = false;
   packageNeeded = false;
   completedSignature = '';
+}
+
+function restart() {
+  resetSelection();
+  saveFilters();
   goto('category');
 }
+
+function restoreFilters() {
+  resetSelection();
+  const params = new URLSearchParams(location.search);
+  const category = params.get('category') ?? '';
+  const branch = params.get('branch') ?? '';
+  if (['auto', 'moto', 'prives', 'kondicni', 'vraceni'].includes(category))
+    state.category = category;
+  if (compatible(category, branch)) state.branch = branch;
+  goto(!state.category ? 'category' : state.branch ? steps()[2]! : 'branch', false);
+}
+window.addEventListener('popstate', restoreFilters);
+window.addEventListener('pricing:filters', restoreFilters);
+if (location.hash === '#pruvodce') guide.open = true;
 $('#wizard-restart').addEventListener('click', restart);
 $('.reset-selection').addEventListener('click', restart);
 $<HTMLButtonElement>('.offer-card [data-order]').addEventListener('click', () =>
   track('course_registration_click'),
 );
-render();
+restoreFilters();

@@ -1,5 +1,6 @@
 ---
 export const prerender = true;
+import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import FinalCta from '../../components/FinalCta.astro';
 import { getArticles } from '../../lib/articles';
@@ -38,7 +39,7 @@ const categories = [...new Set(articles.map((article) => article.data.category))
           featured && (
             <a class="featured-card" href={`/blog/${featured.id}`}>
               <>
-                <img src={manualCar.src} alt="Výcvikový vůz Autoškoly BuBu" />
+                <Image src={manualCar} width={720} format="webp" loading="eager" alt="Výcvikový vůz Autoškoly BuBu" />
                 <div>
                   <>
                     <span>{featured.data.category}</span>
@@ -75,7 +76,7 @@ const categories = [...new Set(articles.map((article) => article.data.category))
                   aria-hidden="true"
                 >
                   <>
-                    <img src={visual.src} alt="" loading={index > 2 ? 'lazy' : undefined} />
+                    <Image src={visual} width={480} format="webp" alt="" loading={index > 2 ? 'lazy' : undefined} />
                     <span>{article.data.category}</span>
                   </>
                 </a>

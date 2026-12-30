@@ -5,12 +5,12 @@ import Base from '../../layouts/Base.astro';
 import CourseFaq from '../../components/CourseFaq.astro';
 import GoogleReviewsBanner from '../../components/GoogleReviewsBanner.astro';
 import car from '../../assets/courses/b-manual-fabia.png';
-import { branches, getCourse } from '../../lib/catalog';
+import { branches, getCourse, drivingBlockPrice, money } from '../../lib/catalog';
 ---
 
 <Base
-  title="Kondiční jízdy Praha 8, Kladno a Statenice – manuál i automat"
-  description="Získejte zpět jistotu za volantem s Autoškolou BuBu. Kondiční jízdy za 800 Kč / 45 minut, vždy v 90minutových blocích. Manuál i automat na Střížkově."
+  title="Kondiční jízdy na všech pobočkách – automat jen na Střížkově"
+  description={`Kondiční jízdy za ${money(drivingBlockPrice)} na 90 minut. Manuál v Praze 8, Kladně i ve Statenicích. Automat pouze na Střížkově.`}
 >
   <section class="page-hero">
     <div class="container hero-grid">
@@ -59,10 +59,10 @@ import { branches, getCourse } from '../../lib/catalog';
         </div>
         <div class="price-highlight">
           <span class="eyebrow">Váš první krok zpátky za volant</span>
-          <strong class="price-main">1 600 Kč</strong>
+          <strong class="price-main">{money(drivingBlockPrice)}</strong>
           <p class="price-duration">90 minut s instruktorem</p>
           <p>
-            800 Kč za vyučovací hodinu (45 minut). Každá jízda má dvě vyučovací hodiny — dost času
+            {money(drivingBlockPrice / 2)} za vyučovací hodinu (45 minut). Každá jízda má dvě vyučovací hodiny — dost času
             vyzkoušet si věci v klidu.
           </p>
           <button class="btn primary" data-order data-course="kondicni" disabled
@@ -79,12 +79,12 @@ import { branches, getCourse } from '../../lib/catalog';
       <div class="branch-grid">
         {
           branches.map((branch) => (
-            <article class="branch-card">
+            <article id={`cena-${branch.id}`} class="branch-card">
               <>
                 <h3>{branch.name}</h3>
                 <p>{branch.id === 'strizkov' ? 'Manuál i automat' : 'Pouze manuál'}</p>
                 <p class="branch-price">
-                  <strong>1 600 Kč</strong> / 90 minut
+                  <strong>{money(drivingBlockPrice)}</strong> / 90 minut
                 </p>
                 <button
                   class="btn primary"
@@ -101,8 +101,7 @@ import { branches, getCourse } from '../../lib/catalog';
         }
       </div>
       <p>
-        Potřebujete platný řidičský průkaz skupiny B. Zápis a termíny jízd jsou dvě různé věci: při
-        zápisu spolu domluvíme samotné jízdy i platbu.
+        Potřebujete platný řidičský průkaz skupiny B. Na Střížkově a ve Statenicích si rezervujete osobní zápis. V Kladně se zapíšete online a další pokyny dostanete e-mailem. Termíny jízd domluvíme zvlášť.
       </p>
     </div>
   </section>

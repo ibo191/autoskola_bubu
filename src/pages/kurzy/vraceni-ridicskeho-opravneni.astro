@@ -70,6 +70,7 @@ const bookingBranches = branches.filter((branch) => availableAt(course, branch.i
               class="btn secondary"
               data-order
               data-course={course.id}
+              id={`cena-${branch.id}`}
               data-branch={branch.id}
               disabled
             >

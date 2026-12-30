@@ -30,9 +30,9 @@ const { recaptchaSiteKey = '', captchaRequired = false } = Astro.props;
   <div class="dialog-body">
     <span class="eyebrow">První krok k řidičáku</span><h2 id="order-title">
       Pojďme vybrat váš kurz.
-    </h2><p id="order-intro">Nejprve kurz, potom kontakt a osobní zápis na pobočce.</p>
+    </h2><p id="order-intro">Vyberte kurz a pobočku. Další postup závisí na pobočce.</p>
     <ol class="wizard-steps" aria-label="Kroky objednávky">
-      <li aria-current="step">1. Kurz</li><li>2. Kontakt</li><li>3. Osobní zápis</li>
+      <li aria-current="step">1. Kurz</li><li>2. Kontakt</li><li>3. Dokončení</li>
     </ol>
     <form id="order-form" novalidate>
       <fieldset data-step="0">
@@ -78,7 +78,7 @@ const { recaptchaSiteKey = '', captchaRequired = false } = Astro.props;
                 ))
               }
             </select>
-            <small>1 vyučovací hodina = 45 minut za 800 Kč. Jezdíme vždy 90 minut v kuse.</small>
+            <small>1 vyučovací hodina = 45 minut za {money(drivingBlockPrice / 2)}. Jezdíme vždy 90 minut v kuse.</small>
             <small id="licence-return-ride-note" hidden
               >{licenceReturnFeeDescription} {licenceReturnDrivingConditions}</small
             >
@@ -176,13 +176,13 @@ const { recaptchaSiteKey = '', captchaRequired = false } = Astro.props;
         </div><p class="small">Doklady, adresu ani zdravotní údaje online nevyplňujete.</p>
       </fieldset>
       <fieldset data-step="2" hidden>
-        <legend class="sr-only">Osobní zápis</legend><div id="order-summary"></div>
+        <legend class="sr-only" id="order-final-legend">Dokončení</legend><div id="order-summary"></div>
         <input type="hidden" name="slotId" id="slot-field" />
         <div id="booking-calendar" class="booking-calendar" aria-live="polite">
           <div class="calendar-head">
-            <button type="button" class="btn secondary" id="calendar-prev">‹</button>
+            <button type="button" class="btn secondary" id="calendar-prev" aria-label="Předchozí měsíc">‹</button>
             <strong id="calendar-title">Načítáme termíny…</strong>
-            <button type="button" class="btn secondary" id="calendar-next">›</button>
+            <button type="button" class="btn secondary" id="calendar-next" aria-label="Další měsíc">›</button>
           </div>
           <div class="calendar-weekdays" aria-hidden="true">
             <span>Po</span><span>Út</span><span>St</span><span>Čt</span><span>Pá</span><span

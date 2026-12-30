@@ -6,6 +6,7 @@ import {
   branches,
   availableAt,
   fees,
+  examFeeRows,
   motoEnrollmentPausedMessage,
 } from '../../src/lib/catalog';
 for (const branch of branches)
@@ -93,7 +94,15 @@ test('No combined course or invented B package; client price rejected', () => {
 });
 test('Published exam fees distinguish the first and repeated exam term', () => {
   assert.equal(fees.schoolOrganization, 1000);
-  assert.equal(fees.schoolRepeatExam, 800);
+  assert.deepEqual(
+    examFeeRows.map(({ school, authority }) => [school, authority]),
+    [
+      [1000, 700],
+      [400, 100],
+      [400, 200],
+      [800, 400],
+    ],
+  );
 });
 
 test('Refresher blocks are priced server-side and automatic is restricted to Střížkov', () => {

@@ -78,39 +78,39 @@ function noteHtml(note: string) {
 function paymentDetails(amount: number, isKladno: boolean) {
   if (isKladno) {
     const paymentText =
-      'Odpovědí na tento e-mail nám napište, zda chcete kurz uhradit v hotovosti, bankovním převodem, nebo ve třech splátkách. Platební údaje, výši splátek a termíny úhrady vám potvrdíme e-mailem.';
+      'Odpovědí na tento e-mail nám napište, zda chcete kurz uhradit v hotovosti, bankovním převodem, nebo po písemně evidované dohodě například ve třech splátkách. Platební údaje, výši splátek a termíny úhrady vám potvrdíme e-mailem.';
     return {
-      html: `<li style="margin-top:12px;"><strong>Zvolte způsob platby.</strong> ${paymentText} Bez uhrazení ceny kurzu není možné přistoupit k závěrečné zkoušce.</li>`,
+      html: `<li style="margin-top:12px;"><strong>Zvolte způsob platby.</strong> ${paymentText} Celé kurzovné je nutné uhradit před ukončením výuky a výcviku.</li>`,
       text: [
         `3. Zvolte způsob platby. ${paymentText}`,
-        'Bez uhrazení ceny kurzu není možné přistoupit k závěrečné zkoušce.',
+        'Celé kurzovné je nutné uhradit před ukončením výuky a výcviku.',
       ],
     };
   }
   const splitHtml =
     amount === 25900
-      ? '<li>ve třech splátkách: první splátka <strong>8 700 Kč</strong>, druhá splátka <strong>8 600 Kč</strong> a třetí splátka <strong>8 600 Kč</strong>.</li>'
-      : '<li>ve splátkách: konkrétní výši jednotlivých splátek s vámi potvrdíme při zápisu.</li>';
+      ? '<li>po písemně evidované dohodě například ve třech splátkách: první splátka <strong>8 700 Kč</strong>, druhá splátka <strong>8 600 Kč</strong> a třetí splátka <strong>8 600 Kč</strong>.</li>'
+      : '<li>po písemně evidované dohodě ve splátkách: konkrétní výši jednotlivých splátek s vámi potvrdíme při zápisu.</li>';
   const splitText =
     amount === 25900
-      ? 've třech splátkách: první splátka 8 700 Kč, druhá splátka 8 600 Kč a třetí splátka 8 600 Kč.'
-      : 've splátkách: konkrétní výši jednotlivých splátek s vámi potvrdíme při zápisu.';
+      ? 'po písemně evidované dohodě například ve třech splátkách: první splátka 8 700 Kč, druhá splátka 8 600 Kč a třetí splátka 8 600 Kč.'
+      : 'po písemně evidované dohodě ve splátkách: konkrétní výši jednotlivých splátek s vámi potvrdíme při zápisu.';
   return {
-    html: `<li style="margin-top:12px;"><strong>Rozmyslete si platbu kurzu.</strong> Před zápisem si rozmyslete, jak chcete kurz uhradit. Na zápise nám vybranou možnost řeknete a společně domluvíme další postup.<ul style="margin:10px 0 0;padding-left:22px;"><li>v hotovosti při zápisu,</li><li>bankovním převodem nejpozději do 5 dnů od zápisu,</li>${splitHtml}</ul>Bez uhrazení ceny kurzu není možné přistoupit k závěrečné zkoušce.</li>`,
+    html: `<li style="margin-top:12px;"><strong>Rozmyslete si platbu kurzu.</strong> Před zápisem si rozmyslete, jak chcete kurz uhradit. Na zápise nám vybranou možnost řeknete a společně domluvíme další postup.<ul style="margin:10px 0 0;padding-left:22px;"><li>v hotovosti při zápisu,</li><li>bankovním převodem nejpozději do 5 dnů od zápisu,</li>${splitHtml}</ul>Celé kurzovné je nutné uhradit před ukončením výuky a výcviku.</li>`,
     text: [
       '3. Rozmyslete si platbu kurzu. Před zápisem si rozmyslete, jak chcete kurz uhradit. Na zápise nám vybranou možnost řeknete a společně domluvíme další postup.',
       'Možnosti platby:',
       '- v hotovosti při zápisu,',
       '- bankovním převodem nejpozději do 5 dnů od zápisu,',
       `- ${splitText}`,
-      'Bez uhrazení ceny kurzu není možné přistoupit k závěrečné zkoušce.',
+      'Celé kurzovné je nutné uhradit před ukončením výuky a výcviku.',
     ],
   };
 }
 
 function preparationDetails(applicationFormUrl: string, amount: number, isKladno: boolean) {
   const payment = paymentDetails(amount, isKladno);
-  const medicalText = `Zdravotní posudek vydává váš registrující ošetřující lékař, který ho zapíše do EZKarty. Jako autoškola k němu nemáme přístup, proto si ho prosím stáhněte a vytiskněte. Posudek nesmí být ke dni ${isKladno ? 'zahájení výuky' : 'zápisu do autoškoly'} starší než 3 měsíce.`;
+  const medicalText = `Zdravotní posudek vydává zpravidla váš registrující praktický lékař. Elektronický posudek najdete v aplikaci EZKarta. Jako autoškola k němu nemáme přístup, proto si ho prosím stáhněte a vytiskněte. Posudek nesmí být ke dni podání žádosti o přijetí k výuce a výcviku starší než 3 měsíce.`;
   const applicationHtml = isKladno
     ? `Vyplňte první část „Vyplňuje žadatel“ a přihlášku podepište. Kopii nám pošlete odpovědí na tento e-mail. Originál vytiskněte <strong>oboustranně</strong> a vezměte s sebou na první hodinu teorie. Pokud vám ještě není 18 let, přihlášku podepisuje také zákonný zástupce.`
     : `Vyplňte první část „Vyplňuje žadatel“, přihlášku vytiskněte <strong>oboustranně</strong>, vyplňte, podepište a přineste s sebou k zápisu. Pokud vám ještě není 18 let, přihlášku podepisuje také zákonný zástupce.`;

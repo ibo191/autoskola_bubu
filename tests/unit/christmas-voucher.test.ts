@@ -2,9 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { APIContext } from 'astro';
 import { CampaignRequestRepository } from '../../src/lib/campaigns/requests';
+import { christmasCampaign } from '../../src/lib/campaigns/config';
 import { POST } from '../../src/pages/api/campaign-requests';
 
 test('Christmas reservations save the pickup deposit and voucher number without a promotional bonus', async (t) => {
+  const active = christmasCampaign.active;
+  christmasCampaign.active = true;
+  t.after(() => { christmasCampaign.active = active; });
   const originalEnv = process.env;
   process.env = {
     ...originalEnv,

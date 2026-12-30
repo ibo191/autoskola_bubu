@@ -49,10 +49,10 @@ test('Kladno explains online enrollment and preselects B or L17 without appointm
 test('B pricing asks for transmission and L17, with manual only outside Prague', async ({
   page,
 }) => {
-  await page.goto('/cenik');
+  await page.goto('/cenik#pruvodce');
   await expect(page.locator('#pricing-results')).toBeHidden();
   await page.getByRole('button', { name: /^Auto \/ L17/ }).click();
-  await page.getByRole('button', { name: /^Kladno/ }).click();
+  await page.locator('#pruvodce').getByRole('button', { name: /^Kladno/ }).click();
   await expect(page.getByRole('button', { name: /Automat/ })).toBeDisabled();
   await page.getByRole('button', { name: 'Manuál', exact: true }).click();
   await page.getByRole('button', { name: /Kurz skupiny B/ }).click();
@@ -87,9 +87,9 @@ test('Price guide transfers refresher quantity, branch and transmission to the o
   page,
 }) => {
   for (const branch of ['Střížkov', 'Kladno', 'Statenice']) {
-    await page.goto('/cenik');
-    await page.getByRole('button', { name: /^Kondiční jízdy/ }).click();
-    await page.getByRole('button', { name: new RegExp('^' + branch) }).click();
+    await page.goto('/cenik#pruvodce');
+    await page.locator('#pruvodce').getByRole('button', { name: /^Kondiční jízdy/ }).click();
+    await page.locator('#pruvodce').getByRole('button', { name: new RegExp('^' + branch) }).click();
     await page
       .getByRole('button', {
         name: branch === 'Střížkov' ? /Automat/ : 'Manuál',
@@ -99,7 +99,7 @@ test('Price guide transfers refresher quantity, branch and transmission to the o
     await page.locator('#pricing-driving-blocks').selectOption('2');
     await expect(page.locator('#offer-price')).toHaveText('3 200 Kč');
     await expect(page.locator('#offer-price-note')).not.toContainText('zkoušku');
-    await expect(page.locator('.fees')).toBeHidden();
+    await expect(page.locator('.offer-card')).not.toContainText('Poplatky za zkoušku');
     await page.locator('.offer-card [data-order]').click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.locator('[name="course"]')).toHaveValue('kondicni');
@@ -114,7 +114,7 @@ test('Price guide transfers refresher quantity, branch and transmission to the o
 test('Moto price guide collects preliminary interest while trailer courses remain Prague-only', async ({
   page,
 }) => {
-  await page.goto('/cenik');
+  await page.goto('/cenik#pruvodce');
   await page.getByRole('button', { name: /^Motorku/ }).click();
   await expect(page.locator('#branch-question [data-branch="kladno"]')).toBeDisabled();
   await page.locator('#wizard-restart').click();
@@ -125,7 +125,7 @@ test('Moto price guide collects preliminary interest while trailer courses remai
 test('Prefilled order, server price, contact back navigation and booking calendar', async ({
   page,
 }) => {
-  await page.goto('/cenik');
+  await page.goto('/cenik#pruvodce');
   await page.getByRole('button', { name: /^Auto \/ L17/ }).click();
   await page.getByRole('button', { name: /^Střížkov/ }).click();
   await page.getByRole('button', { name: 'Manuál', exact: true }).click();

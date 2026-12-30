@@ -1,4 +1,5 @@
 ---
+import { practiceTests, drivingFrequency, instructorAssignment, firstDrive } from '../lib/car-training';
 export const prerender = true;
 import Base from '../layouts/Base.astro';
 import Roadmap from '../components/Roadmap.astro';
@@ -55,7 +56,7 @@ const schema = [
         <span class="eyebrow">Ať víte, do čeho jdete</span><h1>
           Od první otázky<br />k vlastní cestě.
         </h1><p class="lead">
-          Nemusíte znát celý postup předem. Tady je přehled toho, co spolu projdeme.
+          Na Střížkově a ve Statenicích si rezervuješ osobní zápis. V Kladně se zapíšeš online a pokyny dostaneš e-mailem.
         </p>
       </div><img class="learning-hero-bubak" src="/brand/bubak.webp" alt="" aria-hidden="true" /><p
         class="learning-hero-note"
@@ -100,7 +101,7 @@ const schema = [
         <h3>Zápis na Kladně</h3>
         <p>
           Na <a href="/kladno">Kladně</a> můžeš zápis vyřídit online, bez nutnosti osobní návštěvy. Po
-          odeslání objednávky od nás e-mailem dostaneš pokyny k dokumentům a dalšímu postupu.
+          odeslání objednávky od nás e-mailem dostaneš pokyny k dokumentům a zahájení. Místo výuky se řídí potvrzeným termínem.
         </p>
       </div>
       <aside
@@ -153,8 +154,7 @@ const schema = [
         </p>
         <p>
           V ceně základního kurzu skupiny B proto získáš vedle výuky a výcviku také tištěnou
-          učebnici, plný přístup do online učebny a možnost neomezeně procvičovat eTesty během
-          kurzu.
+          učebnici, plný přístup do online učebny a cvičné eTesty.
         </p>
       </div>
       <div class="learning-grid learning-grid-three">
@@ -220,10 +220,10 @@ const schema = [
             setkáš i při závěrečné zkoušce.
           </p>
           <p>
-            Testy můžeš během kurzu opakovat bez omezení počtu pokusů. Postupně tak zjistíš, co už
+            Při procvičování postupně zjistíš, co už
             zvládáš a kterým tématům se ještě potřebuješ věnovat.
           </p>
-          <strong class="learning-benefit-note">Neomezené procvičování během kurzu</strong>
+          <strong class="learning-benefit-note">{practiceTests}</strong>
         </article>
       </div>
       <p class="learning-note">
@@ -271,8 +271,7 @@ const schema = [
         </li>
         <li class="learning-copy">
           <h3>Třetí přednáška</h3><p>
-            Dokončíš třetí blok teorie. Potom absolvuješ interní ověření znalostí pro vstup do
-            běžného provozu.
+            Na Střížkově je součástí tohoto bloku interní test pro B a L17.
           </p>
         </li>
         <li class="learning-copy">
@@ -286,16 +285,10 @@ const schema = [
       </ol>
       <div class="learning-grid learning-grid-two learning-followups">
         <article class="learning-card learning-copy learning-accent">
-          <h3>Interní test do provozu</h3>
-          <p>
-            Po třetím bloku si ověříme, že rozumíš dopravním značkám, přednostem a základním
-            pravidlům silničního provozu. Jde o interní ověření, které musíš zvládnout před jízdou v
-            běžném provozu.
-          </p>
-          <p>
-            Pokud ti některé téma ještě není úplně jasné, víme, na co se při další přípravě zaměřit.
-            Při jízdách se pak můžeš soustředit na používání pravidel v reálných situacích.
-          </p>
+          <h3>Kdy dostanete instruktora?</h3>
+          <p>{instructorAssignment}</p>
+          <p>{firstDrive}</p>
+          <p>{drivingFrequency} Jízdy nad sjednaný rozsah se platí zvlášť.</p>
           <ul class="learning-tags">
             <li>Ověření znalostí</li><li>Lepší připravenost</li><li>
               Bezpečnější začátky v provozu
