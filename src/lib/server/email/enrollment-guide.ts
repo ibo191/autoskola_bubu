@@ -1,4 +1,4 @@
-import { drivingFrequency, practiceTests } from '../../car-training';
+import { enrollmentEmailFrequency, practiceTests } from '../../car-training';
 import { money } from '../../format';
 import { escapeHtml } from './utils';
 
@@ -75,7 +75,7 @@ export function categoryBEnrollmentGuide(origin: string, coursePriceCzk?: number
           ? 'S praktickými jízdami můžete začít po první teoretické přednášce až s přiděleným instruktorem. Přidělíme vám ho po I. bloku.'
           : 'Instruktora vám přidělíme až po úspěšném interním testu ve III. bloku.',
         'Termín a sraz pro první jízdu na cvičišti si domluvíte přímo s instruktorem.',
-        drivingFrequency,
+        enrollmentEmailFrequency,
         'Pokud vám jízdy v ceně kurzu nestačí nebo si chcete před zkouškou ještě něco procvičit, můžete si dokoupit další jízdy.',
       ],
     },

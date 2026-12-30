@@ -17,7 +17,7 @@ readingTime: 1
 
 ## Kdy se domlouvá sraz?
 
-U skupiny B i L17 na [Střížkově](/strizkov) dostanete instruktora až po úspěšném interním testu ve III. bloku. Teprve s ním si domluvíte termín první jízdy. Adresa kanceláře v potvrzení zápisu ještě neurčuje, kde se sejdete na jízdu.
+U skupiny B i L17 na [Střížkově](/strizkov) dostanete instruktora až po úspěšném interním testu ve III. bloku. Termín první jízdy určí přidělený instruktor. Adresa kanceláře v potvrzení zápisu ještě neurčuje, kde se sejdete na jízdu.
 
 ## Co si vzít s sebou
 

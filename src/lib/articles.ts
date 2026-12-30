@@ -1,7 +1,6 @@
-import type { MarkdownInstance } from 'astro';
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 
-type ArticleFrontmatter = {
+export type ArticleFrontmatter = {
   title: string;
   seoTitle?: string;
   description: string;
@@ -11,7 +10,7 @@ type ArticleFrontmatter = {
   updatedAt: string | Date;
   author: string;
   category: string;
-  branch: 'strizkov' | 'kladno' | 'statenice';
+  branch?: 'strizkov' | 'kladno' | 'statenice';
   perex: string;
   sourceUrl: string;
   relatedCourses: string[];
@@ -21,9 +20,10 @@ type ArticleFrontmatter = {
   imageAlt?: string;
 };
 
-type ArticleModule = MarkdownInstance<ArticleFrontmatter> & {
-  Content?: unknown;
-  default?: unknown;
+type ArticleModule = {
+  frontmatter: ArticleFrontmatter;
+  Content?: AstroComponentFactory;
+  default: AstroComponentFactory;
 };
 
 export type ArticleEntry = {
@@ -36,10 +36,10 @@ export type ArticleEntry = {
   Content: AstroComponentFactory;
 };
 
-const modules = import.meta.glob<ArticleModule>('../content/articles/*.md', { eager: true });
+const modules = import.meta.glob<ArticleModule>('../content/articles/*.{md,astro}', { eager: true });
 
 function idFromPath(path: string) {
-  return path.split('/').pop()?.replace(/\.md$/, '') ?? path;
+  return path.split('/').pop()?.replace(/\.(md|astro)$/, '') ?? path;
 }
 
 export function getArticles() {

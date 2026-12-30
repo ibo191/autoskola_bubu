@@ -4,8 +4,8 @@ import { publicRoutes } from '../../src/lib/routes';
 
 const origin = 'https://www.autoskolabubu.cz';
 const articles = readdirSync('src/content/articles')
-  .filter((f) => f.endsWith('.md'))
-  .map((f) => '/blog/' + f.slice(0, -3));
+  .filter((f) => /\.(md|astro)$/.test(f))
+  .map((f) => '/blog/' + f.replace(/\.(md|astro)$/, ''));
 const graph = (page: Page) =>
   page
     .locator('script[type="application/ld+json"]')
@@ -15,7 +15,7 @@ const names = { strizkov: 'Střížkov', kladno: 'Kladno', statenice: 'Statenice
 const credits =
   'Když vám během kurzu dojdou kredity na cvičné eTesty, na požádání vám je zdarma doplníme.';
 const frequency =
-  'Obvykle jezdíte 1–2× týdně. Když má instruktor volno, můžete v rámci kurzu jezdit častěji bez příplatku za vyšší frekvenci.';
+  'Naším cílem je, abyste jezdili alespoň jednou týdně, ideálně dvakrát. Konkrétní termíny jízd v Autoškole BuBu vždy určuje přidělený instruktor. Podle jeho kapacity se může počet jízd v jednotlivých týdnech lišit. Když má instruktor volno, můžete v rámci kurzu jezdit častěji bez příplatku za vyšší frekvenci.';
 
 test('sitemap, metadata, internal destinations and all articles without JavaScript', async ({
   browser,
@@ -34,7 +34,7 @@ test('sitemap, metadata, internal destinations and all articles without JavaScri
   const files = await locs('/sitemap-index.xml');
   expect(files).toEqual([origin + '/sitemap-0.xml']);
   const urls = await locs('/sitemap-0.xml');
-  expect(articles).toHaveLength(12);
+  expect(articles).toHaveLength(13);
   expect(urls.sort()).toEqual([...publicRoutes, ...articles].map((p) => origin + p).sort());
   const links = new Set<string>();
   const titles = new Set<string>(),

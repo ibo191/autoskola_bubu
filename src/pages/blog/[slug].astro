@@ -18,10 +18,11 @@ interface Props {
 const { article } = Astro.props;
 const Content = article.Content;
 const a = article.data;
+const hasCalendar = article.id === 'jak-dlouho-trva-autoskola-skupina-b';
 
 const getArticleVisual = (entry: ArticleEntry) =>
   entry.id === 'ridicak-na-automat-nebo-manual' ? automaticCar :
-  /^(kolik|nejlev|jak-vybrat|zdravotni)/.test(entry.id) ? manualCar : drivingLesson;
+  /^(kolik|nejlev|jak-vybrat|zdravotni|jak-dlouho-trva-autoskola-skupina-b)/.test(entry.id) ? manualCar : drivingLesson;
 const heroVisual = getArticleVisual(article);
 const imageAlt = heroVisual === automaticCar ? 'Škoda Scala pro výcvik na automatu' :
   heroVisual === manualCar ? 'Škoda Fabia pro výcvik na manuálu' : 'Praktická výuka v Autoškole BuBu';
@@ -73,6 +74,7 @@ const breadcrumbSchema = {
   title={a.seoTitle ?? a.title}
   description={a.description}
   ogType="article"
+  disableTracking={hasCalendar}
   article={{
     image: articleSchema.image,
     imageAlt,
@@ -101,8 +103,9 @@ const breadcrumbSchema = {
               datetime={a.publishedAt.toISOString()}
               >{a.publishedAt.toLocaleDateString('cs-CZ')}</time
             ><i aria-hidden="true">·</i>{a.readingTime ?? 5} min čtení<br />Aktualizováno <time datetime={a.updatedAt.toISOString()}>{a.updatedAt.toLocaleDateString('cs-CZ')}</time>
+            {hasCalendar && <a id="simLink" href="#zkouska">Zkouška ↓</a>}
           </p>
-        </div><figure class="article-cover">
+        </div><figure class="article-cover" class:list={{ "custom-cover": hasCalendar }}>
           <Image src={heroVisual} alt={imageAlt} widths={[440, 720, 1000]} sizes="(max-width:850px) 95vw, 460px" format="webp" loading="eager" fetchpriority="high" />
         </figure>
       </div>
@@ -288,6 +291,16 @@ const breadcrumbSchema = {
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+  .article-cover.custom-cover {
+    min-height: 0;
+    max-height: none;
+  }
+  #simLink {
+    display: block;
+    margin-top: 8px;
+    color: var(--brand-dark);
+    font-weight: 700;
   }
   .article-layout {
     padding-top: 62px;

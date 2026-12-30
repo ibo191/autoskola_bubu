@@ -62,17 +62,17 @@ Součástí přípravy je také práce s pravidly silničního provozu a oficiá
 
 ## Jak dlouho trvá autoškola na skupinu B?
 
-Standardní výcvik skupiny B v Autoškole BuBu obvykle trvá přibližně **6 až 10 týdnů**.
+Záleží na tom, jak často jezdíte. Například **14 jízd po 90 minutách** můžete rozložit do deseti týdnů, když v šesti týdnech pojedete jednou a ve čtyřech dvakrát. Jde jen o příklad rozložení jízd.
 
 Skutečná délka závisí především na dostupnosti instruktora, vašich časových možnostech a pravidelnosti jízd.
 
-Obvykle jezdíte 1–2× týdně. Když má instruktor volno, můžete v rámci kurzu jezdit častěji bez příplatku za vyšší frekvenci.
+Naším cílem je, abyste jezdili alespoň jednou týdně, ideálně dvakrát. Konkrétní termíny jízd v Autoškole BuBu vždy určuje přidělený instruktor. Podle jeho kapacity se může počet jízd v jednotlivých týdnech lišit. Když má instruktor volno, můžete v rámci kurzu jezdit častěji bez příplatku za vyšší frekvenci.
 
 Do celkové doby získání řidičského oprávnění je potřeba započítat také termín závěrečné zkoušky. Ten neurčuje autoškola, ale příslušný úřad.
 
 ## Za jak dlouho můžu mít řidičák?
 
-Samotný výcvik skupiny B v Autoškole BuBu obvykle zvládnete přibližně za **6 až 10 týdnů**.
+Čím častěji můžete s instruktorem jezdit, tím dříve můžete dokončit praktický výcvik. Termíny jízd určuje přidělený instruktor podle své kapacity.
 
 Přesné datum, kdy budete mít řidičské oprávnění, ale předem garantovat nelze, protože po dokončení autoškoly následuje závěrečná zkouška, jejíž termín přiděluje příslušný úřad.
 
@@ -92,7 +92,7 @@ My se proto snažíme vlastní kapacitu kurzů, instruktorů a dokončování v�
 
 Je proto důležité rozlišovat:
 
-**Délku výcviku v Autoškole BuBu:** obvykle přibližně 6 až 10 týdnů.
+**Délku výcviku v Autoškole BuBu:** závisí na četnosti jízd a na tom, kolik hodin potřebujete.
 
 **Dobu do získání řidičského oprávnění:** ta závisí také na dostupnosti termínu závěrečné zkoušky přiděleného úřadem.
 
@@ -281,13 +281,13 @@ Jedno standardní setkání s instruktorem tedy trvá přibližně **90 minut a 
 
 Frekvence jízd závisí především na dostupnosti vašeho instruktora a vašich časových možnostech.
 
-Obvykle jezdíte 1–2× týdně. Když má instruktor volno, můžete v rámci kurzu jezdit častěji bez příplatku za vyšší frekvenci.
+Naším cílem je, abyste jezdili alespoň jednou týdně, ideálně dvakrát. Konkrétní termíny jízd v Autoškole BuBu vždy určuje přidělený instruktor. Podle jeho kapacity se může počet jízd v jednotlivých týdnech lišit. Když má instruktor volno, můžete v rámci kurzu jezdit častěji bez příplatku za vyšší frekvenci.
 
 Pravidelnější jízdy jsou pro výcvik efektivnější. Při dlouhých pauzách je často potřeba část již získaných dovedností znovu opakovat.
 
 ## Můžu si vybrat čas jízd?
 
-Termíny se plánují podle dostupnosti studentů a instruktorů.
+U B a L17 termíny jízd vždy určuje přidělený instruktor. Při zápisu si pevný čas nerezervujete.
 
 Snažíme se nabídnout rozumnou flexibilitu, ale zejména nejžádanější odpolední a večerní termíny není možné vždy garantovat.
 
@@ -303,7 +303,7 @@ Pokud můžete jezdit výhradně o víkendech, doporučujeme tuto informaci uvé
 
 ## Můžu si vybrat instruktora?
 
-U B a L17 vám na Střížkově přidělíme instruktora až po úspěšném interním testu ve III. bloku. V Kladně a ve Statenicích ho dostanete po I. bloku bez interního testu. Na všech třech pobočkách vás první jízda čeká na cvičišti až s přiděleným instruktorem. Termín a místo srazu si s ním domluvíte zvlášť.
+U B a L17 vám na Střížkově přidělíme instruktora až po úspěšném interním testu ve III. bloku. V Kladně a ve Statenicích ho dostanete po I. bloku bez interního testu. Na všech třech pobočkách vás první jízda čeká na cvičišti až s přiděleným instruktorem. Termín určí instruktor. Místo srazu si s ním domluvíte zvlášť.
 
 Konkrétní požadavek nám můžete sdělit, jeho splnění ale není vždy možné garantovat.
 
