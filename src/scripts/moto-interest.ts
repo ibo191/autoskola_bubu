@@ -51,13 +51,13 @@ function updateChoices() {
     !group.value ||
     (licenceStatus === 'yes' && !held.length) ||
     (direct && !periodSelect.value);
-  const onlyConfidence = licenceStatus === 'none' || group.value === 'a1';
+  const onlyConfidence = licenceStatus === 'none';
   const onlySupplement = direct && periodSelect.value === 'more-than-two';
   const allowed = onlySupplement
     ? ['supplement']
     : onlyConfidence
       ? ['moto-confidence']
-      : ['moto-basic', 'moto-confidence'];
+      : ['moto-basic'];
   packageRadios.forEach((radio) => {
     radio.closest<HTMLElement>('label')!.hidden = !allowed.includes(radio.value);
     radio.required = !packageField.hidden;
@@ -72,10 +72,10 @@ function updateChoices() {
     requestedPackage = null;
   }
   packageNote.textContent = onlyConfidence
-    ? 'Pro první výcvik a A1 nabízíme variantu Moto Jistota.'
+    ? 'Pro první výcvik nabízíme variantu Moto Začínáme.'
     : onlySupplement
       ? 'Při tomto rozšíření se řeší doplňovací zkouška.'
-      : 'Zvolte variantu, která vám vyhovuje.';
+      : 'S řidičským oprávněním nabízíme Moto Rozšíření.';
 }
 form.addEventListener('change', updateChoices);
 updateChoices();

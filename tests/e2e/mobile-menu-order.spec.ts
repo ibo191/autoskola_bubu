@@ -41,7 +41,7 @@ for (const { path, width, height } of cases) {
 
       await dialog.getByRole('combobox', { name: 'Pobočka', exact: true }).selectOption('kladno');
       await dialog.getByRole('combobox', { name: 'Kurz', exact: true }).selectOption('b');
-      await expect(dialog.locator('#quote-amount')).toHaveText('20 000 Kč');
+      await expect(dialog.locator('#quote-amount')).toHaveText('22 500 Kč');
       await dialog.getByRole('button', { name: 'Pokračovat →', exact: true }).tap();
       await dialog.getByLabel('Jméno', { exact: true }).fill('Test');
       await dialog.getByLabel('Příjmení', { exact: true }).fill('Mobil');

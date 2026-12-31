@@ -10,7 +10,7 @@ for (const width of [320, 390, 1280]) {
     const price = panel.locator('article').first().locator('strong');
     for (const [branch, amount] of [
       ['strizkov', '25 900 Kč'],
-      ['kladno', '20 000 Kč'],
+      ['kladno', '22 500 Kč'],
       ['statenice', '25 900 Kč'],
     ] as const) {
       if (branch !== 'strizkov') {
@@ -31,7 +31,7 @@ for (const width of [320, 390, 1280]) {
     const table = page.locator('.price-table-wrap');
     await table.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
     const row = table.getByRole('row', { name: /Skupina B manuál/ });
-    await expect(row.getByRole('cell')).toHaveText(['25 900 Kč', '20 000 Kč', '25 900 Kč']);
+    await expect(row.getByRole('cell')).toHaveText(['25 900 Kč', '22 500 Kč', '25 900 Kč']);
     if (width < 760) {
       await table.evaluate((el) => (el.scrollLeft = el.scrollWidth));
       await expect(table.getByRole('columnheader', { name: 'Statenice' })).toBeInViewport({
@@ -51,13 +51,13 @@ test('direct price cards, moto packages, fees and cancellation', async ({ page }
   await page.locator('#moto-picker [type=reset]').click();
   await expect(page.locator('[data-moto-package=moto-basic]')).toBeVisible();
   await expect(page.locator('#zkousky tbody tr').last().locator('td')).toHaveText([
-    '800 Kč',
+    '1 000 Kč',
     '400 Kč',
   ]);
   await page.goto('/cenik#storno');
   await expect(page.locator('#storno table')).toBeVisible();
   await expect(page.locator('#storno tbody tr').last().locator('td')).toHaveText([
-    '700 Kč',
-    '1 400 Kč',
+    '400 Kč',
+    '400 Kč',
   ]);
 });

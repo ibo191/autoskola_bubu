@@ -25,7 +25,7 @@ test('preview never inherits public crawling and private pages stay excluded', (
 
 for (const [branch, amount] of Object.entries({
   strizkov: 25900,
-  kladno: 20000,
+  kladno: 22500,
   statenice: 25900,
 })) {
   test(branch + ' price and transmission constraints', () => {
@@ -40,7 +40,7 @@ for (const [branch, amount] of Object.entries({
         if (result.ok)
           assert.deepEqual(
             [result.amount, result.schoolFee, result.authorityFee],
-            [amount, 1000, 700],
+            [amount, 1250, 700],
           );
         else assert.equal(result.code, 'UNAVAILABLE');
       }

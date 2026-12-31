@@ -94,13 +94,13 @@ test('sitemap, metadata, internal destinations and all articles without JavaScri
         await expect(page.locator('.article-body')).toContainText('za čtyři body');
       }
       if (path.includes('kolik-stoji'))
-        for (const amount of ['25 900', '1 000', '700', '27 600', '28 800'])
+        for (const amount of ['25 900', '1 250', '700', '27 850', '29 250'])
           await expect(page.locator('.article-body')).toContainText(amount + ' Kč');
     }
     if (path === '/cenik') {
       for (const [branch, amount] of Object.entries({
         strizkov: '25 900 Kč',
-        kladno: '20 000 Kč',
+        kladno: '22 500 Kč',
         statenice: '25 900 Kč',
       })) {
         const panel = page.locator('[data-panel="' + branch + '-auto"]');
@@ -207,7 +207,7 @@ async function fillContact(page: Page) {
 for (const [branch, name] of Object.entries(names)) {
   test('B and L17 from card to summary in ' + branch, async ({ page }) => {
     test.setTimeout(60000);
-    const price = branch === 'kladno' ? '20 000 Kč' : '25 900 Kč';
+    const price = branch === 'kladno' ? '22 500 Kč' : '25 900 Kč';
     await page.setViewportSize({ width: branch === 'strizkov' ? 1280 : 390, height: 900 });
     await page.goto('/');
     await page.locator('[data-cookie-reject]').first().click();
@@ -250,7 +250,7 @@ for (const [branch, name] of Object.entries(names)) {
         await expect(section).toContainText(label);
         const offer = offers.find((o: any) => o.areaServed === name && o.name.endsWith(label));
         expect(offer).toMatchObject({
-          price: branch === 'kladno' ? 20000 : 25900,
+          price: branch === 'kladno' ? 22500 : 25900,
           priceCurrency: 'CZK',
         });
         expect(offer.availability).toBeUndefined();
@@ -286,12 +286,12 @@ test('direct price filters, history, reset and branch switch inside application'
   const active = page.locator('[data-panel]:visible');
   await expect(active).toHaveAttribute('data-panel', 'kladno-auto');
   await page.reload();
-  await expect(active.locator('strong')).toHaveText('20 000 Kč');
+  await expect(active.locator('strong')).toHaveText('22 500 Kč');
   await expect(active.locator('[data-transmission=automatic]')).toHaveCount(0);
   await page.locator('[data-place=strizkov]').click();
   await expect(active.locator('[data-course=b-automat]')).toBeEnabled();
   await page.goBack();
-  await expect(active.locator('strong')).toHaveText('20 000 Kč');
+  await expect(active.locator('strong')).toHaveText('22 500 Kč');
   await page.goForward();
   await expect(active.locator('strong').first()).toHaveText('25 900 Kč');
   await page.goto('/cenik?branch=kladno&category=moto');
@@ -305,7 +305,7 @@ test('direct price filters, history, reset and branch switch inside application'
   for (const branch of ['strizkov', 'kladno', 'statenice', 'kladno']) {
     await d.locator('[name=branch]').selectOption(branch);
     await expect(d.locator('#quote-amount')).toHaveText(
-      branch === 'kladno' ? '20 000 Kč' : '25 900 Kč',
+      branch === 'kladno' ? '22 500 Kč' : '25 900 Kč',
     );
     await fillContact(page);
     await expect(d.locator('#booking-calendar')).toBeVisible({ visible: branch !== 'kladno' });

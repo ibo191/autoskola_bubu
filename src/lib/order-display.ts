@@ -50,9 +50,9 @@ export function packageLabel(id?: string, selection?: Selection) {
     return selection.schoolCourseType === 'school' ? 'Školní kurz' : 'Kurz ISP';
   switch (id) {
     case 'moto-basic':
-      return 'Moto základ';
+      return 'Moto Rozšíření';
     case 'moto-confidence':
-      return 'Moto Jistota';
+      return 'Moto Začínáme';
     case 'supplement':
       return 'Doplňovací zkouška';
     case 'single':

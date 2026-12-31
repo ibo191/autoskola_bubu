@@ -154,12 +154,12 @@ Autoškola, v souladu se zásadami přiměřenosti, povinností ochrany života 
 
 ## VII. Povinnosti Žadatele
 
-Žadatel má povinnost se na výuku a výcvik dostavit včas a řádně připraven, čistě oblečen a ustrojen. V případě neúčasti na potvrzené výuce nebo výcviku je povinen se omluvit nejméně 24 hodin před zahájením hodiny. Autoškola si vyhrazuje právo na stornopoplatek za každou hodinu výuky nebo výcviku, která vinou žadatele neproběhla,
+Žadatel má povinnost se na výuku a výcvik dostavit včas a řádně připraven, čistě oblečen a ustrojen. Při omluvě více než 24 hodin před zahájením výuky nebo výcviku se storno neúčtuje. Pokud výuka nebo výcvik neproběhnou vinou Žadatele, platí následující smluvní pokuty:
 
-1. pakliže byla neúčast omluvena méně než 24 hod před započetím ve výši 400,--Kč,
-2. pakliže nebyla účast omluvena vůbec 700,--Kč,
+1. Při omluvě 24 hodin nebo méně před zahájením výcviku činí pokuta 400 Kč za 45 minut nebo 800 Kč za 90 minut. Za jeden blok výuky činí 400 Kč.
+2. Při neúčasti bez omluvy činí pokuta 800 Kč za 45 minut výcviku nebo 1 600 Kč za 90 minut výcviku. Za jeden blok výuky činí 400 Kč.
 
-stornovaná hodina výuky a výcviku bude následně nahrazena běžným způsobem a nezapočítává se do celkového počtu hodin výuky a výcviku. Stornopoplatek nemusí být na základě individuálního přístupu a rozhodnutím Autoškoly vyžadován, případně účtován v plné výši, pakliže nastanou nepředvídatelné okolnosti.
+Zrušený termín se do absolvované výuky ani výcviku nezapočítá. Autoškola poskytne náhradní termín. Po posouzení okolností konkrétního případu může Autoškola smluvní pokutu snížit. Na snížení smluvní pokuty nevzniká nárok.
 
 Pokud se Žadatel dostaví k výuce nebo výcviku pod vlivem alkoholu nebo jiných návykových látek, jedná se o hrubé porušení VOP. Žadatel má povinnost se na výzvu učitele podrobit orientačnímu vyšetření, zda není ovlivněn alkoholem nebo jinou návykovou látkou, a to i před zahájením výuky nebo výcviku. Odmítnutí podrobení se tomuto vyšetření je považováno za hrubé porušení VOP. V případě pozitivní zkoušky je toto považováno za hrubé porušení VOP. Žadatel má právo požadovat lékařské vyšetření spojené s odběrem biologického materiálu, přičemž v případě prokázání nepřítomnosti alkoholu nebo jiné návykové látky veškeré náklady s tímto spojené hradí Autoškola.
 
@@ -171,11 +171,9 @@ K závěrečné zkoušce z odborné způsobilosti bude žadatel předveden nejd�
 
 Termíny zkoušek přiděluje autoškole příslušný úřad a autoškola nemůže do jejich plánování zasáhnout. Termíny zkoušek se žadatel o řidičské oprávnění dozví vždy s dostatečným časovým předstihem od svého instruktora nebo v kanceláři autoškoly.
 
-Žadatel se zavazuje zkoušky zúčastnit. Pokud se žadatel nemůže dostavit na objednaný termín zkoušky, omlouvá se nejpozději 3 dny před zahájením zkoušky, a to instruktorovi anebo vedení autoškoly pomocí e-mailu, SMS anebo telefonicky. V případě pozdější omluvy se žadatel zavazuje uhradit stornopoplatek, který je ve výši Poplatku za zkoušky dle platného ceníku v plném rozsahu.
+Žadatel se zavazuje zkoušky zúčastnit. Pokud se nemůže dostavit, omluví se instruktorovi nebo vedení Autoškoly e-mailem, SMS nebo telefonicky. Při omluvě méně než 48 hodin před zahájením zkoušky činí smluvní pokuta 1 000 Kč. Pokud se Žadatel o termínu dozvěděl 60 hodin nebo méně před zahájením zkoušky, pokuta za pozdní omluvu se neúčtuje.
 
-Na pozdější omluvu si autoškola v rámci individuálního přístupu vyhrazuje právo upustit od účtování stornopoplatku nebo jeho části, pakliže byla neúčast na zkoušce způsobena nepředvídatelnými okolnostmi nebo vyšší mocí.
-
-Pokud se Žadatel bez omluvy nedostaví na objednaný termín první nebo opakované zkoušky, nebo se dostaví bez potřebných dokladů, které předkládá ke kontrole zkušebnímu komisaři, případně s neplatnými dokumenty, zavazuje se uhradit autoškole smluvní pokutu, která je ve výši Poplatku za zkoušky dle platného ceníku v plném rozsahu.
+Pokud se Žadatel bez omluvy nedostaví k první nebo opakované zkoušce nebo zkoušku neabsolvuje kvůli pochybení na své straně, například kvůli chybějícím či neplatným dokladům, činí smluvní pokuta 2 000 Kč. Při nepředvídatelných okolnostech může Autoškola storno snížit nebo prominout.
 
 Autoškola si vyhrazuje právo nepředvést k opakované zkoušce žadatele, který se bez řádné omluvy nedostavil na předchozí zkoušku a neuhradil smluvní pokutu, a dále žadatele, jehož nedostatečná úroveň odborné způsobilosti vylučuje úspěšné složení zkoušky, a žadatel neučinil žádný krok ke zvýšení své odborné způsobilosti např. doplňovacím výcvikem nebo konzultací.
 

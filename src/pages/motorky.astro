@@ -5,7 +5,7 @@ import Base from '../layouts/Base.astro';
 import MotoInterestForm from '../components/MotoInterestForm.astro';
 import GoogleReviewsBanner from '../components/GoogleReviewsBanner.astro';
 import motorcycles from '../assets/moto.jpeg';
-import { money } from '../lib/catalog';
+import { money, prices } from '../lib/catalog';
 import { fallbackGoogleReviews } from '../lib/google/reviews';
 import {
   motoLanding,
@@ -51,11 +51,11 @@ const schema = [
 const packages = [
   {
     id: 'moto-basic',
-    name: 'Moto Základ',
+    name: 'Moto Rozšíření',
     hours: 13,
     price: motoLanding.prices.basic,
     description:
-      'Standardní rozsah pro zájemce, kteří nepotřebují tolik času na dodatečné procvičování.',
+      'Pro držitele řidičského oprávnění, například skupiny B nebo nižší motocyklové skupiny.',
     features: [
       'Teoretická příprava a dopravní předpisy',
       'Praktické ovládání motorky',
@@ -66,11 +66,11 @@ const packages = [
   },
   {
     id: 'moto-confidence',
-    name: 'Moto Jistota',
+    name: 'Moto Začínáme',
     hours: 20,
     price: motoLanding.prices.confidence,
     description:
-      'Více času na pomalou jízdu, práci se spojkou, brzdění, zatáčení i situace, ve kterých si zatím nejsi jistý.',
+      'Pro zájemce bez řidičského oprávnění, kteří absolvují svůj první kurz.',
     features: [
       'Vše ze základního balíčku',
       'Sedm vyučovacích hodin jízd navíc',
@@ -186,8 +186,7 @@ const packages = [
       <div class="container">
         <div class="moto-section-heading">
           <h2>Kolik stojí řidičák na motorku v Praze?</h2><p>
-            Každý začíná s jinými zkušenostmi. Porovnej základní rozsah s delší variantou, která
-            dává více prostoru praktickému ježdění.
+            Pokud už máš řidičské oprávnění, patříš do kurzu Moto Rozšíření. Pro první řidičák je tu Moto Začínáme.
           </p>
         </div>
         <div class="moto-packages">
@@ -245,7 +244,7 @@ const packages = [
             > Jedna vyučovací hodina trvá 45 minut. Poplatky za závěrečné zkoušky se hradí zvlášť – viz
             <a href="/cenik">ceník autoškoly</a>.
           </p><p>
-            Pro první výcvik bez dosavadního řidičského oprávnění a pro A1 nabízíme Moto Jistota.
+            Pro první výcvik bez dosavadního řidičského oprávnění nabízíme Moto Začínáme.
             Konkrétní variantu formulář nabídne podle tvých dosavadních oprávnění.
           </p><p>
             Naším cílem není pouze úspěšná zkouška. Chceme, aby ses naučil motorku skutečně ovládat.
@@ -353,7 +352,7 @@ const packages = [
         </div>
         <div class="moto-extension-card">
           <strong>A1 → A2 / A2 → A</strong><p>
-            Vyber cílovou skupinu a ve formuláři doplň, jaký řidičák už máš a jak dlouho ho držíš.
+            Doplňovací zkouška stojí {money(prices.supplement)} včetně 4 hodin jízd na cvičišti a v provozu. Poplatky za zkoušku se hradí zvlášť.
           </p><a class="btn secondary" href="#zajem" data-moto-package="supplement"
             >Chci rozšířit řidičák ↗</a
           >

@@ -156,10 +156,10 @@ export const examFaq: ExamFaqItem[] = [
       'Poplatek autoškole a správní poplatek úřadu se hradí samostatně.',
       ...examFeeRows.map(
         ({ label, school, authority }) =>
-          `${label}: ${money(school)} autoškole a ${money(authority)} úřadu.`,
+          `${label}: ${school === null ? '' : money(school) + ' autoškole a '}${money(authority)} úřadu.`,
       ),
     ].join('\n\n'),
-    keywords: ['cena', 'poplatek', 'opravná zkouška', '800 Kč', '400 Kč', '200 Kč', '100 Kč'],
+    keywords: ['cena', 'poplatek', 'opravná zkouška', '1 000 Kč', '500 Kč', '400 Kč', '200 Kč', '100 Kč'],
   },
   {
     id: 'exam-23',

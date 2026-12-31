@@ -8,8 +8,8 @@ export const motoLanding = {
   description:
     'Autoškola na motorku v Praze 8 – Střížkov. Řidičák AM, A1, A2 a A, výcvik na vlastních motocyklech. Porovnej kurzy a projev nezávazný zájem o sezonu 2027.',
   prices: {
-    year: 2026,
-    confirmedForSeason: false,
+    year: 2027,
+    confirmedForSeason: true,
     basic: prices.motoBasic,
     confidence: prices.motoConfidence,
   },
@@ -169,7 +169,7 @@ export const motoFaqs = [
   ],
   [
     'Kolik stojí řidičák na motorku v Praze?',
-    `Podle ceníku BuBu ${motoLanding.prices.year} stojí Moto Základ s 13 vyučovacími hodinami jízd ${money(motoLanding.prices.basic)} a Moto Jistota s 20 hodinami ${money(motoLanding.prices.confidence)}. ${motoPriceStatus} Poplatky za závěrečné zkoušky se hradí zvlášť.`,
+    `Podle ceníku BuBu ${motoLanding.prices.year} stojí Moto Rozšíření s 13 vyučovacími hodinami jízd ${money(motoLanding.prices.basic)} a Moto Začínáme s 20 hodinami ${money(motoLanding.prices.confidence)}. ${motoPriceStatus} Poplatky za závěrečné zkoušky se hradí zvlášť.`,
   ],
   [
     'Je předběžný zájem závazný?',
@@ -189,11 +189,11 @@ export const motoFaqs = [
   ],
   [
     'Můžu začít, když jsem nikdy na motorce nejel?',
-    'Ano. Začínáme od základního ovládání. Pro první výcvik bez dosavadního řidičského oprávnění a pro A1 nabízí BuBu variantu Moto Jistota s větším prostorem na procvičování.',
+    'Ano. Začínáme od základního ovládání. Pro první výcvik bez dosavadního řidičského oprávnění nabízí BuBu variantu Moto Začínáme s větším prostorem na procvičování.',
   ],
   [
-    'Jaký je rozdíl mezi Moto Základ a Moto Jistota?',
-    'Moto Základ zahrnuje 13 vyučovacích hodin praktických jízd. Moto Jistota nabízí 20 hodin, tedy sedm hodin navíc na nácvik a opakování. Jedna vyučovací hodina trvá 45 minut. Výběr se řídí také dosavadním oprávněním.',
+    'Jaký je rozdíl mezi Moto Rozšíření a Moto Začínáme?',
+    'Moto Rozšíření zahrnuje 13 vyučovacích hodin praktických jízd. Moto Začínáme nabízí 20 hodin, tedy sedm hodin navíc na nácvik a opakování. Jedna vyučovací hodina trvá 45 minut. Výběr se řídí také dosavadním oprávněním.',
   ],
   [
     'Na jakých motorkách se učí?',

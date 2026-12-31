@@ -34,7 +34,7 @@ export const branches = z.array(branchSchema).parse([
     phone: '+420725857884',
     email: 'info@autoskolabubu.cz',
     hours: null,
-    bPrice: 20000,
+    bPrice: 22500,
   },
   {
     id: 'statenice',
@@ -160,7 +160,7 @@ export const courses = z.array(courseSchema).parse([
     category: 'auto',
     label: 'Vrácení řidičského oprávnění',
     description:
-      `Vrácení řidičského oprávnění na Střížkově, v Kladně i ve Statenicích. Administrativní poplatek ${money(licenceReturnPrice)}, potřebný počet kondičních jízd určuje autoškola.`,
+      `Vrácení řidičského oprávnění na Střížkově, v Kladně i ve Statenicích. Cena ${money(licenceReturnPrice)} zahrnuje zpracování žádosti, zařazení do pořadníku zkoušek a 4 povinné hodiny jízd.`,
   },
 ]);
 export type Course = (typeof courses)[number];
@@ -170,8 +170,8 @@ export const motoEnrollmentPausedMessage =
   'Řádné objednávky motocyklových kurzů otevřeme později. Předběžný zájem o sezonu 2027 můžete projevit na /motorky.';
 export const priceSource = {
   url: 'https://www.autoskolabubu.cz/cenik',
-  checkedAt: '2026-12-30',
-  version: 'live-2026-08-28',
+  checkedAt: '2027-01-01',
+  version: 'live-2027-01-01',
 };
 export const prices = z
   .object({
@@ -183,7 +183,7 @@ export const prices = z
   })
   .parse(courseRates);
 export const fees = {
-  schoolOrganization: 1000,
+  schoolOrganization: 1250,
   authorityFirstExam: 700,
 } as const;
 export const examFeeRows = [
@@ -192,9 +192,9 @@ export const examFeeRows = [
     school: fees.schoolOrganization,
     authority: fees.authorityFirstExam,
   },
-  { label: 'Opakovaný test z předpisů', school: 400, authority: 100 },
-  { label: 'Opakovaná zkouška z ovládání a údržby vozidla', school: 400, authority: 200 },
-  { label: 'Opakovaná praktická jízda', school: 800, authority: 400 },
+  { label: 'Opakovaný test z předpisů', school: 500, authority: 100 },
+  { label: 'Opakovaná zkouška z ovládání a údržby vozidla', school: null, authority: 200 },
+  { label: 'Opakovaná praktická jízda', school: 1000, authority: 400 },
 ] as const;
 export function availableAt(course: Course, branch: BranchId) {
   return branch === 'strizkov' || (course.category === 'auto' && course.id !== 'b-automat');
@@ -212,6 +212,5 @@ export function displayPrice(course: Course, branch: BranchId): number {
   if (course.id === 'kondicni') return drivingBlockPrice;
   if (course.id === 'vraceni') return licenceReturnPrice;
   if (course.category === 'auto') return getBranch(branch).bPrice;
-  if (course.id === 'a1') return prices.motoConfidence;
   return course.id === 'b96' ? prices.b96 : course.id === 'be' ? prices.be : prices.motoBasic;
 }

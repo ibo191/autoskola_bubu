@@ -68,8 +68,8 @@ function trackSelection() {
 
 const packageLabels: Record<Selection['package'], string> = {
   single: 'Jednotná cena',
-  'moto-basic': 'Moto Základ · 13 hodin jízd',
-  'moto-confidence': 'Moto Jistota · 20 hodin jízd',
+  'moto-basic': 'Moto Rozšíření · 13 hodin jízd',
+  'moto-confidence': 'Moto Začínáme · 20 hodin jízd',
   supplement: 'Doplňovací zkouška · 4 hodiny jízd',
 };
 const motoPackageCopy: Record<
@@ -78,20 +78,20 @@ const motoPackageCopy: Record<
 > = {
   single: { title: 'Jednotná cena', price: '', benefits: [] },
   'moto-basic': {
-    title: 'MOTO ZÁKLAD',
+    title: 'MOTO ROZŠÍŘENÍ',
     price: money(courseRates.motoBasic),
     benefits: [
-      'Zákonný rozsah výcviku 13 hodin jízd.',
-      'Vhodné pro ty, kteří už mají zkušenosti na motorce.',
+      '13 hodin jízd.',
+      'Pro držitele řidičského oprávnění.',
       'Vhodné na procvičení základů ovládání motorky a cvičiště ke zkoušce.',
     ],
   },
   'moto-confidence': {
-    title: 'MOTO JISTOTA',
+    title: 'MOTO ZAČÍNÁME',
     price: money(courseRates.motoConfidence),
     recommended: true,
     benefits: [
-      'Rozsah nad rámec zákona 20 hodin jízd.',
+      '20 hodin jízd pro první řidičské oprávnění.',
       'Vhodné pro úplné začátečníky na motorce.',
       'Více času na ovládání motorky, bezpečnost a sebevědomí před zkouškou.',
     ],
@@ -107,7 +107,7 @@ const motoPackageCopy: Record<
   },
 };
 const firstLicenceCopy = {
-  title: 'MOTO JISTOTA prvořidičák',
+  title: 'MOTO ZAČÍNÁME prvořidičák',
   price: money(courseRates.motoConfidence),
   recommended: true,
   benefits: [
@@ -466,6 +466,7 @@ async function updateQuote(retry = false) {
     course !== 'kondicni' && !licenceReturn;
   document.querySelector<HTMLElement>('#licence-return-documents')!.hidden = !licenceReturn;
   document.querySelector<HTMLElement>('#licence-return-ride-note')!.hidden = !licenceReturn;
+  document.querySelector('#blocks-label')!.textContent = licenceReturn ? 'Počet 90minutových bloků navíc' : 'Počet 90minutových bloků';
   const blocks = field('drivingBlocks') as HTMLSelectElement;
   const zero = blocks.options[0]!;
   zero.hidden = zero.disabled = !licenceReturn;
@@ -516,7 +517,7 @@ async function updateQuote(retry = false) {
           ? ['supplement']
           : selection.heldLicences.length === 0
             ? ['moto-confidence']
-            : ['moto-basic', 'moto-confidence'];
+            : ['moto-basic'];
       const selected = options.value;
       options.replaceChildren(...allowed.map((value) => new Option(packageLabels[value], value)));
       options.value = allowed.includes(selected as Selection['package'])
@@ -531,7 +532,7 @@ async function updateQuote(retry = false) {
       course === 'kondicni'
         ? `${selection.drivingBlocks} × 90 minut (${(selection.drivingBlocks ?? 1) * 2} vyučovacích hodin). ${money(drivingBlockPrice / 2)} / 45 minut. Termíny jízd domluvíme zvlášť.`
         : licenceReturn
-          ? `Administrativní poplatek: ${money(result.baseAmount)} za zpracování a přijetí žádosti a zařazení do pořadníku zkouškového seznamu.${addonsNote} Autoškola si vyhrazuje právo požadovat kondiční jízdy a určuje jejich potřebný počet. Jízdy se hradí samostatně.`
+          ? `Vrácení oprávnění: ${money(result.baseAmount)} včetně žádosti, zařazení do pořadníku zkoušek a 4 povinných hodin jízd.${addonsNote}`
           : `Kurz: ${money(result.baseAmount)}.${addonsNote} Samostatně: organizace zkoušky ${money(result.schoolFee)}, úřední poplatek za první zkoušku ${money(result.authorityFee)}.${result.extraTheoryHours ? ' Součástí jsou také 2 hodiny teorie navíc.' : ''}`;
     next.disabled = false;
   } catch {

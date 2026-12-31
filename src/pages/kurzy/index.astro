@@ -3,7 +3,7 @@ export const prerender = true;
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import FinalCta from '../../components/FinalCta.astro';
-import { branches, courses, availableAt, displayPrice, money, prices } from '../../lib/catalog';
+import { branches, courses, availableAt, displayPrice, money } from '../../lib/catalog';
 import { motoInterestAnnouncement } from '../../lib/moto-interest-copy';
 import { motoPriceNote } from '../../lib/moto-landing';
 import automaticScala from '../../assets/courses/b-automatic-scala.png';
@@ -110,11 +110,10 @@ const courseIcons = {
             const branchPrices = Object.fromEntries(
               availableBranches.map((branch) => [
                 branch.id,
-                course.id === 'a1' ? prices.motoConfidence : displayPrice(course, branch.id),
+                displayPrice(course, branch.id),
               ]),
             );
-            const price =
-              course.id === 'a1' ? prices.motoConfidence : displayPrice(course, 'strizkov');
+            const price = displayPrice(course, 'strizkov');
             return (
               <article
                 class="course-tile"
@@ -166,7 +165,7 @@ const courseIcons = {
                   <small class="price-branch">
                     Střížkov
                     {course.category === 'moto'
-                      ? ` · ${course.id === 'a1' ? 'Moto Jistota' : 'Moto Základ'}`
+                      ? ` · Moto Rozšíření`
                       : ''}
                   </small>
                 </div>
@@ -264,7 +263,7 @@ const courseIcons = {
                   ? 'Statenice'
                   : 'Střížkov') +
               (tile.dataset.category === 'moto'
-                ? ` · ${tile.dataset.courseId === 'a1' ? 'Moto Jistota' : 'Moto Základ'}`
+                ? ` · Moto Rozšíření`
                 : '');
         }
         const order = tile.querySelector<HTMLButtonElement>('[data-order]');

@@ -28,30 +28,24 @@ const priceRows = [
   { name: 'BA-L17', variant: 'automat · kód 78', price: automatic, slug: 'l17' },
   {
     name: 'Vrácení řidičského oprávnění',
-    variant: `administrativní poplatek · kondiční jízdy zvlášť ${money(drivingBlockPrice)} / 90 min`,
+    variant: 'včetně 4 hodin jízd',
     price: [licenceReturnPrice, licenceReturnPrice, licenceReturnPrice],
     slug: 'vraceni-ridicskeho-opravneni',
   },
-  ...(['AM', 'A2', 'A'] as const).flatMap((group) => [
+  ...(['AM', 'A1', 'A2', 'A'] as const).flatMap((group) => [
     {
       name: `Skupina ${group}`,
-      variant: 'Moto Základ',
+      variant: 'Moto Rozšíření',
       price: [prices.motoBasic, null, null],
       slug: `ridicak-skupina-${group.toLowerCase()}`,
     },
     {
       name: `Skupina ${group}`,
-      variant: 'Moto Jistota',
+      variant: 'Moto Začínáme',
       price: [prices.motoConfidence, null, null],
       slug: `ridicak-skupina-${group.toLowerCase()}`,
     },
   ]),
-  {
-    name: 'Skupina A1',
-    variant: 'Moto Jistota',
-    price: [prices.motoConfidence, null, null],
-    slug: 'ridicak-skupina-a1',
-  },
   {
     name: 'Rozšíření A2 / A',
     variant: 'doplňovací zkouška při splnění podmínek',
@@ -143,8 +137,7 @@ const priceRows = [
           <img src="/icons/ui/blue-classroom-outline.webp" alt="" width="192" height="192" />
           <span
             ><strong>Vrácení řidičského oprávnění</strong><small
-              >Administrativní poplatek {money(licenceReturnPrice)}. Potřebný počet kondičních jízd
-              určuje autoškola.</small
+              >{money(licenceReturnPrice)} včetně 4 povinných hodin jízd.</small
             ></span
           >
         </button>
@@ -194,11 +187,11 @@ const priceRows = [
         {licenceReturnDrivingConditions}
       </p>
       <label
-        >Počet 90minutových bloků
+        ><span id="pricing-blocks-label">Počet 90minutových bloků</span>
         <select id="pricing-driving-blocks">
           <option value="">Vyberte počet jízd</option>
           <option value="0" hidden disabled
-            >Počet jízd určí autoškola – zatím bez úhrady jízd</option
+            >Pouze 4 hodiny v ceně · bez jízd navíc</option
           >
           {
             Array.from({ length: 20 }, (_, i) => i + 1).map((n) => (
@@ -287,7 +280,7 @@ const priceRows = [
 
     <fieldset class="question next-question offer-picker" id="package-question" hidden>
       <legend>Vyberte si moto balíček</legend><p class="picker-intro">
-        Obě varianty vás připraví na zkoušku. Jistota přidává více času pro klidnější výcvik.
+        Varianta závisí na tom, zda už máte řidičské oprávnění.
       </p><div class="choice-grid compact marketing-choices package-choices">
         <button
           type="button"
@@ -297,15 +290,15 @@ const priceRows = [
         >
           <span class="recommendation">Doporučujeme</span><span class="choice-kicker"
             >Více prostoru na jistotu</span
-          ><strong>Moto Jistota</strong><span class="choice-copy"
-            >20 hodin jízd pro důkladnější nácvik a větší klid před zkouškou.</span
+          ><strong>Moto Začínáme</strong><span class="choice-copy"
+            >20 hodin jízd pro první řidičské oprávnění.</span
           ><span class="choice-price">{money(prices.motoConfidence)}*</span><small
             >* bez poplatků za zkoušku</small
           >
         </button>
         <button type="button" data-package="moto-basic" aria-pressed="false">
-          <span class="choice-kicker">Úspornější rozsah</span><strong>Moto Základ</strong><span
-            class="choice-copy">13 hodin jízd pro žadatele, kteří potřebují kratší výcvik.</span
+          <span class="choice-kicker">Úspornější rozsah</span><strong>Moto Rozšíření</strong><span
+            class="choice-copy">13 hodin jízd pro držitele řidičského oprávnění.</span
           ><span class="choice-price">{money(prices.motoBasic)}*</span><small
             >* bez poplatků za zkoušku</small
           >

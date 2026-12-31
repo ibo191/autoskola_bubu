@@ -679,7 +679,7 @@ export function adminEnrollmentEmail(input: {
   if (input.action === 'attend') {
     if (input.course === 'vraceni') {
       const subject = 'Potvrzení zápisu k přezkoušení – Autoškola BuBu';
-      const text = `Dobrý den, děkujeme za návštěvu. Další postup a termín přezkoušení s vámi domluvíme podle dohody ze zápisu. ${licenceReturnFeeDescription} ${licenceReturnDrivingConditions}`;
+      const text = `Dobrý den, děkujeme za návštěvu. Další postup a termín přezkoušení s vámi domluvíme podle dohody ze zápisu. Rozsah jízd a cenu najdete v potvrzení své objednávky.`;
       return {
         ...base,
         eventType: 'enrollment_welcome',
@@ -728,7 +728,7 @@ export function adminEnrollmentEmail(input: {
     const paragraphs = [
       'právě jste se zapsal/a do Autoškoly BuBu. Posíláme Vám několik organizačních informací, aby vše od začátku probíhalo hladce.',
       'Přednášky si naplánujte v aplikaci Moje Autoškola. Přihlaste se údaji, které Vám byly vygenerovány a zaslány ze systému.',
-      'Z přednášky se můžete odhlásit nejpozději 24 hodin před jejím začátkem. Myslete na to prosím při plánování. Pokud jste se nestihli odhlásit, pošlete omluvenku na info@autoskolabubu.cz.',
+      'Z přednášky se bez poplatku odhlaste více než 24 hodin před jejím začátkem. Za pozdější omluvu nebo neúčast bez omluvy se účtuje 400 Kč za blok. Myslete na to prosím při plánování. Pokud jste se nestihli odhlásit, pošlete omluvenku na info@autoskolabubu.cz.',
       'Na třetí přednášce budete psát připouštěcí test do provozu, proto je důležité začít s přípravou co nejdříve. K eTestům se dostanete také prostřednictvím aplikace Moje Autoškola. Doporučujeme si aplikaci eTesty stáhnout přímo do mobilu a otázky pravidelně procvičovat.',
       'Doporučujeme se předem dobře seznámit zejména s dopravními značkami a dopravními situacemi. Připouštěcí test bude rovněž probíhat prostřednictvím eTestů. Pokud test napoprvé nezvládnete, budete mít možnost přijít si jej opravit.',
       'Instruktor pro praktické jízdy Vám bude přidělen po úspěšném absolvování připouštěcího testu do provozu. Následně si s ním budete moci začít plánovat své jízdy.',

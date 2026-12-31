@@ -110,7 +110,7 @@ function calculateQuote(input: unknown, allowPausedMoto: boolean): Quote {
   if (s.course === 'vraceni' && s.drivingBlocks) {
     selectedAddons.push({
       id: 'licence-return-driving',
-      title: 'Přípravné jízdy (90 minut)',
+      title: 'Jízdy nad rámec 4 hodin v ceně (90 minut)',
       quantity: s.drivingBlocks,
       unitPrice: drivingBlockPrice,
       total: s.drivingBlocks * drivingBlockPrice,
@@ -185,10 +185,6 @@ function calculateQuote(input: unknown, allowPausedMoto: boolean): Quote {
       code: 'CONTACT_REQUIRED',
       message: 'Zvolenou nebo vyšší motocyklovou skupinu už držíte. Správný postup ověří Střížkov.',
     };
-  if (s.course === 'a1') {
-    if (s.package !== 'moto-confidence') return choose(['moto-confidence']);
-    return result(prices.motoConfidence, 'standard', 2);
-  }
   const direct =
     (heldMoto === 'A1' && s.course === 'a2') || (heldMoto === 'A2' && s.course === 'a');
   if (direct && (!s.holdingPeriod || ['unknown', 'exactly-two'].includes(s.holdingPeriod)))
@@ -201,7 +197,6 @@ function calculateQuote(input: unknown, allowPausedMoto: boolean): Quote {
     if (s.package !== 'supplement') return choose(['supplement']);
     return result(prices.supplement, 'supplement');
   }
-  if (!['moto-basic', 'moto-confidence'].includes(s.package))
-    return choose(['moto-basic', 'moto-confidence']);
-  return result(s.package === 'moto-basic' ? prices.motoBasic : prices.motoConfidence, 'extension');
+  if (s.package !== 'moto-basic') return choose(['moto-basic']);
+  return result(prices.motoBasic, 'extension');
 }

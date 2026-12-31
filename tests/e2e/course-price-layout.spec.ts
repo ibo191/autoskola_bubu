@@ -9,10 +9,10 @@ test('price page shows the Prague banner, styles editable steps, and lists every
   const table = page
     .getByRole('region', { name: 'Tabulka cen kurzů podle pobočky' })
     .getByRole('table');
-  await expect(table.locator('tbody tr')).toHaveCount(17);
-  await expect(table.getByRole('row', { name: /Skupina B manuál/ })).toContainText('20 000 Kč');
-  await expect(table.getByRole('row', { name: /Skupina A1 Moto Jistota/ })).toContainText(
-    '31 900 Kč',
+  await expect(table.locator('tbody tr')).toHaveCount(18);
+  await expect(table.getByRole('row', { name: /Skupina B manuál/ })).toContainText('22 500 Kč');
+  await expect(table.getByRole('row', { name: /Skupina A1 Moto Začínáme/ })).toContainText(
+    '34 900 Kč',
   );
   await page.locator('[data-category="auto"]').click();
   await page.locator('#branch-question [data-branch="strizkov"]').click();
@@ -32,17 +32,17 @@ test('course overview defaults to Střížkov and follows selected branch into o
   const b = page.locator('.course-tile[data-course-id="b"]');
   await expect(b.locator('.tile-meta span')).toHaveText('25 900 Kč*');
   await page.locator('[data-course-branch="kladno"]').click();
-  await expect(b.locator('.tile-meta span')).toHaveText('20 000 Kč*');
+  await expect(b.locator('.tile-meta span')).toHaveText('22 500 Kč*');
   await expect(b.locator('.price-branch')).toHaveText('Kladno');
   await expect(page.locator('.course-tile[data-course-id="b-automat"]')).toBeHidden();
   await b.locator('[data-order]').click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.locator('[name="branch"]')).toHaveValue('kladno');
-  await expect(dialog.locator('#quote-amount')).toHaveText('20 000 Kč');
+  await expect(dialog.locator('#quote-amount')).toHaveText('22 500 Kč');
   await dialog.getByRole('button', { name: 'Zavřít objednávku' }).click();
   await page.locator('[data-course-branch="strizkov"]').click();
   await expect(page.locator('.course-tile[data-course-id="a1"] .tile-meta span')).toHaveText(
-    '31 900 Kč*',
+    '24 900 Kč*',
   );
   await expect(page.locator('.course-tile .tile-meta span').filter({ hasText: 'od ' })).toHaveCount(
     0,

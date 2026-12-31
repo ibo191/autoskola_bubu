@@ -96,8 +96,9 @@ export function categoryBEnrollmentGuide(origin: string, coursePriceCzk?: number
     {
       title: 'Omlouvání přednášek a jízd',
       paragraphs: [
-        'Z přednášky se odhlaste nejpozději 24 hodin před začátkem. Pokud rezervaci nemůžete zrušit v systému, napište nám co nejdříve důvod na info@autoskolabubu.cz.',
-        'Jízdy omlouvejte přímo u instruktora nejméně 24 hodin předem. Při náhlé nemoci se ozvěte hned. Podle VOP může autoškola účtovat 400 Kč za každou hodinu omluvenou méně než 24 hodin předem a 700 Kč za neomluvenou hodinu. Nečekané situace posuzujeme individuálně.',
+        'Z přednášky se odhlaste více než 24 hodin před začátkem. Při pozdější omluvě nebo neúčasti bez omluvy je storno 400 Kč za blok. Pokud rezervaci nemůžete zrušit v systému, napište nám co nejdříve důvod na info@autoskolabubu.cz.',
+        'Jízdy omlouvejte přímo u instruktora více než 24 hodin předem. Při omluvě 24 hodin nebo méně před jízdou činí storno 400 Kč za 45 minut nebo 800 Kč za 90 minut. Bez omluvy je to 800 Kč za 45 minut nebo 1 600 Kč za 90 minut. Zrušený termín nahradíme.',
+        'Při omluvě méně než 48 hodin před zkouškou činí storno 1 000 Kč. Pokud jste se o termínu dozvěděli 60 hodin nebo méně před zkouškou, za pozdní omluvu neplatíte. Za neúčast bez omluvy nebo neabsolvování zkoušky kvůli pochybení na vaší straně činí pokuta 2 000 Kč.',
       ],
       links: [
         ['Napsat autoškole', 'mailto:info@autoskolabubu.cz'],

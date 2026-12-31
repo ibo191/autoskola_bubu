@@ -9,19 +9,19 @@ test('licence return prices the admin fee and prepaid rides and reaches the enro
   await page.locator('#branch-question [data-branch="statenice"]').click();
   await page.locator('#transmission-question [data-transmission="manual"]').click();
   await expect(page.locator('#pricing-return-ride-note')).toContainText(
-    'Jejich potřebný počet určuje autoškola',
+    '4 hodiny jízd před zkouškou',
   );
   await page.locator('#pricing-driving-blocks').selectOption('0');
-  await expect(page.locator('#offer-price')).toHaveText('7 000 Kč');
+  await expect(page.locator('#offer-price')).toHaveText('8 500 Kč');
   await page.locator('#wizard-path button').filter({ hasText: 'Počet jízd' }).click();
   await page.locator('#pricing-driving-blocks').selectOption('4');
-  await expect(page.locator('#offer-price')).toHaveText('13 400 Kč');
+  await expect(page.locator('#offer-price')).toHaveText('14 900 Kč');
   await page.locator('.offer-card [data-order]').click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.locator('[name="course"]')).toHaveValue('vraceni');
   await expect(dialog.locator('[name="drivingBlocks"]')).toHaveValue('4');
   await expect(dialog.locator('#licence-return-documents')).toContainText('evidenční karty řidiče');
-  await expect(dialog.locator('#quote-amount')).toHaveText('13 400 Kč');
+  await expect(dialog.locator('#quote-amount')).toHaveText('14 900 Kč');
   await dialog.locator('#order-next').click();
   await dialog.locator('[name="firstName"]').fill('Test');
   await dialog.locator('[name="lastName"]').fill('Student');
@@ -37,7 +37,7 @@ test('licence return prices the admin fee and prepaid rides and reaches the enro
   await expect(dialog.locator('#booking-calendar')).toBeVisible();
 });
 
-test('licence return is available in Kladno with the admin fee and school-determined driving requirement', async ({
+test('licence return is available in Kladno with four driving hours included', async ({
   page,
 }) => {
   await page.goto('/cenik#pruvodce');
@@ -45,18 +45,18 @@ test('licence return is available in Kladno with the admin fee and school-determ
   await page.locator('#branch-question [data-branch="kladno"]').click();
   await page.locator('#transmission-question [data-transmission="manual"]').click();
   await page.locator('#pricing-driving-blocks').selectOption('0');
-  await expect(page.locator('#offer-price')).toHaveText('7 000 Kč');
+  await expect(page.locator('#offer-price')).toHaveText('8 500 Kč');
   await expect(page.locator('#offer-price-note')).toContainText(
-    'zařazení do pořadníku zkouškového seznamu',
+    'zařazení do pořadníku zkoušek',
   );
   await page.locator('.offer-card [data-order]').click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.locator('[name="branch"]')).toHaveValue('kladno');
   await expect(dialog.locator('[name="course"]')).toHaveValue('vraceni');
   await expect(dialog.locator('#licence-return-ride-note')).toContainText(
-    'Vyhrazujeme si právo požadovat kondiční jízdy',
+    'Bez těchto jízd nelze službu objednat',
   );
-  await expect(dialog.locator('#quote-amount')).toHaveText('7 000 Kč');
+  await expect(dialog.locator('#quote-amount')).toHaveText('8 500 Kč');
 });
 
 test('car variants retain course, transmission, branch and price in the order dialog', async ({
@@ -126,7 +126,7 @@ test('moto shows price and only preliminary interest; trailer and refresher rema
   await page.locator('#branch-question [data-branch="strizkov"]').click();
   await page.locator('[data-moto-target="a1"]').click();
   await page.locator('[data-licence-status="none"]').click();
-  await expect(page.locator('#offer-price')).toHaveText('31 900 Kč');
+  await expect(page.locator('#offer-price')).toHaveText('34 900 Kč');
   await expect(page.locator('#moto-interest-link')).toBeVisible();
   await expect(page.locator('.offer-card [data-order]')).toBeHidden();
   for (const trailer of ['b96', 'be']) {

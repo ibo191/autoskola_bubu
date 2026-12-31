@@ -44,10 +44,10 @@ test('main content, prices, metadata and visible FAQs work without JavaScript', 
     'Autoškola na motorku Praha – AM, A1, A2, A | BuBu',
   );
   await expect(page.locator('.moto-price-label')).toHaveText([
-    'Orientační cena podle ceníku 2026',
-    'Orientační cena podle ceníku 2026',
+    'Cena pro sezonu 2027',
+    'Cena pro sezonu 2027',
   ]);
-  await expect(page.locator('.moto-price')).toHaveText(['24 900 Kč', '31 900 Kč']);
+  await expect(page.locator('.moto-price')).toHaveText(['24 900 Kč', '34 900 Kč']);
   await page.getByText('Je předběžný zájem závazný?', { exact: true }).click();
   await expect(
     page.getByText(
@@ -91,13 +91,14 @@ test('desktop, tablet and mobile retain preselection, campaign parameters and us
     await expect(form.locator('[name="course"]')).toHaveValue('a2');
     await expect(form.locator('[name="package"][value="moto-basic"]')).toBeChecked();
     await page.locator('[data-moto-package="moto-confidence"]').click();
-    await expect(form.locator('[name="package"][value="moto-confidence"]')).toBeChecked();
+    await expect(form.locator('[name="package"][value="moto-basic"]')).toBeChecked();
+    await expect(form.locator('[name="package"][value="moto-confidence"]')).toBeHidden();
     expect(new URL(page.url()).searchParams.get('utm_source')).toBe('search');
     expect(new URL(page.url()).searchParams.get('zdroj')).toBe('cenik');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
-    const option = form.locator('[data-package-choice="moto-confidence"]');
+    const option = form.locator('[data-package-choice="moto-basic"]');
     const box = await option.boundingBox();
     const radio = await option.locator('input').boundingBox();
     expect(radio!.width).toBeLessThan(25);

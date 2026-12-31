@@ -40,6 +40,10 @@ const locations = branches.map(
     </div>
   </header>
   <div class="wrap" id="cenik">
+    <div class="price-edition">
+      <b>Ceník platný od 1. 1. 2027</b>
+      <a class="text-link" href="/dokumenty/cenik-2027.pdf" download>Stáhnout celý ceník (PDF)</a>
+    </div>
     <div class="filters">
       <div role="group" aria-label="Pobočka">
         {
@@ -95,9 +99,8 @@ const locations = branches.map(
                   </h2>
                   {moto && (
                     <p>
-                      Orientační ceny pro sezonu 2026.{' '}
-                      {motoEnrollmentPaused &&
-                        'Pro sezonu 2027 zatím přijímáme jen předběžný zájem. Ceny ještě nejsou potvrzené.'}
+                      Ceny pro sezonu 2027 jsou potvrzené.{' '}
+                      {motoEnrollmentPaused && 'Zatím přijímáme jen předběžný zájem.'}
                     </p>
                   )}
                   {moto && (
@@ -153,8 +156,8 @@ const locations = branches.map(
                       const basic = key === 'basic';
                       const name = moto
                         ? basic
-                          ? 'Moto Základ'
-                          : 'Moto Jistota'
+                          ? 'Moto Rozšíření'
+                          : 'Moto Začínáme'
                         : trailer
                           ? key === 'be'
                             ? 'Skupina B+E'
@@ -198,7 +201,7 @@ const locations = branches.map(
                                 <ul>
                                   <li>Výuka a praktické jízdy</li>
                                   <li>L17 za stejnou cenu</li>
-                                  <li>Splátky po individuální dohodě</li>
+                                  <li>Možnost úhrady ve třech splátkách</li>
                                 </ul>
                               )}
                               {trailer && (
@@ -209,17 +212,17 @@ const locations = branches.map(
                               {moto && (
                                 <p>
                                   {basic
-                                    ? 'AM, A2, A · 13 hodin jízd'
-                                    : 'AM, A1, A2, A · 20 hodin jízd'}
+                                    ? 'AM, A1, A2, A · 13 hodin jízd pro držitele oprávnění'
+                                    : 'AM, A1, A2, A · 20 hodin jízd pro první řidičák'}
                                   <br />
                                   Bez poplatků za zkoušku.
                                 </p>
                               )}
                               {back && (
                                 <p>
-                                  Administrativní poplatek za zpracování žádosti a zařazení do
-                                  pořadníku zkoušek. Potřebné jízdy určí autoškola a platí se zvlášť
-                                  ({money(drivingBlockPrice)} za 90 minut).
+                                  Zpracování žádosti, zařazení do pořadníku zkoušek a 4 povinné
+                                  hodiny jízd před zkouškou. Další jízdy stojí{' '}
+                                  {money(drivingBlockPrice)} za 90 minut.
                                 </p>
                               )}
                               {id === 'kondicni' && <p>Za 90 minut jízdy (2 × 45 minut)</p>}
@@ -261,7 +264,10 @@ const locations = branches.map(
                       <article data-moto-package="supplement" hidden>
                         <h2>Doplňovací zkouška</h2>
                         <strong>{money(prices.supplement)}</strong>
-                        <p>Bez poplatků za zkoušku.</p>
+                        <p>
+                          V ceně jsou 4 hodiny jízd na cvičišti a v provozu. Poplatky za zkoušku se
+                          hradí zvlášť.
+                        </p>
                         <a class="btn primary action" href="/motorky#predbezny-zajem">
                           {motoEnrollmentPaused ? 'Mám předběžný zájem' : 'Vybrat motorku'} →
                         </a>
@@ -271,8 +277,8 @@ const locations = branches.map(
                   {moto && (
                     <p>
                       <span id="supplement-note">
-                        Rozšíření na A2 nebo A doplňovací zkouškou při splnění podmínek ·{' '}
-                        {money(prices.supplement)}.
+                        Rozšíření na A2 nebo A doplňovací zkouškou včetně 4 hodin jízd na cvičišti a
+                        v provozu · {money(prices.supplement)}.
                       </span>{' '}
                       <a href="/motorky#skupiny">Jak vybrat skupinu?</a>
                     </p>
@@ -315,7 +321,7 @@ const locations = branches.map(
               <tr>
                 <>
                   <th scope="row">{row.label}</th>
-                  <td>{money(row.school)}</td>
+                  <td>{row.school === null ? '—' : money(row.school)}</td>
                   <td>{money(row.authority)}</td>
                 </>
               </tr>
@@ -327,9 +333,7 @@ const locations = branches.map(
         Zdroj úředních poplatků – <a
           href="https://portal.gov.cz/sluzby-vs/zkouska-k-ziskani-ridicskeho-opravneni-S47728"
           >Portál veřejné správy</a
-        >. Kurzovné B a L17 a poplatky školy ověřeny k {
-          new Date(priceSource.checkedAt).toLocaleDateString('cs-CZ')
-        }.
+        >. Ceník autoškoly platí od {new Date(priceSource.checkedAt).toLocaleDateString('cs-CZ')}.
       </p>
     </details>
     <details>
@@ -347,57 +351,129 @@ const locations = branches.map(
         >.
       </p>
     </details>
+    <details id="dalsi-sluzby">
+      <summary>Další výuka, jízdy a školení</summary>
+      <h3>Na všech pobočkách</h3>
+      <table>
+        <tbody>
+          <tr
+            ><th scope="row">Doplňovací výcvik nebo kondiční jízda B, 45 minut</th><td
+              >{money(drivingBlockPrice / 2)}</td
+            ></tr
+          >
+          <tr
+            ><th scope="row">Doplňovací výcvik nebo kondiční jízda B, 90 minut</th><td
+              >{money(drivingBlockPrice)}</td
+            ></tr
+          >
+          <tr><th scope="row">Doplňovací výuka, 1 blok</th><td>{money(400)}</td></tr>
+          <tr
+            ><th scope="row">Celá výuka po 3 neúspěšných písemných zkouškách</th><td
+              >{money(4000)}</td
+            ></tr
+          >
+          <tr><th scope="row">Školení začínajících řidičů</th><td>{money(9500)}</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Manuál nabízíme všude, automat jen na Střížkově. Po třech neúspěšných praktických zkouškách
+        stojí celý výcvik B (28 vyučovacích hodin jízd) v Kladně <b>{money(19600)}</b>, na Střížkově
+        a ve Statenicích <b>{money(21000)}</b>.
+      </p>
+      <h3>Pouze na Střížkově</h3>
+      <table>
+        <tbody>
+          <tr
+            ><th scope="row">Moto, doplňovací výcvik nebo kondiční jízda, 45 minut</th><td
+              >{money(1300)}</td
+            ></tr
+          >
+          <tr
+            ><th scope="row">Moto, doplňovací výcvik nebo kondiční jízda, 90 minut</th><td
+              >{money(2600)}</td
+            ></tr
+          >
+          <tr
+            ><th scope="row">B96 a B+E, doplňovací výcvik nebo kondiční jízda, 45 minut</th><td
+              >{money(1000)}</td
+            ></tr
+          >
+        </tbody>
+      </table>
+      <p>
+        V ceně B96 jsou 4 hodiny jízd se soupravou před zkouškou. Samostatnou zkoušku bez jízd nelze
+        objednat.
+      </p>
+      <h3>Kladno</h3>
+      <p>Kurzy C a C+E připravujeme.</p>
+    </details>
+    <details>
+      <summary>Přestup a ukončení výuky</summary>
+      <p>
+        Za převzetí z jiné autoškoly neúčtujeme samostatný poplatek. Cenu určíme na dotaz podle
+        kurzu, zbývající výuky a potřebných jízd.
+      </p>
+      <p>
+        Žádost o ukončení výuky a výcviku včetně vystavení potvrzení o absolvované výuce a výcviku
+        stojí na všech pobočkách <b>{money(2000)}</b>.
+      </p>
+    </details>
+    <details>
+      <summary>Kurzy a zkoušky pro učitele autoškoly</summary>
+      <table>
+        <tbody>
+          <tr><th scope="row">POP</th><td>{money(30000)}</td></tr>
+          <tr><th scope="row">POT</th><td>{money(30000)}</td></tr>
+          <tr><th scope="row">POÚ</th><td>{money(40000)}</td></tr>
+          <tr
+            ><th scope="row">Zkouška k získání profesního osvědčení učitele</th><td
+              >{money(1200)}</td
+            ></tr
+          >
+          <tr><th scope="row">Opravná ústní zkouška učitele</th><td>{money(1200)}</td></tr>
+          <tr><th scope="row">Opravná zkouška z jízdy učitele</th><td>{money(1200)}</td></tr>
+        </tbody>
+      </table>
+    </details>
     <details id="storno">
       <summary>Storno výuky, jízd a zkoušek</summary>
       <h3>Výuka a jízdy</h3>
       <p>
-        Omluvte se alespoň 24 hodin předem. Pokud hodina neproběhne vaší vinou, můžeme účtovat
-        následující částky.
+        Při omluvě více než 24 hodin předem je storno zdarma. Při pozdější omluvě nebo neúčasti
+        platí na všech pobočkách tyto částky.
       </p>
       <table>
-        <thead>
-          <tr>
-            <th>Omluva</th>
-            <th>45 min</th>
-            <th>90 min</th>
-          </tr>
-        </thead>
+        <thead
+          ><tr
+            ><th scope="col">Rozsah</th><th scope="col">24 hodin a méně</th><th scope="col"
+              >Bez omluvy</th
+            ></tr
+          ></thead
+        >
         <tbody>
-          {
-            [
-              ['Alespoň 24 h předem', 0],
-              ['Méně než 24 h předem', 400],
-              ['Bez omluvy', 700],
-            ].map(([label, rate]) => (
-              <tr>
-                <th scope="row">{label}</th>
-                <td>{money(Number(rate))}</td>
-                <td>{money(Number(rate) * 2)}</td>
-              </tr>
-            ))
-          }
+          <tr><th scope="row">Jízda 45 min</th><td>{money(400)}</td><td>{money(800)}</td></tr>
+          <tr><th scope="row">Jízda 90 min</th><td>{money(800)}</td><td>{money(1600)}</td></tr>
+          <tr><th scope="row">Výuka, 1 blok</th><td>{money(400)}</td><td>{money(400)}</td></tr>
         </tbody>
       </table>
-      <p>Hodinu nahradíme. Zrušený termín se do výcviku nezapočítá.</p>
+      <p>
+        Zrušený termín se nezapočítá do výcviku. Poskytneme náhradní termín. Po individuálním
+        posouzení můžeme pokutu snížit. Na snížení není nárok.
+      </p>
       <h3>První a opravná zkouška</h3>
       <p>
-        Omluvte se nejpozději 3 dny před zkouškou instruktorovi nebo vedení autoškoly telefonicky,
-        SMS či e-mailem.
+        Omluvte se instruktorovi nebo vedení autoškoly telefonicky, SMS či e-mailem. Při omluvě méně
+        než 48 hodin před zkouškou je storno <b>{money(1000)}</b>. Pokud jste se o termínu dozvěděli
+        60 hodin nebo méně před začátkem, za pozdní omluvu neplatíte.
       </p>
       <p>
-        Při pozdější omluvě činí storno plný poplatek autoškole za daný termín. Při neúčasti bez
-        omluvy nebo při chybějících či neplatných dokladech platí smluvní pokuta ve stejné výši.
+        Za neúčast bez omluvy nebo neabsolvování zkoušky kvůli pochybení žadatele činí smluvní
+        pokuta <b>{money(2000)}</b>. Při nepředvídatelných okolnostech můžeme storno snížit nebo
+        prominout.
       </p>
       <p>
-        <b>
-          První termín {money(fees.schoolOrganization)} · Opravný termín podle opakované části v tabulce
-          poplatků výše.
-        </b>
-      </p>
-      <p>
-        Při nepředvídatelných okolnostech můžeme storno individuálně snížit nebo prominout. <a
-          href="/obchodni-podminky">Úplné obchodní podmínky</a
-        >
+        Stejné poplatky škole za zkoušky i smluvní pokuty platí pro skupiny A, B, B96 a B+E. <a
+          href="/obchodni-podminky">Úplné obchodní podmínky</a>
       </p>
     </details>
     <PricingGuide />
@@ -546,6 +622,18 @@ const locations = branches.map(
   :global(html:not(.js)) #cenik .fallback {
     display: block;
     margin-top: 24px;
+  }
+  .price-edition {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px 16px;
+    margin-bottom: 18px;
+    color: var(--ink);
+  }
+  details th {
+    overflow-wrap: anywhere;
   }
   #poplatky-za-zkousky {
     scroll-margin-top: 100px;

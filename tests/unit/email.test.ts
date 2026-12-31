@@ -204,7 +204,7 @@ test('admin enrollment actions produce distinct customer emails without duplicat
   );
   assert.match(welcome.text, /před zkouškou ještě něco procvičit, můžete si dokoupit další jízdy/);
   assert.match(welcome.text, /zdravovědu/);
-  assert.match(welcome.text, /nejpozději 24 hodin/);
+  assert.match(welcome.text, /více než 24 hodin/);
   assert.match(welcome.text, /info@autoskolabubu\.cz/);
   for (const content of [welcome.text, welcome.html ?? '']) {
     assert.match(content, /Moje Autoškola najdete online studovnu s výukovými materiály/);

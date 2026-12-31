@@ -226,6 +226,7 @@ function render() {
     : '';
   show('#pricing-return-ride-note', state.category === 'vraceni');
   const drivingBlocks = $<HTMLSelectElement>('#pricing-driving-blocks');
+  $('#pricing-blocks-label').textContent = state.category === 'vraceni' ? 'Počet 90minutových bloků navíc' : 'Počet 90minutových bloků';
   const noRides = drivingBlocks.querySelector<HTMLOptionElement>('option[value="0"]')!;
   noRides.hidden = noRides.disabled = state.category !== 'vraceni';
   if (active === 'drivingBlocks')
@@ -312,7 +313,7 @@ async function requestQuote() {
     package:
       state.category === 'moto'
         ? state.package ||
-          (state.licenceStatus === 'none' || state.motoTarget === 'a1'
+          (state.licenceStatus === 'none'
             ? 'moto-confidence'
             : 'single')
         : 'single',
@@ -389,7 +390,7 @@ function showOffer(selection: Record<string, unknown>, result: Extract<Quote, { 
   $('#offer-price-note').textContent = refresher
     ? `Celková cena vybraných kondičních jízd. ${money(drivingBlockPrice / 2)} / 45 minut. Jezdíme v 90minutových blocích.`
     : licenceReturn
-      ? `Administrativní poplatek ${money(result.baseAmount)} za zpracování a přijetí žádosti a zařazení do pořadníku zkouškového seznamu${result.addonsAmount ? ` + předem vybrané kondiční jízdy ${money(result.addonsAmount)}` : ''}. Autoškola si vyhrazuje právo požadovat kondiční jízdy a určuje jejich potřebný počet. Jízdy se hradí samostatně.`
+      ? `V ceně ${money(result.baseAmount)} je zpracování žádosti, zařazení do pořadníku zkoušek a 4 povinné hodiny jízd.${result.addonsAmount ? ' Jízdy navíc: ' + money(result.addonsAmount) + '.' : ''}`
       : moto
         ? `${$('#offer-price-note').dataset.motoPriceNote} Předběžný zájem je otevřený.`
         : 'Cena odpovídá zvolené pobočce a variantě kurzu. * Nezahrnuje poplatky za zkoušku.';
@@ -398,14 +399,14 @@ function showOffer(selection: Record<string, unknown>, result: Extract<Quote, { 
     ? `${state.drivingBlocks} × 90 minut · ${state.drivingBlocks * 2} vyučovacích hodin · ${state.transmission === 'automatic' ? 'automat' : 'manuál'}`
     : licenceReturn
       ? state.drivingBlocks
-        ? `${state.drivingBlocks} × 90 minut přípravných jízd`
-        : 'Počet kondičních jízd určí autoškola'
+        ? `${state.drivingBlocks} × 90 minut navíc`
+        : '4 hodiny jízd v ceně'
       : moto
         ? result.training === 'supplement'
           ? 'Doplňovací zkouška · 4 hodiny jízd'
           : result.package === 'moto-basic'
-            ? 'Moto Základ · 13 hodin jízd'
-            : 'Moto Jistota · 20 hodin jízd'
+            ? 'Moto Rozšíření · 13 hodin jízd'
+            : 'Moto Začínáme · 20 hodin jízd'
         : state.category === 'auto'
           ? `${state.mode === 'l17' ? 'L17' : 'Klasický kurz'} · ${state.transmission === 'automatic' ? 'automat · kód 78' : 'manuál'}`
           : 'Rozšíření oprávnění';

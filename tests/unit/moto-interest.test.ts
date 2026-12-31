@@ -27,7 +27,7 @@ test('preliminary interest requires explicit notification consent and normalizes
   assert.equal(motoInterestSchema.safeParse({ ...base, website: 'spam' }).success, false);
   assert.equal(motoInterestSchema.safeParse({ ...base, course: 'b' }).success, false);
   assert.equal(motoInterestSchema.safeParse({ ...base, licenceStatus: 'none' }).success, false);
-  assert.equal(motoInterestSchema.safeParse({ ...base, course: 'a1', package: 'moto-basic' }).success, false);
+  assert.equal(motoInterestSchema.safeParse({ ...base, course: 'a1', package: 'moto-basic' }).success, true);
   assert.equal(motoInterestSchema.safeParse({ ...base, licenceStatus: 'none', heldLicences: [], package: 'moto-basic' }).success, false);
 });
 

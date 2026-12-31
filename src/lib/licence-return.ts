@@ -8,6 +8,6 @@ export const licenceReturnDocuments = [
   'Případně rozhodnutí nebo jiný dokument potvrzující ukončení zákazu řízení.',
 ] as const;
 export const licenceReturnFeeDescription =
-  `Částka ${money(licenceReturnPrice)} je pouze administrativní poplatek za zpracování a přijetí žádosti a zařazení do pořadníku zkouškového seznamu. Kondiční jízdy nejsou v této ceně zahrnuty.`;
+  `Cena ${money(licenceReturnPrice)} zahrnuje zpracování žádosti, zařazení do pořadníku zkoušek a 4 hodiny jízd před zkouškou.`;
 export const licenceReturnDrivingConditions =
-  'Vyhrazujeme si právo požadovat kondiční jízdy. Jejich potřebný počet určuje autoškola podle připravenosti žadatele. Tyto jízdy se hradí samostatně.';
+  'Bez těchto jízd nelze službu objednat. Platíte zvlášť pouze za jízdy nad rámec těchto 4 hodin.';

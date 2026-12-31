@@ -32,10 +32,6 @@ export const motoInterestSchema = z
       ctx.addIssue({ code: 'custom', path: ['heldLicences'], message: 'Zkontrolujte držená oprávnění.' });
       return;
     }
-    if (value.course === 'a1' && value.package !== 'moto-confidence') {
-      ctx.addIssue({ code: 'custom', path: ['package'], message: 'Pro A1 nabízíme Moto Jistota.' });
-      return;
-    }
     const result = quoteForDisplay({
       course: value.course,
       branch: 'strizkov',

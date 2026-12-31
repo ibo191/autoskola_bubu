@@ -11,6 +11,7 @@ import {
   branches,
   availableAt,
   displayPrice,
+  prices,
   carVariants,
   money,
   type Course,
@@ -73,7 +74,7 @@ const details = {
   a1: [
     'Skupina A1 pro lehkou motorku.',
     'Motocyklový kurz s důrazem na ovládání stroje, cvičiště a jistotu v provozu.',
-    'Pokud je A1 váš první řidičák, nabídneme Moto Jistotu prvořidičák s rozšířenou teoretickou přípravou.',
+    'Pokud je A1 váš první řidičák, nabídneme Moto Začínáme s rozšířenou teoretickou přípravou.',
   ],
   a2: [
     'Skupina A2 jako další krok na motorce.',
@@ -148,7 +149,7 @@ const checklist =
   course.category === 'moto'
     ? [
         'Výcvik na pobočce Praha 8 – Střížkov.',
-        'Balíček Moto Základ nebo Moto Jistota podle zkušeností.',
+        'Balíček Moto Rozšíření pro držitele oprávnění stojí ${money(prices.motoBasic)}. Moto Začínáme pro první řidičák stojí ${money(prices.motoConfidence)}. Poplatky za zkoušku se hradí zvlášť.',
         'Cvičiště, ovládání motorky a příprava na zkoušku.',
         'Trpělivý přístup od prvních metrů.',
       ]
@@ -453,7 +454,7 @@ const faqSchema = {
                   </strong>
                   <p>
                     {course.category === 'moto'
-                      ? `${motoPriceNote} Moto Základ nebo Moto Jistota podle vašich zkušeností.`
+                      ? `${motoPriceNote} Moto Rozšíření pro držitele oprávnění stojí ${money(prices.motoBasic)}. Moto Začínáme pro první řidičák stojí ${money(prices.motoConfidence)}. Poplatky za zkoušku se hradí zvlášť.`
                       : 'Cena kurzu nezahrnuje poplatky za zkoušku.'}
                   </p>
                   {isMoto && motoEnrollmentPaused ? (

@@ -6,7 +6,6 @@ import {
   branches,
   drivingBlockPrice,
   getCourse,
-  licenceReturnPrice,
   money,
 } from '../../lib/catalog';
 import {
@@ -43,12 +42,11 @@ const bookingBranches = branches.filter((branch) => availableAt(course, branch.i
   </section>
   <section class="section">
     <div class="container content">
-      <h2>Administrativní poplatek a kondiční jízdy</h2>
-      <p><strong>{money(licenceReturnPrice)} – administrativní poplatek</strong></p>
+      <h2>Cena včetně 4 hodin jízd</h2>
       <p>{licenceReturnFeeDescription}</p>
       <p>{licenceReturnDrivingConditions}</p>
       <p>
-        Kondiční jízdy stojí <strong>{money(drivingBlockPrice)} za 90 minut</strong> (2 × 45 minut).
+        Jízdy nad tento rozsah stojí <strong>{money(drivingBlockPrice)} za 90 minut</strong> (2 × 45 minut).
       </p>
       <h2 id="doklady">Doklady k přijetí do autoškoly</h2>
       <p>

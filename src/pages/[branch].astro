@@ -55,7 +55,7 @@ const strizkovFaq = [
   },
   {
     q: 'Kolik stojí řidičák skupiny B na Střížkově?',
-    a: `Cena kurzu skupiny B je ${money(branch.bPrice)} za výuku a výcvik v autoškole. Za první zkoušku se zvlášť hradí ${money(fees.schoolOrganization)} autoškole a ${money(fees.authorityFirstExam)} úřadu. Při opakování se poplatky liší podle části zkoušky. ${examFeeRows.slice(1).map(({ label, school, authority }) => `${label}: ${money(school)} autoškole a ${money(authority)} úřadu.`).join(' ')}`,
+    a: `Cena kurzu skupiny B je ${money(branch.bPrice)} za výuku a výcvik v autoškole. Za první zkoušku se zvlášť hradí ${money(fees.schoolOrganization)} autoškole a ${money(fees.authorityFirstExam)} úřadu. Při opakování se poplatky liší podle části zkoušky. ${examFeeRows.slice(1).map(({ label, school, authority }) => `${label}: ${school === null ? '' : money(school) + ' autoškole a '}${money(authority)} úřadu.`).join(' ')}`,
   },
   {
     q: 'Pro koho je pobočka Střížkov vhodná?',

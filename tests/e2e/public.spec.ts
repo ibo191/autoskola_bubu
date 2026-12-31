@@ -7,7 +7,7 @@ test('Kladno explains online enrollment and preselects B or L17 without appointm
   await expect(
     page.getByRole('heading', { name: 'Autoškola Kladno. Řidičák bez stresu.' }),
   ).toBeVisible();
-  await expect(page.locator('.kladno-hero-offer')).toContainText('20 000 Kč');
+  await expect(page.locator('.kladno-hero-offer')).toContainText('22 500 Kč');
   await expect(page.locator('.kladno-hero-offer')).toContainText('L17');
   await expect(page.locator('.local-trust')).toContainText('Přihlášení online');
   await expect(page.locator('#faq')).toContainText('Na osobní zápis se v Kladně nyní nedochází.');
@@ -56,7 +56,7 @@ test('B pricing asks for transmission and L17, with manual only outside Prague',
   await expect(page.getByRole('button', { name: /Automat/ })).toBeDisabled();
   await page.getByRole('button', { name: 'Manuál', exact: true }).click();
   await page.getByRole('button', { name: /Kurz skupiny B/ }).click();
-  await expect(page.locator('#offer-price')).toHaveText('20 000 Kč');
+  await expect(page.locator('#offer-price')).toHaveText('22 500 Kč');
   await expect(page.locator('#offer-variant')).toHaveText('Klasický kurz · manuál');
   await expect(page.locator('.offer-price')).toContainText('Nezahrnuje poplatky za zkoušku.');
 });
@@ -231,9 +231,9 @@ test('Dialog keyboard confinement, safe discard and focus restoration', async ({
     expect(await page.evaluate(() => !!document.activeElement?.closest('dialog'))).toBe(true);
   }
 });
-test('Reject price tampering and foreign origin', async ({ request }) => {
+test('Reject price tampering and foreign origin', async ({ request, baseURL }) => {
   const tampered = await request.post('/api/quote', {
-    headers: { origin: 'http://127.0.0.1:4322' },
+    headers: { origin: baseURL! },
     data: { course: 'b', branch: 'kladno', amount: 1 },
   });
   expect(tampered.status()).toBe(422);

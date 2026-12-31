@@ -65,9 +65,9 @@ const { recaptchaSiteKey = '', captchaRequired = false } = Astro.props;
             ></label
           >
           <label id="driving-blocks-field" hidden>
-            Počet 90minutových bloků<select name="drivingBlocks">
+            <span id="blocks-label">Počet 90minutových bloků</span><select name="drivingBlocks">
               <option value="0" hidden disabled
-                >Počet jízd určí autoškola – zatím bez úhrady jízd</option
+                >Pouze 4 hodiny v ceně · bez jízd navíc</option
               >
               {
                 Array.from({ length: 20 }, (_, i) => i + 1).map((n) => (
@@ -118,10 +118,9 @@ const { recaptchaSiteKey = '', captchaRequired = false } = Astro.props;
         <div id="moto-package-cards" class="moto-package-cards" hidden aria-live="polite">
           <div class="moto-package-intro">
             <span class="eyebrow">Balíčky MOTO</span>
-            <h3>Vyberte si rozsah, který vám dá smysl.</h3>
+            <h3>Výcvik podle vašeho oprávnění</h3>
             <p>
-              Moto Jistotu doporučujeme hlavně začátečníkům. Dává víc času na ovládání motorky,
-              cvičiště i bezpečný pocit před zkouškou.
+              Moto Začínáme je pro první řidičák. Pro držitele oprávnění nabízíme Moto Rozšíření nebo při splnění podmínek doplňovací zkoušku.
             </p>
           </div>
           <div class="moto-package-grid" id="moto-package-options"></div>

@@ -1,4 +1,4 @@
-export const termsDate = '2026-05-01';
+export const termsDate = '2027-01-01';
 
 export const termsConsent = {
   version: `VOP-${termsDate}`,
